@@ -5,8 +5,13 @@
 
 #pragma once
 
+#include <array>
+#include <cstdint>
+#include <cstdio>
+
 #include "cpp/advanced/nasdaq/nsmequities/nlsplus/itch/v3.0/messages/Definitions.hpp"
 #include "json/rapid/Values.hpp"
+#include "json/rapid/Times.hpp"
 
 namespace nasdaq::nsmequities::nlsplus::itch::v3_0::json::rapid {
 
@@ -17,8 +22,18 @@ namespace itch_nlsplus = ::nasdaq::nsmequities::nlsplus::itch::v3_0;
 template <typename Message>
 inline constexpr bool writes = true;
 
+// The times written null because no type of the format holds them, counted by column: an unsigned
+// count past the largest signed one, a time of day of a day or more, a date that names no day.
+struct Times {
+    std::array<std::uint64_t, 1> unrepresentable{};
+
+    void report(std::FILE* out) const {
+        if (unrepresentable[0] > 0) { std::fprintf(out, "ipo_quotation_release_time: %llu values written null, not representable as a time of day in seconds\n", static_cast<unsigned long long>(unrepresentable[0])); }
+    }
+};
+
 template <typename Writer>
-void write(Writer& writer, const itch_nlsplus::system_event_message& message) {
+void write(Writer& writer, const itch_nlsplus::system_event_message& message, Times&) {
     writer.StartObject();
     writer.Key("message");
     writer.String("SystemEventMessage");
@@ -28,7 +43,7 @@ void write(Writer& writer, const itch_nlsplus::system_event_message& message) {
 }
 
 template <typename Writer>
-void write(Writer& writer, const itch_nlsplus::trade_report_message& message) {
+void write(Writer& writer, const itch_nlsplus::trade_report_message& message, Times&) {
     writer.StartObject();
     writer.Key("message");
     writer.String("TradeReportMessage");
@@ -58,7 +73,7 @@ void write(Writer& writer, const itch_nlsplus::trade_report_message& message) {
 }
 
 template <typename Writer>
-void write(Writer& writer, const itch_nlsplus::long_form_trade_report_message& message) {
+void write(Writer& writer, const itch_nlsplus::long_form_trade_report_message& message, Times&) {
     writer.StartObject();
     writer.Key("message");
     writer.String("LongFormTradeReportMessage");
@@ -88,7 +103,7 @@ void write(Writer& writer, const itch_nlsplus::long_form_trade_report_message& m
 }
 
 template <typename Writer>
-void write(Writer& writer, const itch_nlsplus::next_shares_trade_report_message& message) {
+void write(Writer& writer, const itch_nlsplus::next_shares_trade_report_message& message, Times&) {
     writer.StartObject();
     writer.Key("message");
     writer.String("NextSharesTradeReportMessage");
@@ -120,7 +135,7 @@ void write(Writer& writer, const itch_nlsplus::next_shares_trade_report_message&
 }
 
 template <typename Writer>
-void write(Writer& writer, const itch_nlsplus::trade_cancel_error_message& message) {
+void write(Writer& writer, const itch_nlsplus::trade_cancel_error_message& message, Times&) {
     writer.StartObject();
     writer.Key("message");
     writer.String("TradeCancelErrorMessage");
@@ -150,7 +165,7 @@ void write(Writer& writer, const itch_nlsplus::trade_cancel_error_message& messa
 }
 
 template <typename Writer>
-void write(Writer& writer, const itch_nlsplus::long_form_trade_cancel_error_message& message) {
+void write(Writer& writer, const itch_nlsplus::long_form_trade_cancel_error_message& message, Times&) {
     writer.StartObject();
     writer.Key("message");
     writer.String("LongFormTradeCancelErrorMessage");
@@ -180,7 +195,7 @@ void write(Writer& writer, const itch_nlsplus::long_form_trade_cancel_error_mess
 }
 
 template <typename Writer>
-void write(Writer& writer, const itch_nlsplus::next_shares_trade_cancel_error_message& message) {
+void write(Writer& writer, const itch_nlsplus::next_shares_trade_cancel_error_message& message, Times&) {
     writer.StartObject();
     writer.Key("message");
     writer.String("NextSharesTradeCancelErrorMessage");
@@ -212,7 +227,7 @@ void write(Writer& writer, const itch_nlsplus::next_shares_trade_cancel_error_me
 }
 
 template <typename Writer>
-void write(Writer& writer, const itch_nlsplus::trade_correction_message& message) {
+void write(Writer& writer, const itch_nlsplus::trade_correction_message& message, Times&) {
     writer.StartObject();
     writer.Key("message");
     writer.String("TradeCorrectionMessage");
@@ -256,7 +271,7 @@ void write(Writer& writer, const itch_nlsplus::trade_correction_message& message
 }
 
 template <typename Writer>
-void write(Writer& writer, const itch_nlsplus::long_form_trade_correction_message& message) {
+void write(Writer& writer, const itch_nlsplus::long_form_trade_correction_message& message, Times&) {
     writer.StartObject();
     writer.Key("message");
     writer.String("LongFormTradeCorrectionMessage");
@@ -300,7 +315,7 @@ void write(Writer& writer, const itch_nlsplus::long_form_trade_correction_messag
 }
 
 template <typename Writer>
-void write(Writer& writer, const itch_nlsplus::next_shares_trade_correction_message& message) {
+void write(Writer& writer, const itch_nlsplus::next_shares_trade_correction_message& message, Times&) {
     writer.StartObject();
     writer.Key("message");
     writer.String("NextSharesTradeCorrectionMessage");
@@ -348,7 +363,7 @@ void write(Writer& writer, const itch_nlsplus::next_shares_trade_correction_mess
 }
 
 template <typename Writer>
-void write(Writer& writer, const itch_nlsplus::stock_trading_action_message& message) {
+void write(Writer& writer, const itch_nlsplus::stock_trading_action_message& message, Times&) {
     writer.StartObject();
     writer.Key("message");
     writer.String("StockTradingActionMessage");
@@ -364,7 +379,7 @@ void write(Writer& writer, const itch_nlsplus::stock_trading_action_message& mes
 }
 
 template <typename Writer>
-void write(Writer& writer, const itch_nlsplus::stock_directory_message& message) {
+void write(Writer& writer, const itch_nlsplus::stock_directory_message& message, Times&) {
     writer.StartObject();
     writer.Key("message");
     writer.String("StockDirectoryMessage");
@@ -402,7 +417,7 @@ void write(Writer& writer, const itch_nlsplus::stock_directory_message& message)
 }
 
 template <typename Writer>
-void write(Writer& writer, const itch_nlsplus::reg_sho_short_sale_price_test_restricted_indicator_message& message) {
+void write(Writer& writer, const itch_nlsplus::reg_sho_short_sale_price_test_restricted_indicator_message& message, Times&) {
     writer.StartObject();
     writer.Key("message");
     writer.String("RegShoShortSalePriceTestRestrictedIndicatorMessage");
@@ -414,7 +429,7 @@ void write(Writer& writer, const itch_nlsplus::reg_sho_short_sale_price_test_res
 }
 
 template <typename Writer>
-void write(Writer& writer, const itch_nlsplus::adjusted_closing_price_message& message) {
+void write(Writer& writer, const itch_nlsplus::adjusted_closing_price_message& message, Times&) {
     writer.StartObject();
     writer.Key("message");
     writer.String("AdjustedClosingPriceMessage");
@@ -428,7 +443,7 @@ void write(Writer& writer, const itch_nlsplus::adjusted_closing_price_message& m
 }
 
 template <typename Writer>
-void write(Writer& writer, const itch_nlsplus::long_form_adjusted_closing_price_message& message) {
+void write(Writer& writer, const itch_nlsplus::long_form_adjusted_closing_price_message& message, Times&) {
     writer.StartObject();
     writer.Key("message");
     writer.String("LongFormAdjustedClosingPriceMessage");
@@ -442,7 +457,7 @@ void write(Writer& writer, const itch_nlsplus::long_form_adjusted_closing_price_
 }
 
 template <typename Writer>
-void write(Writer& writer, const itch_nlsplus::end_of_day_trade_summary_message& message) {
+void write(Writer& writer, const itch_nlsplus::end_of_day_trade_summary_message& message, Times&) {
     writer.StartObject();
     writer.Key("message");
     writer.String("EndOfDayTradeSummaryMessage");
@@ -464,7 +479,7 @@ void write(Writer& writer, const itch_nlsplus::end_of_day_trade_summary_message&
 }
 
 template <typename Writer>
-void write(Writer& writer, const itch_nlsplus::long_form_end_of_day_trade_summary_message& message) {
+void write(Writer& writer, const itch_nlsplus::long_form_end_of_day_trade_summary_message& message, Times&) {
     writer.StartObject();
     writer.Key("message");
     writer.String("LongFormEndOfDayTradeSummaryMessage");
@@ -486,7 +501,7 @@ void write(Writer& writer, const itch_nlsplus::long_form_end_of_day_trade_summar
 }
 
 template <typename Writer>
-void write(Writer& writer, const itch_nlsplus::next_shares_end_of_day_trade_summary_message& message) {
+void write(Writer& writer, const itch_nlsplus::next_shares_end_of_day_trade_summary_message& message, Times&) {
     writer.StartObject();
     writer.Key("message");
     writer.String("NextSharesEndOfDayTradeSummaryMessage");
@@ -516,7 +531,7 @@ void write(Writer& writer, const itch_nlsplus::next_shares_end_of_day_trade_summ
 }
 
 template <typename Writer>
-void write(Writer& writer, const itch_nlsplus::ipo_information_message& message) {
+void write(Writer& writer, const itch_nlsplus::ipo_information_message& message, Times&) {
     writer.StartObject();
     writer.Key("message");
     writer.String("IpoInformationMessage");
@@ -532,7 +547,7 @@ void write(Writer& writer, const itch_nlsplus::ipo_information_message& message)
 }
 
 template <typename Writer>
-void write(Writer& writer, const itch_nlsplus::mwcb_decline_level_message& message) {
+void write(Writer& writer, const itch_nlsplus::mwcb_decline_level_message& message, Times&) {
     writer.StartObject();
     writer.Key("message");
     writer.String("MwcbDeclineLevelMessage");
@@ -546,7 +561,7 @@ void write(Writer& writer, const itch_nlsplus::mwcb_decline_level_message& messa
 }
 
 template <typename Writer>
-void write(Writer& writer, const itch_nlsplus::mwcb_status_message& message) {
+void write(Writer& writer, const itch_nlsplus::mwcb_status_message& message, Times&) {
     writer.StartObject();
     writer.Key("message");
     writer.String("MwcbStatusMessage");
@@ -556,14 +571,14 @@ void write(Writer& writer, const itch_nlsplus::mwcb_status_message& message) {
 }
 
 template <typename Writer>
-void write(Writer& writer, const itch_nlsplus::ipo_quoting_period_update_message& message) {
+void write(Writer& writer, const itch_nlsplus::ipo_quoting_period_update_message& message, Times& times) {
     writer.StartObject();
     writer.Key("message");
     writer.String("IpoQuotingPeriodUpdateMessage");
     writer.Key("stock");
     omi::json::rapid::text(writer, message.fields.stock.get_trimmed().value());
     writer.Key("ipo_quotation_release_time");
-    writer.Uint64(static_cast<std::uint64_t>(message.fields.ipo_quotation_release_time.get().value()));
+    if (const auto value = message.fields.ipo_quotation_release_time.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400LL); time.has_value()) { char shown[omi::times::text_size]; if (const auto size = omi::times::time_of_day_text(shown, *time, 1LL, 0); size > 0) { omi::json::rapid::text(writer, std::string_view{ shown, size }); } else { ++times.unrepresentable[0]; writer.Null(); } } else { ++times.unrepresentable[0]; writer.Null(); } } else { writer.Null(); }
     writer.Key("ipo_quotation_release_qualifier");
     omi::json::rapid::text(writer, itch_nlsplus::ipo_quotation_release_qualifier::to_string(message.fields.ipo_quotation_release_qualifier.get().value()));
     writer.Key("ipo_price");
@@ -572,7 +587,7 @@ void write(Writer& writer, const itch_nlsplus::ipo_quoting_period_update_message
 }
 
 template <typename Writer>
-void write(Writer& writer, const itch_nlsplus::operational_halt_message& message) {
+void write(Writer& writer, const itch_nlsplus::operational_halt_message& message, Times&) {
     writer.StartObject();
     writer.Key("message");
     writer.String("OperationalHaltMessage");

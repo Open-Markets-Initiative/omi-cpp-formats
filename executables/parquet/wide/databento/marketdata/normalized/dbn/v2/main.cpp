@@ -50,5 +50,6 @@ int main(int argc, char** argv) {
     }
 
     std::fprintf(stderr, "wrote %lld rows\n", static_cast<long long>(rows.table.rows()));
+    rows.table.times().report(stderr);
     return 0;
 }

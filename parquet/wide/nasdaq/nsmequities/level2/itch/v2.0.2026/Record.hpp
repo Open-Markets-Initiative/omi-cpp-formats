@@ -5,8 +5,13 @@
 
 #pragma once
 
+#include <array>
+#include <cstdint>
+#include <cstdio>
+
 #include "cpp/advanced/nasdaq/nsmequities/level2/itch/v2.0.2026/messages/Definitions.hpp"
 #include "parquet/wide/Table.hpp"
+#include "parquet/wide/Times.hpp"
 
 namespace nasdaq::nsmequities::level2::itch::v2_0_2026::parquet::wide {
 
@@ -21,13 +26,13 @@ inline constexpr bool writes = true;
 inline std::shared_ptr<arrow::Schema> schema() {
     return arrow::schema({
         arrow::field("message", arrow::utf8()),
-        arrow::field("tracking_number", arrow::uint64()),
-        arrow::field("timestamp", arrow::uint64()),
+        arrow::field("tracking_number", arrow::uint16()),
+        arrow::field("timestamp", arrow::time64(arrow::TimeUnit::NANO), true, arrow::key_value_metadata({ "timezone", "epoch" }, { "America/New_York", "Midnight" })),
         arrow::field("event_code", arrow::utf8()),
         arrow::field("stock", arrow::utf8()),
         arrow::field("market_category", arrow::utf8()),
         arrow::field("financial_status_indicator", arrow::utf8()),
-        arrow::field("round_lot_size", arrow::uint64()),
+        arrow::field("round_lot_size", arrow::uint32()),
         arrow::field("round_lots_only", arrow::utf8()),
         arrow::field("issue_classification", arrow::utf8()),
         arrow::field("issue_sub_type", arrow::utf8()),
@@ -36,7 +41,7 @@ inline std::shared_ptr<arrow::Schema> schema() {
         arrow::field("ipo_flag", arrow::utf8()),
         arrow::field("luld_reference_price_tier", arrow::utf8()),
         arrow::field("etp_flag", arrow::utf8()),
-        arrow::field("etp_leverage_factor", arrow::uint64()),
+        arrow::field("etp_leverage_factor", arrow::uint32()),
         arrow::field("inverse_indicator", arrow::utf8()),
         arrow::field("current_trading_state", arrow::utf8()),
         arrow::field("reason", arrow::utf8()),
@@ -48,18 +53,29 @@ inline std::shared_ptr<arrow::Schema> schema() {
         arrow::field("market_code", arrow::utf8()),
         arrow::field("operational_halt_action", arrow::utf8()),
         arrow::field("market_side", arrow::utf8()),
-        arrow::field("participant_shares", arrow::uint64()),
+        arrow::field("participant_shares", arrow::uint32()),
         arrow::field("price", arrow::decimal128(10, 4)),
         arrow::field("interest_flag", arrow::utf8()),
-        arrow::field("level_1", arrow::decimal128(18, 8)),
-        arrow::field("level_2", arrow::decimal128(18, 8)),
-        arrow::field("level_3", arrow::decimal128(18, 8)),
+        arrow::field("level_1", arrow::decimal128(20, 8)),
+        arrow::field("level_2", arrow::decimal128(20, 8)),
+        arrow::field("level_3", arrow::decimal128(20, 8)),
         arrow::field("breached_level", arrow::utf8()),
-        arrow::field("ipo_quotation_release_time", arrow::uint64()),
+        arrow::field("ipo_quotation_release_time", arrow::time32(arrow::TimeUnit::SECOND), true, arrow::key_value_metadata({ "timezone", "epoch" }, { "America/New_York", "Midnight" })),
         arrow::field("ipo_quotation_release_qualifier", arrow::utf8()),
         arrow::field("ipo_price", arrow::decimal128(10, 4)),
     });
 }
+
+// The times written null because no type of the format holds them, counted by column: an unsigned
+// count past the largest signed one, a time of day of a day or more, a date that names no day.
+struct Times {
+    std::array<std::uint64_t, 2> unrepresentable{};
+
+    void report(std::FILE* out) const {
+        if (unrepresentable[0] > 0) { std::fprintf(out, "timestamp: %llu values written null, not representable as a time of day in nanoseconds\n", static_cast<unsigned long long>(unrepresentable[0])); }
+        if (unrepresentable[1] > 0) { std::fprintf(out, "ipo_quotation_release_time: %llu values written null, not representable as a time of day in seconds\n", static_cast<unsigned long long>(unrepresentable[1])); }
+    }
+};
 
 // One table of every message read, written out as Parquet when it is finished.
 class Table {
@@ -70,7 +86,7 @@ class Table {
     void append(const itch_level2::system_event_message& message) {
         message_.append("SystemEventMessage");
         column_0_.append(message.fields.tracking_number.get().value());
-        column_1_.append(message.fields.timestamp.get().value());
+        if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { column_1_.append(*time); } else { ++times_.unrepresentable[0]; column_1_.null(); } } else { column_1_.null(); }
         column_2_.append(itch_level2::event_code::to_string(message.fields.event_code.get().value()));
         column_3_.null();
         column_4_.null();
@@ -112,7 +128,7 @@ class Table {
     void append(const itch_level2::stock_directory_message& message) {
         message_.append("StockDirectoryMessage");
         column_0_.append(message.fields.tracking_number.get().value());
-        column_1_.append(message.fields.timestamp.get().value());
+        if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { column_1_.append(*time); } else { ++times_.unrepresentable[0]; column_1_.null(); } } else { column_1_.null(); }
         column_3_.append(message.fields.stock.get_trimmed().value());
         column_4_.append(itch_level2::market_category::to_string(message.fields.market_category.get().value()));
         column_5_.append(itch_level2::financial_status_indicator::to_string(message.fields.financial_status_indicator.get().value()));
@@ -154,7 +170,7 @@ class Table {
     void append(const itch_level2::stock_trading_action_message& message) {
         message_.append("StockTradingActionMessage");
         column_0_.append(message.fields.tracking_number.get().value());
-        column_1_.append(message.fields.timestamp.get().value());
+        if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { column_1_.append(*time); } else { ++times_.unrepresentable[0]; column_1_.null(); } } else { column_1_.null(); }
         column_3_.append(message.fields.stock.get_trimmed().value());
         column_17_.append(itch_level2::current_trading_state::to_string(message.fields.current_trading_state.get().value()));
         column_18_.append(message.fields.reason.get_trimmed().value());
@@ -196,7 +212,7 @@ class Table {
     void append(const itch_level2::reg_sho_short_sale_price_test_restricted_indicator_message& message) {
         message_.append("RegShoShortSalePriceTestRestrictedIndicatorMessage");
         column_0_.append(message.fields.tracking_number.get().value());
-        column_1_.append(message.fields.timestamp.get().value());
+        if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { column_1_.append(*time); } else { ++times_.unrepresentable[0]; column_1_.null(); } } else { column_1_.null(); }
         column_3_.append(message.fields.stock.get_trimmed().value());
         column_19_.append(itch_level2::reg_sho_action::to_string(message.fields.reg_sho_action.get().value()));
         column_2_.null();
@@ -238,7 +254,7 @@ class Table {
     void append(const itch_level2::market_participant_position_message& message) {
         message_.append("MarketParticipantPositionMessage");
         column_0_.append(message.fields.tracking_number.get().value());
-        column_1_.append(message.fields.timestamp.get().value());
+        if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { column_1_.append(*time); } else { ++times_.unrepresentable[0]; column_1_.null(); } } else { column_1_.null(); }
         column_20_.append(message.fields.mpid.get_trimmed().value());
         column_3_.append(message.fields.stock.get_trimmed().value());
         column_21_.append(itch_level2::primary_market_maker::to_string(message.fields.primary_market_maker.get().value()));
@@ -280,7 +296,7 @@ class Table {
     void append(const itch_level2::operational_halt_message& message) {
         message_.append("OperationalHaltMessage");
         column_0_.append(message.fields.tracking_number.get().value());
-        column_1_.append(message.fields.timestamp.get().value());
+        if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { column_1_.append(*time); } else { ++times_.unrepresentable[0]; column_1_.null(); } } else { column_1_.null(); }
         column_3_.append(message.fields.stock.get_trimmed().value());
         column_24_.append(itch_level2::market_code::to_string(message.fields.market_code.get().value()));
         column_25_.append(itch_level2::operational_halt_action::to_string(message.fields.operational_halt_action.get().value()));
@@ -322,7 +338,7 @@ class Table {
     void append(const itch_level2::market_participant_bid_ask_update_message& message) {
         message_.append("MarketParticipantBidAskUpdateMessage");
         column_0_.append(message.fields.tracking_number.get().value());
-        column_1_.append(message.fields.timestamp.get().value());
+        if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { column_1_.append(*time); } else { ++times_.unrepresentable[0]; column_1_.null(); } } else { column_1_.null(); }
         column_26_.append(itch_level2::market_side::to_string(message.fields.market_side.get().value()));
         column_27_.append(message.fields.participant_shares.get().value());
         column_3_.append(message.fields.stock.get_trimmed().value());
@@ -364,7 +380,7 @@ class Table {
     void append(const itch_level2::retail_price_interest_indicator_message& message) {
         message_.append("RetailPriceInterestIndicatorMessage");
         column_0_.append(message.fields.tracking_number.get().value());
-        column_1_.append(message.fields.timestamp.get().value());
+        if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { column_1_.append(*time); } else { ++times_.unrepresentable[0]; column_1_.null(); } } else { column_1_.null(); }
         column_3_.append(message.fields.stock.get_trimmed().value());
         column_29_.append(itch_level2::interest_flag::to_string(message.fields.interest_flag.get().value()));
         column_2_.null();
@@ -406,7 +422,7 @@ class Table {
     void append(const itch_level2::market_wide_circuit_breaker_decline_level_message& message) {
         message_.append("MarketWideCircuitBreakerDeclineLevelMessage");
         column_0_.append(message.fields.tracking_number.get().value());
-        column_1_.append(message.fields.timestamp.get().value());
+        if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { column_1_.append(*time); } else { ++times_.unrepresentable[0]; column_1_.null(); } } else { column_1_.null(); }
         column_30_.append(message.fields.level_1.get().value());
         column_31_.append(message.fields.level_2.get().value());
         column_32_.append(message.fields.level_3.get().value());
@@ -448,7 +464,7 @@ class Table {
     void append(const itch_level2::market_wide_circuit_breaker_status_message& message) {
         message_.append("MarketWideCircuitBreakerStatusMessage");
         column_0_.append(message.fields.tracking_number.get().value());
-        column_1_.append(message.fields.timestamp.get().value());
+        if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { column_1_.append(*time); } else { ++times_.unrepresentable[0]; column_1_.null(); } } else { column_1_.null(); }
         column_33_.append(itch_level2::breached_level::to_string(message.fields.breached_level.get().value()));
         column_2_.null();
         column_3_.null();
@@ -490,9 +506,9 @@ class Table {
     void append(const itch_level2::ipo_quoting_period_update_message& message) {
         message_.append("IpoQuotingPeriodUpdateMessage");
         column_0_.append(message.fields.tracking_number.get().value());
-        column_1_.append(message.fields.timestamp.get().value());
+        if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { column_1_.append(*time); } else { ++times_.unrepresentable[0]; column_1_.null(); } } else { column_1_.null(); }
         column_3_.append(message.fields.stock.get_trimmed().value());
-        column_34_.append(message.fields.ipo_quotation_release_time.get().value());
+        if (const auto value = message.fields.ipo_quotation_release_time.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400LL); time.has_value()) { column_34_.append(*time); } else { ++times_.unrepresentable[1]; column_34_.null(); } } else { column_34_.null(); }
         column_35_.append(itch_level2::ipo_quotation_release_qualifier::to_string(message.fields.ipo_quotation_release_qualifier.get().value()));
         column_36_.append(message.fields.ipo_price.get().value());
         column_2_.null();
@@ -575,17 +591,21 @@ class Table {
 
     std::int64_t rows() const { return rows_; }
 
+    // The times written null so far because no Arrow type holds them
+    const Times& times() const { return times_; }
+
   private:
     std::shared_ptr<arrow::Schema> schema_;
     std::int64_t rows_ = 0;
+    Times times_{};
     omi::parquet::wide::Text message_{  };
-    omi::parquet::wide::Unsigned column_0_{  };   // tracking_number
-    omi::parquet::wide::Unsigned column_1_{  };   // timestamp
+    omi::parquet::wide::Unsigned16 column_0_{  };   // tracking_number
+    omi::parquet::wide::TimeOfDay64 column_1_{ arrow::time64(arrow::TimeUnit::NANO) };   // timestamp
     omi::parquet::wide::Text column_2_{  };   // event_code
     omi::parquet::wide::Text column_3_{  };   // stock
     omi::parquet::wide::Text column_4_{  };   // market_category
     omi::parquet::wide::Text column_5_{  };   // financial_status_indicator
-    omi::parquet::wide::Unsigned column_6_{  };   // round_lot_size
+    omi::parquet::wide::Unsigned32 column_6_{  };   // round_lot_size
     omi::parquet::wide::Text column_7_{  };   // round_lots_only
     omi::parquet::wide::Text column_8_{  };   // issue_classification
     omi::parquet::wide::Text column_9_{  };   // issue_sub_type
@@ -594,7 +614,7 @@ class Table {
     omi::parquet::wide::Text column_12_{  };   // ipo_flag
     omi::parquet::wide::Text column_13_{  };   // luld_reference_price_tier
     omi::parquet::wide::Text column_14_{  };   // etp_flag
-    omi::parquet::wide::Unsigned column_15_{  };   // etp_leverage_factor
+    omi::parquet::wide::Unsigned32 column_15_{  };   // etp_leverage_factor
     omi::parquet::wide::Text column_16_{  };   // inverse_indicator
     omi::parquet::wide::Text column_17_{  };   // current_trading_state
     omi::parquet::wide::Text column_18_{  };   // reason
@@ -606,14 +626,14 @@ class Table {
     omi::parquet::wide::Text column_24_{  };   // market_code
     omi::parquet::wide::Text column_25_{  };   // operational_halt_action
     omi::parquet::wide::Text column_26_{  };   // market_side
-    omi::parquet::wide::Unsigned column_27_{  };   // participant_shares
+    omi::parquet::wide::Unsigned32 column_27_{  };   // participant_shares
     omi::parquet::wide::Decimal column_28_{ arrow::decimal128(10, 4) };   // price
     omi::parquet::wide::Text column_29_{  };   // interest_flag
-    omi::parquet::wide::Decimal column_30_{ arrow::decimal128(18, 8) };   // level_1
-    omi::parquet::wide::Decimal column_31_{ arrow::decimal128(18, 8) };   // level_2
-    omi::parquet::wide::Decimal column_32_{ arrow::decimal128(18, 8) };   // level_3
+    omi::parquet::wide::Decimal column_30_{ arrow::decimal128(20, 8) };   // level_1
+    omi::parquet::wide::Decimal column_31_{ arrow::decimal128(20, 8) };   // level_2
+    omi::parquet::wide::Decimal column_32_{ arrow::decimal128(20, 8) };   // level_3
     omi::parquet::wide::Text column_33_{  };   // breached_level
-    omi::parquet::wide::Unsigned column_34_{  };   // ipo_quotation_release_time
+    omi::parquet::wide::TimeOfDay32 column_34_{ arrow::time32(arrow::TimeUnit::SECOND) };   // ipo_quotation_release_time
     omi::parquet::wide::Text column_35_{  };   // ipo_quotation_release_qualifier
     omi::parquet::wide::Decimal column_36_{ arrow::decimal128(10, 4) };   // ipo_price
 };

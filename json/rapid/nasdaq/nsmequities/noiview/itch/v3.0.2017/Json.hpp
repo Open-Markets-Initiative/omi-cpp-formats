@@ -5,8 +5,13 @@
 
 #pragma once
 
+#include <array>
+#include <cstdint>
+#include <cstdio>
+
 #include "cpp/advanced/nasdaq/nsmequities/noiview/itch/v3.0.2017/messages/Definitions.hpp"
 #include "json/rapid/Values.hpp"
+#include "json/rapid/Times.hpp"
 
 namespace nasdaq::nsmequities::noiview::itch::v3_0_2017::json::rapid {
 
@@ -17,29 +22,39 @@ namespace itch_noiview = ::nasdaq::nsmequities::noiview::itch::v3_0_2017;
 template <typename Message>
 inline constexpr bool writes = true;
 
+// The times written null because no type of the format holds them, counted by column: an unsigned
+// count past the largest signed one, a time of day of a day or more, a date that names no day.
+struct Times {
+    std::array<std::uint64_t, 1> unrepresentable{};
+
+    void report(std::FILE* out) const {
+        if (unrepresentable[0] > 0) { std::fprintf(out, "timestamp: %llu values written null, not representable as a time of day in nanoseconds\n", static_cast<unsigned long long>(unrepresentable[0])); }
+    }
+};
+
 template <typename Writer>
-void write(Writer& writer, const itch_noiview::system_event_message& message) {
+void write(Writer& writer, const itch_noiview::system_event_message& message, Times& times) {
     writer.StartObject();
     writer.Key("message");
     writer.String("SystemEventMessage");
     writer.Key("tracking_number");
     writer.Uint64(static_cast<std::uint64_t>(message.fields.tracking_number.get().value()));
     writer.Key("timestamp");
-    writer.Uint64(static_cast<std::uint64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { char shown[omi::times::text_size]; if (const auto size = omi::times::time_of_day_text(shown, *time, 1000000000LL, 9); size > 0) { omi::json::rapid::text(writer, std::string_view{ shown, size }); } else { ++times.unrepresentable[0]; writer.Null(); } } else { ++times.unrepresentable[0]; writer.Null(); } } else { writer.Null(); }
     writer.Key("event_code");
     omi::json::rapid::text(writer, itch_noiview::event_code::to_string(message.fields.event_code.get().value()));
     writer.EndObject();
 }
 
 template <typename Writer>
-void write(Writer& writer, const itch_noiview::stock_directory_message& message) {
+void write(Writer& writer, const itch_noiview::stock_directory_message& message, Times& times) {
     writer.StartObject();
     writer.Key("message");
     writer.String("StockDirectoryMessage");
     writer.Key("tracking_number");
     writer.Uint64(static_cast<std::uint64_t>(message.fields.tracking_number.get().value()));
     writer.Key("timestamp");
-    writer.Uint64(static_cast<std::uint64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { char shown[omi::times::text_size]; if (const auto size = omi::times::time_of_day_text(shown, *time, 1000000000LL, 9); size > 0) { omi::json::rapid::text(writer, std::string_view{ shown, size }); } else { ++times.unrepresentable[0]; writer.Null(); } } else { ++times.unrepresentable[0]; writer.Null(); } } else { writer.Null(); }
     writer.Key("stock");
     omi::json::rapid::text(writer, message.fields.stock.get_trimmed().value());
     writer.Key("market_category");
@@ -72,14 +87,14 @@ void write(Writer& writer, const itch_noiview::stock_directory_message& message)
 }
 
 template <typename Writer>
-void write(Writer& writer, const itch_noiview::stock_trading_action_message& message) {
+void write(Writer& writer, const itch_noiview::stock_trading_action_message& message, Times& times) {
     writer.StartObject();
     writer.Key("message");
     writer.String("StockTradingActionMessage");
     writer.Key("tracking_number");
     writer.Uint64(static_cast<std::uint64_t>(message.fields.tracking_number.get().value()));
     writer.Key("timestamp");
-    writer.Uint64(static_cast<std::uint64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { char shown[omi::times::text_size]; if (const auto size = omi::times::time_of_day_text(shown, *time, 1000000000LL, 9); size > 0) { omi::json::rapid::text(writer, std::string_view{ shown, size }); } else { ++times.unrepresentable[0]; writer.Null(); } } else { ++times.unrepresentable[0]; writer.Null(); } } else { writer.Null(); }
     writer.Key("stock");
     omi::json::rapid::text(writer, message.fields.stock.get_trimmed().value());
     writer.Key("current_trading_state");
@@ -90,14 +105,14 @@ void write(Writer& writer, const itch_noiview::stock_trading_action_message& mes
 }
 
 template <typename Writer>
-void write(Writer& writer, const itch_noiview::reg_sho_restriction_message& message) {
+void write(Writer& writer, const itch_noiview::reg_sho_restriction_message& message, Times& times) {
     writer.StartObject();
     writer.Key("message");
     writer.String("RegShoRestrictionMessage");
     writer.Key("tracking_number");
     writer.Uint64(static_cast<std::uint64_t>(message.fields.tracking_number.get().value()));
     writer.Key("timestamp");
-    writer.Uint64(static_cast<std::uint64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { char shown[omi::times::text_size]; if (const auto size = omi::times::time_of_day_text(shown, *time, 1000000000LL, 9); size > 0) { omi::json::rapid::text(writer, std::string_view{ shown, size }); } else { ++times.unrepresentable[0]; writer.Null(); } } else { ++times.unrepresentable[0]; writer.Null(); } } else { writer.Null(); }
     writer.Key("stock");
     omi::json::rapid::text(writer, message.fields.stock.get_trimmed().value());
     writer.Key("reg_sho_action");
@@ -106,14 +121,14 @@ void write(Writer& writer, const itch_noiview::reg_sho_restriction_message& mess
 }
 
 template <typename Writer>
-void write(Writer& writer, const itch_noiview::noii_message& message) {
+void write(Writer& writer, const itch_noiview::noii_message& message, Times& times) {
     writer.StartObject();
     writer.Key("message");
     writer.String("NoiiMessage");
     writer.Key("tracking_number");
     writer.Uint64(static_cast<std::uint64_t>(message.fields.tracking_number.get().value()));
     writer.Key("timestamp");
-    writer.Uint64(static_cast<std::uint64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { char shown[omi::times::text_size]; if (const auto size = omi::times::time_of_day_text(shown, *time, 1000000000LL, 9); size > 0) { omi::json::rapid::text(writer, std::string_view{ shown, size }); } else { ++times.unrepresentable[0]; writer.Null(); } } else { ++times.unrepresentable[0]; writer.Null(); } } else { writer.Null(); }
     writer.Key("paired_shares");
     writer.Uint64(static_cast<std::uint64_t>(message.fields.paired_shares.get().value()));
     writer.Key("imbalance_shares");
@@ -136,14 +151,14 @@ void write(Writer& writer, const itch_noiview::noii_message& message) {
 }
 
 template <typename Writer>
-void write(Writer& writer, const itch_noiview::cross_trade_message& message) {
+void write(Writer& writer, const itch_noiview::cross_trade_message& message, Times& times) {
     writer.StartObject();
     writer.Key("message");
     writer.String("CrossTradeMessage");
     writer.Key("tracking_number");
     writer.Uint64(static_cast<std::uint64_t>(message.fields.tracking_number.get().value()));
     writer.Key("timestamp");
-    writer.Uint64(static_cast<std::uint64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { char shown[omi::times::text_size]; if (const auto size = omi::times::time_of_day_text(shown, *time, 1000000000LL, 9); size > 0) { omi::json::rapid::text(writer, std::string_view{ shown, size }); } else { ++times.unrepresentable[0]; writer.Null(); } } else { ++times.unrepresentable[0]; writer.Null(); } } else { writer.Null(); }
     writer.Key("shares");
     writer.Uint64(static_cast<std::uint64_t>(message.fields.shares.get().value()));
     writer.Key("stock");
@@ -158,14 +173,14 @@ void write(Writer& writer, const itch_noiview::cross_trade_message& message) {
 }
 
 template <typename Writer>
-void write(Writer& writer, const itch_noiview::ipo_quoting_period_update_message& message) {
+void write(Writer& writer, const itch_noiview::ipo_quoting_period_update_message& message, Times& times) {
     writer.StartObject();
     writer.Key("message");
     writer.String("IpoQuotingPeriodUpdateMessage");
     writer.Key("tracking_number");
     writer.Uint64(static_cast<std::uint64_t>(message.fields.tracking_number.get().value()));
     writer.Key("timestamp");
-    writer.Uint64(static_cast<std::uint64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { char shown[omi::times::text_size]; if (const auto size = omi::times::time_of_day_text(shown, *time, 1000000000LL, 9); size > 0) { omi::json::rapid::text(writer, std::string_view{ shown, size }); } else { ++times.unrepresentable[0]; writer.Null(); } } else { ++times.unrepresentable[0]; writer.Null(); } } else { writer.Null(); }
     writer.Key("stock");
     omi::json::rapid::text(writer, message.fields.stock.get_trimmed().value());
     writer.Key("ipo_quotation_release_time");

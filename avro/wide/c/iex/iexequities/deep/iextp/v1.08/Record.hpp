@@ -6,21 +6,24 @@
 #pragma once
 
 #include <array>
+#include <cstdint>
+#include <cstdio>
 #include <string>
 #include <string_view>
 
 #include "cpp/advanced/iex/iexequities/deep/iextp/v1.08/messages/Definitions.hpp"
 #include "avro/wide/c/Writer.hpp"
+#include "avro/wide/c/Times.hpp"
 
 namespace iex::iexequities::deep::iextp::v1_08::avro::wide::c {
 
 namespace iextp_deep = ::iex::iexequities::deep::iextp::v1_08;
 
 // The record every message of this protocol is written as, the message's name first.
-inline constexpr std::string_view schema = R"avro({"type":"record","name":"iextp_deep","namespace":"iex.iexequities.deep.iextp.v1_08","fields":[{"name":"message","type":"string"},{"name":"system_event","type":["null","string"],"default":null},{"name":"timestamp","type":["null","long"],"default":null},{"name":"security_directory_flags","type":["null","long"],"default":null},{"name":"symbol","type":["null","string"],"default":null},{"name":"round_lot_size","type":["null","long"],"default":null},{"name":"adjusted_poc_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":18,"scale":4}],"default":null},{"name":"luld_tier","type":["null","string"],"default":null},{"name":"trading_status","type":["null","string"],"default":null},{"name":"reason","type":["null","string"],"default":null},{"name":"retail_liquidity_indicator","type":["null","string"],"default":null},{"name":"operational_halt_status","type":["null","string"],"default":null},{"name":"short_sale_price_test_status","type":["null","string"],"default":null},{"name":"detail","type":["null","string"],"default":null},{"name":"security_event","type":["null","string"],"default":null},{"name":"event_flags","type":["null","string"],"default":null},{"name":"size","type":["null","long"],"default":null},{"name":"price","type":["null",{"type":"bytes","logicalType":"decimal","precision":18,"scale":4}],"default":null},{"name":"sale_condition_flags","type":["null","long"],"default":null},{"name":"trade_id","type":["null",{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}],"default":null},{"name":"price_type","type":["null","string"],"default":null},{"name":"official_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":18,"scale":4}],"default":null},{"name":"auction_type","type":["null","string"],"default":null},{"name":"paired_shares","type":["null","long"],"default":null},{"name":"reference_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":18,"scale":4}],"default":null},{"name":"indicative_clearing_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":18,"scale":4}],"default":null},{"name":"imbalance_shares","type":["null","long"],"default":null},{"name":"imbalance_side","type":["null","string"],"default":null},{"name":"extension_number","type":["null","string"],"default":null},{"name":"scheduled_auction_time","type":["null","long"],"default":null},{"name":"auction_book_clearing_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":18,"scale":4}],"default":null},{"name":"collar_reference_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":18,"scale":4}],"default":null},{"name":"lower_auction_collar","type":["null",{"type":"bytes","logicalType":"decimal","precision":18,"scale":4}],"default":null},{"name":"upper_auction_collar","type":["null",{"type":"bytes","logicalType":"decimal","precision":18,"scale":4}],"default":null}]})avro";
+inline constexpr std::string_view schema = R"avro({"type":"record","name":"iextp_deep","namespace":"iex.iexequities.deep.iextp.v1_08","fields":[{"name":"message","type":"string"},{"name":"system_event","type":["null","string"],"default":null},{"name":"timestamp","type":["null",{"type":"long","logicalType":"timestamp-nanos"}],"default":null},{"name":"security_directory_flags","type":["null","long"],"default":null},{"name":"symbol","type":["null","string"],"default":null},{"name":"round_lot_size","type":["null","long"],"default":null},{"name":"adjusted_poc_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":19,"scale":4}],"default":null},{"name":"luld_tier","type":["null","string"],"default":null},{"name":"trading_status","type":["null","string"],"default":null},{"name":"reason","type":["null","string"],"default":null},{"name":"retail_liquidity_indicator","type":["null","string"],"default":null},{"name":"operational_halt_status","type":["null","string"],"default":null},{"name":"short_sale_price_test_status","type":["null","string"],"default":null},{"name":"detail","type":["null","string"],"default":null},{"name":"security_event","type":["null","string"],"default":null},{"name":"event_flags","type":["null","string"],"default":null},{"name":"size","type":["null","long"],"default":null},{"name":"price","type":["null",{"type":"bytes","logicalType":"decimal","precision":19,"scale":4}],"default":null},{"name":"sale_condition_flags","type":["null","long"],"default":null},{"name":"trade_id","type":["null","long"],"default":null},{"name":"price_type","type":["null","string"],"default":null},{"name":"official_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":19,"scale":4}],"default":null},{"name":"auction_type","type":["null","string"],"default":null},{"name":"paired_shares","type":["null","long"],"default":null},{"name":"reference_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":19,"scale":4}],"default":null},{"name":"indicative_clearing_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":19,"scale":4}],"default":null},{"name":"imbalance_shares","type":["null","long"],"default":null},{"name":"imbalance_side","type":["null","string"],"default":null},{"name":"extension_number","type":["null","long"],"default":null},{"name":"scheduled_auction_time","type":["null",{"type":"long","logicalType":"timestamp-millis"}],"default":null},{"name":"auction_book_clearing_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":19,"scale":4}],"default":null},{"name":"collar_reference_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":19,"scale":4}],"default":null},{"name":"lower_auction_collar","type":["null",{"type":"bytes","logicalType":"decimal","precision":19,"scale":4}],"default":null},{"name":"upper_auction_collar","type":["null",{"type":"bytes","logicalType":"decimal","precision":19,"scale":4}],"default":null}]})avro";
 
 // What each field after the message's name holds, in schema order, as a reader skips it.
-inline constexpr std::array<::omi::avro::c::Kind, 33> kinds{ ::omi::avro::c::Kind::Text, ::omi::avro::c::Kind::Integer, ::omi::avro::c::Kind::Integer, ::omi::avro::c::Kind::Text, ::omi::avro::c::Kind::Integer, ::omi::avro::c::Kind::Decimal, ::omi::avro::c::Kind::Text, ::omi::avro::c::Kind::Text, ::omi::avro::c::Kind::Text, ::omi::avro::c::Kind::Text, ::omi::avro::c::Kind::Text, ::omi::avro::c::Kind::Text, ::omi::avro::c::Kind::Text, ::omi::avro::c::Kind::Text, ::omi::avro::c::Kind::Text, ::omi::avro::c::Kind::Integer, ::omi::avro::c::Kind::Decimal, ::omi::avro::c::Kind::Integer, ::omi::avro::c::Kind::Decimal, ::omi::avro::c::Kind::Text, ::omi::avro::c::Kind::Decimal, ::omi::avro::c::Kind::Text, ::omi::avro::c::Kind::Integer, ::omi::avro::c::Kind::Decimal, ::omi::avro::c::Kind::Decimal, ::omi::avro::c::Kind::Integer, ::omi::avro::c::Kind::Text, ::omi::avro::c::Kind::Text, ::omi::avro::c::Kind::Integer, ::omi::avro::c::Kind::Decimal, ::omi::avro::c::Kind::Decimal, ::omi::avro::c::Kind::Decimal, ::omi::avro::c::Kind::Decimal };
+inline constexpr std::array<::omi::avro::c::Kind, 33> kinds{ ::omi::avro::c::Kind::Text, ::omi::avro::c::Kind::Integer, ::omi::avro::c::Kind::Integer, ::omi::avro::c::Kind::Text, ::omi::avro::c::Kind::Integer, ::omi::avro::c::Kind::Decimal, ::omi::avro::c::Kind::Text, ::omi::avro::c::Kind::Text, ::omi::avro::c::Kind::Text, ::omi::avro::c::Kind::Text, ::omi::avro::c::Kind::Text, ::omi::avro::c::Kind::Text, ::omi::avro::c::Kind::Text, ::omi::avro::c::Kind::Text, ::omi::avro::c::Kind::Text, ::omi::avro::c::Kind::Integer, ::omi::avro::c::Kind::Decimal, ::omi::avro::c::Kind::Integer, ::omi::avro::c::Kind::Integer, ::omi::avro::c::Kind::Text, ::omi::avro::c::Kind::Decimal, ::omi::avro::c::Kind::Text, ::omi::avro::c::Kind::Integer, ::omi::avro::c::Kind::Decimal, ::omi::avro::c::Kind::Decimal, ::omi::avro::c::Kind::Integer, ::omi::avro::c::Kind::Text, ::omi::avro::c::Kind::Integer, ::omi::avro::c::Kind::Integer, ::omi::avro::c::Kind::Decimal, ::omi::avro::c::Kind::Decimal, ::omi::avro::c::Kind::Decimal, ::omi::avro::c::Kind::Decimal };
 
 // How a record is read back: the message's name, then past every field after it.
 struct Reader {
@@ -37,10 +40,21 @@ struct Reader {
 template <typename Message>
 inline constexpr bool writes = true;
 
-inline void write(::omi::avro::c::Record& record, const iextp_deep::system_event_message& message) {
+// The times written null because no type of the format holds them, counted by column: an unsigned
+// count past the largest signed one, a time of day of a day or more, a date that names no day.
+struct Times {
+    std::array<std::uint64_t, 2> unrepresentable{};
+
+    void report(std::FILE* out) const {
+        if (unrepresentable[0] > 0) { std::fprintf(out, "timestamp: %llu values written null, not representable as an instant in nanoseconds\n", static_cast<unsigned long long>(unrepresentable[0])); }
+        if (unrepresentable[1] > 0) { std::fprintf(out, "scheduled_auction_time: %llu values written null, not representable as an instant in milliseconds\n", static_cast<unsigned long long>(unrepresentable[1])); }
+    }
+};
+
+inline void write(::omi::avro::c::Record& record, const iextp_deep::system_event_message& message, Times& times) {
     record.message("SystemEventMessage");
     record.text(1, iextp_deep::system_event::to_string(message.fields.system_event.get().value()));
-    record.integer(2, static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { record.integer(2, static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[0]; record.none(2); } } else { record.none(2); }
     record.none(3);
     record.none(4);
     record.none(5);
@@ -74,10 +88,10 @@ inline void write(::omi::avro::c::Record& record, const iextp_deep::system_event
     record.none(33);
 }
 
-inline void write(::omi::avro::c::Record& record, const iextp_deep::security_directory_message& message) {
+inline void write(::omi::avro::c::Record& record, const iextp_deep::security_directory_message& message, Times& times) {
     record.message("SecurityDirectoryMessage");
     record.none(1);
-    record.integer(2, static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { record.integer(2, static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[0]; record.none(2); } } else { record.none(2); }
     record.integer(3, static_cast<std::int64_t>(message.fields.security_directory_flags.get().value()));
     record.text(4, message.fields.symbol.get_trimmed().value());
     record.integer(5, static_cast<std::int64_t>(message.fields.round_lot_size.get().value()));
@@ -111,10 +125,10 @@ inline void write(::omi::avro::c::Record& record, const iextp_deep::security_dir
     record.none(33);
 }
 
-inline void write(::omi::avro::c::Record& record, const iextp_deep::trading_status_message& message) {
+inline void write(::omi::avro::c::Record& record, const iextp_deep::trading_status_message& message, Times& times) {
     record.message("TradingStatusMessage");
     record.none(1);
-    record.integer(2, static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { record.integer(2, static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[0]; record.none(2); } } else { record.none(2); }
     record.none(3);
     record.text(4, message.fields.symbol.get_trimmed().value());
     record.none(5);
@@ -148,10 +162,10 @@ inline void write(::omi::avro::c::Record& record, const iextp_deep::trading_stat
     record.none(33);
 }
 
-inline void write(::omi::avro::c::Record& record, const iextp_deep::retail_liquidity_indicator_message& message) {
+inline void write(::omi::avro::c::Record& record, const iextp_deep::retail_liquidity_indicator_message& message, Times& times) {
     record.message("RetailLiquidityIndicatorMessage");
     record.none(1);
-    record.integer(2, static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { record.integer(2, static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[0]; record.none(2); } } else { record.none(2); }
     record.none(3);
     record.text(4, message.fields.symbol.get_trimmed().value());
     record.none(5);
@@ -185,10 +199,10 @@ inline void write(::omi::avro::c::Record& record, const iextp_deep::retail_liqui
     record.none(33);
 }
 
-inline void write(::omi::avro::c::Record& record, const iextp_deep::operational_halt_status_message& message) {
+inline void write(::omi::avro::c::Record& record, const iextp_deep::operational_halt_status_message& message, Times& times) {
     record.message("OperationalHaltStatusMessage");
     record.none(1);
-    record.integer(2, static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { record.integer(2, static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[0]; record.none(2); } } else { record.none(2); }
     record.none(3);
     record.text(4, message.fields.symbol.get_trimmed().value());
     record.none(5);
@@ -222,10 +236,10 @@ inline void write(::omi::avro::c::Record& record, const iextp_deep::operational_
     record.none(33);
 }
 
-inline void write(::omi::avro::c::Record& record, const iextp_deep::short_sale_price_test_status_message& message) {
+inline void write(::omi::avro::c::Record& record, const iextp_deep::short_sale_price_test_status_message& message, Times& times) {
     record.message("ShortSalePriceTestStatusMessage");
     record.none(1);
-    record.integer(2, static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { record.integer(2, static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[0]; record.none(2); } } else { record.none(2); }
     record.none(3);
     record.text(4, message.fields.symbol.get_trimmed().value());
     record.none(5);
@@ -259,10 +273,10 @@ inline void write(::omi::avro::c::Record& record, const iextp_deep::short_sale_p
     record.none(33);
 }
 
-inline void write(::omi::avro::c::Record& record, const iextp_deep::security_event_message& message) {
+inline void write(::omi::avro::c::Record& record, const iextp_deep::security_event_message& message, Times& times) {
     record.message("SecurityEventMessage");
     record.none(1);
-    record.integer(2, static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { record.integer(2, static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[0]; record.none(2); } } else { record.none(2); }
     record.none(3);
     record.text(4, message.fields.symbol.get_trimmed().value());
     record.none(5);
@@ -296,10 +310,10 @@ inline void write(::omi::avro::c::Record& record, const iextp_deep::security_eve
     record.none(33);
 }
 
-inline void write(::omi::avro::c::Record& record, const iextp_deep::price_level_buy_update_message& message) {
+inline void write(::omi::avro::c::Record& record, const iextp_deep::price_level_buy_update_message& message, Times& times) {
     record.message("PriceLevelBuyUpdateMessage");
     record.none(1);
-    record.integer(2, static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { record.integer(2, static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[0]; record.none(2); } } else { record.none(2); }
     record.none(3);
     record.text(4, message.fields.symbol.get_trimmed().value());
     record.none(5);
@@ -333,10 +347,10 @@ inline void write(::omi::avro::c::Record& record, const iextp_deep::price_level_
     record.none(33);
 }
 
-inline void write(::omi::avro::c::Record& record, const iextp_deep::price_level_sell_update_message& message) {
+inline void write(::omi::avro::c::Record& record, const iextp_deep::price_level_sell_update_message& message, Times& times) {
     record.message("PriceLevelSellUpdateMessage");
     record.none(1);
-    record.integer(2, static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { record.integer(2, static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[0]; record.none(2); } } else { record.none(2); }
     record.none(3);
     record.text(4, message.fields.symbol.get_trimmed().value());
     record.none(5);
@@ -370,10 +384,10 @@ inline void write(::omi::avro::c::Record& record, const iextp_deep::price_level_
     record.none(33);
 }
 
-inline void write(::omi::avro::c::Record& record, const iextp_deep::trade_report_message& message) {
+inline void write(::omi::avro::c::Record& record, const iextp_deep::trade_report_message& message, Times& times) {
     record.message("TradeReportMessage");
     record.none(1);
-    record.integer(2, static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { record.integer(2, static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[0]; record.none(2); } } else { record.none(2); }
     record.none(3);
     record.text(4, message.fields.symbol.get_trimmed().value());
     record.none(5);
@@ -390,7 +404,7 @@ inline void write(::omi::avro::c::Record& record, const iextp_deep::trade_report
     record.integer(16, static_cast<std::int64_t>(message.fields.size.get().value()));
     record.decimal(17, ::omi::avro::c::whole(message.fields.price.get().value()));
     record.integer(18, static_cast<std::int64_t>(message.fields.sale_condition_flags.get().value()));
-    record.decimal(19, ::omi::avro::c::whole(message.fields.trade_id.get().value()));
+    record.integer(19, static_cast<std::int64_t>(message.fields.trade_id.get().value()));
     record.none(20);
     record.none(21);
     record.none(22);
@@ -407,10 +421,10 @@ inline void write(::omi::avro::c::Record& record, const iextp_deep::trade_report
     record.none(33);
 }
 
-inline void write(::omi::avro::c::Record& record, const iextp_deep::official_price_message& message) {
+inline void write(::omi::avro::c::Record& record, const iextp_deep::official_price_message& message, Times& times) {
     record.message("OfficialPriceMessage");
     record.none(1);
-    record.integer(2, static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { record.integer(2, static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[0]; record.none(2); } } else { record.none(2); }
     record.none(3);
     record.text(4, message.fields.symbol.get_trimmed().value());
     record.none(5);
@@ -444,10 +458,10 @@ inline void write(::omi::avro::c::Record& record, const iextp_deep::official_pri
     record.none(33);
 }
 
-inline void write(::omi::avro::c::Record& record, const iextp_deep::trade_break_message& message) {
+inline void write(::omi::avro::c::Record& record, const iextp_deep::trade_break_message& message, Times& times) {
     record.message("TradeBreakMessage");
     record.none(1);
-    record.integer(2, static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { record.integer(2, static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[0]; record.none(2); } } else { record.none(2); }
     record.none(3);
     record.text(4, message.fields.symbol.get_trimmed().value());
     record.none(5);
@@ -464,7 +478,7 @@ inline void write(::omi::avro::c::Record& record, const iextp_deep::trade_break_
     record.integer(16, static_cast<std::int64_t>(message.fields.size.get().value()));
     record.decimal(17, ::omi::avro::c::whole(message.fields.price.get().value()));
     record.integer(18, static_cast<std::int64_t>(message.fields.sale_condition_flags.get().value()));
-    record.decimal(19, ::omi::avro::c::whole(message.fields.trade_id.get().value()));
+    record.integer(19, static_cast<std::int64_t>(message.fields.trade_id.get().value()));
     record.none(20);
     record.none(21);
     record.none(22);
@@ -481,10 +495,10 @@ inline void write(::omi::avro::c::Record& record, const iextp_deep::trade_break_
     record.none(33);
 }
 
-inline void write(::omi::avro::c::Record& record, const iextp_deep::auction_information_message& message) {
+inline void write(::omi::avro::c::Record& record, const iextp_deep::auction_information_message& message, Times& times) {
     record.message("AuctionInformationMessage");
     record.none(1);
-    record.integer(2, static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { record.integer(2, static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[0]; record.none(2); } } else { record.none(2); }
     record.none(3);
     record.text(4, message.fields.symbol.get_trimmed().value());
     record.none(5);
@@ -510,8 +524,8 @@ inline void write(::omi::avro::c::Record& record, const iextp_deep::auction_info
     record.decimal(25, ::omi::avro::c::whole(message.fields.indicative_clearing_price.get().value()));
     record.integer(26, static_cast<std::int64_t>(message.fields.imbalance_shares.get().value()));
     record.text(27, iextp_deep::imbalance_side::to_string(message.fields.imbalance_side.get().value()));
-    record.text(28, message.fields.extension_number.get().value());
-    record.integer(29, static_cast<std::int64_t>(message.fields.scheduled_auction_time.get().value()));
+    record.integer(28, static_cast<std::int64_t>(message.fields.extension_number.get().value()));
+    if (const auto value = message.fields.scheduled_auction_time.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1000LL, 1LL, 0LL); time.has_value()) { record.integer(29, static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[1]; record.none(29); } } else { record.none(29); }
     record.decimal(30, ::omi::avro::c::whole(message.fields.auction_book_clearing_price.get().value()));
     record.decimal(31, ::omi::avro::c::whole(message.fields.collar_reference_price.get().value()));
     record.decimal(32, ::omi::avro::c::whole(message.fields.lower_auction_collar.get().value()));

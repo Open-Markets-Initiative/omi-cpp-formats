@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <array>
+#include <cstddef>
 #include <cstdint>
 #include <stdexcept>
 #include <string>
@@ -55,6 +57,8 @@ class Value {
 
     void integer(std::int64_t value) { check(avro_value_set_long(&value_, value), "long"); }
 
+    void int32(std::int32_t value) { check(avro_value_set_int(&value_, value), "int"); }
+
     void real(double value) { check(avro_value_set_double(&value_, value), "double"); }
 
     void text(std::string_view value) {
@@ -70,6 +74,9 @@ class Value {
         std::string copy{ value };
         check(avro_value_set_bytes(&value_, copy.data(), copy.size()), "bytes");
     }
+
+    template <std::size_t Size>
+    void bytes(const std::array<std::uint8_t, Size>& value) { bytes(viewed(value)); }
 
     void decimal(Unscaled value) {
         auto bytes = twos(value);
@@ -126,6 +133,11 @@ class Record {
         check(avro_value_set_long(&branch, value), "long");
     }
 
+    void int32(std::size_t index, std::int32_t value) {
+        auto branch = some(index);
+        check(avro_value_set_int(&branch, value), "int");
+    }
+
     void real(std::size_t index, double value) {
         auto branch = some(index);
         check(avro_value_set_double(&branch, value), "double");
@@ -144,6 +156,9 @@ class Record {
         std::string copy{ value };
         check(avro_value_set_bytes(&branch, copy.data(), copy.size()), "bytes");
     }
+
+    template <std::size_t Size>
+    void bytes(std::size_t index, const std::array<std::uint8_t, Size>& value) { bytes(index, viewed(value)); }
 
     void decimal(std::size_t index, Unscaled value) {
         auto branch = some(index);

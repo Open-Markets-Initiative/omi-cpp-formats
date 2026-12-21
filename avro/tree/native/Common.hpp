@@ -5,9 +5,12 @@
 
 #pragma once
 
+#include <array>
+#include <cstddef>
 #include <cstdint>
 #include <optional>
 #include <string>
+#include <string_view>
 
 namespace omi::avro::native {
 
@@ -32,10 +35,24 @@ constexpr Unscaled power(int exponent) {
 
 // A decimal composite's value at a field's scale: the mantissa moved by its exponent - a power of ten,
 // or a count of places after the point - to the field's places. Empty for a part the wire left null, a
-// value finer than the field holds, or one with more digits than it carries.
+// value finer than the field holds, or one with more digits than it carries. An exponent outside
+// minimum..maximum, the range the model states for it, is not rescaled at all: it is empty, and the
+// value is added to outside, for the program's report. A zero mantissa is zero whatever its exponent.
 template <typename Mantissa, typename Exponent>
-std::optional<Unscaled> rescaled(const Mantissa& mantissa, const Exponent& exponent, bool places, int scale, int precision) {
+std::optional<Unscaled> rescaled(const Mantissa& mantissa, const Exponent& exponent, bool places, long long minimum, long long maximum,
+                                 int scale, int precision, std::uint64_t& outside) {
     if (!mantissa.has_value() || !exponent.has_value()) {
+        return std::nullopt;
+    }
+
+    // a zero mantissa is exactly zero whatever its exponent: it is written as zero at the column's scale,
+    // before the range is asked, so it is never counted as out of range
+    if (mantissa.value() == 0) {
+        return Unscaled{ 0 };
+    }
+
+    if (static_cast<long long>(exponent.value()) < minimum || static_cast<long long>(exponent.value()) > maximum) {
+        ++outside;
         return std::nullopt;
     }
 
@@ -81,6 +98,13 @@ inline std::string twos(Unscaled value) {
     }
 
     return bytes.substr(first);
+}
+
+// Raw data as Avro's bytes take it: the fixed array the parser holds a signature, a digest or an opaque
+// identifier in, viewed byte for byte.
+template <std::size_t Size>
+std::string_view viewed(const std::array<std::uint8_t, Size>& value) {
+    return std::string_view{ reinterpret_cast<const char*>(value.data()), Size };
 }
 
 }

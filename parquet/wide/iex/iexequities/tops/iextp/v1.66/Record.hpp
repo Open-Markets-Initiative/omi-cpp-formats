@@ -5,8 +5,13 @@
 
 #pragma once
 
+#include <array>
+#include <cstdint>
+#include <cstdio>
+
 #include "cpp/advanced/iex/iexequities/tops/iextp/v1.66/messages/Definitions.hpp"
 #include "parquet/wide/Table.hpp"
+#include "parquet/wide/Times.hpp"
 
 namespace iex::iexequities::tops::iextp::v1_66::parquet::wide {
 
@@ -22,11 +27,11 @@ inline std::shared_ptr<arrow::Schema> schema() {
     return arrow::schema({
         arrow::field("message", arrow::utf8()),
         arrow::field("system_event", arrow::utf8()),
-        arrow::field("timestamp", arrow::int64()),
-        arrow::field("security_directory_flags", arrow::uint64()),
+        arrow::field("timestamp", arrow::timestamp(arrow::TimeUnit::NANO, "UTC")),
+        arrow::field("security_directory_flags", arrow::uint8()),
         arrow::field("symbol", arrow::utf8()),
-        arrow::field("round_lot_size", arrow::uint64()),
-        arrow::field("adjusted_poc_price", arrow::decimal128(18, 4)),
+        arrow::field("round_lot_size", arrow::uint32()),
+        arrow::field("adjusted_poc_price", arrow::decimal128(19, 4)),
         arrow::field("luld_tier", arrow::utf8()),
         arrow::field("trading_status", arrow::utf8()),
         arrow::field("reason", arrow::utf8()),
@@ -34,31 +39,42 @@ inline std::shared_ptr<arrow::Schema> schema() {
         arrow::field("operational_halt_status", arrow::utf8()),
         arrow::field("short_sale_price_test_status", arrow::utf8()),
         arrow::field("detail", arrow::utf8()),
-        arrow::field("quote_update_flags", arrow::uint64()),
-        arrow::field("bid_size", arrow::uint64()),
-        arrow::field("bid_price", arrow::decimal128(18, 4)),
-        arrow::field("ask_price", arrow::decimal128(18, 4)),
-        arrow::field("ask_size", arrow::uint64()),
-        arrow::field("sale_condition_flags", arrow::uint64()),
-        arrow::field("size", arrow::uint64()),
-        arrow::field("price", arrow::decimal128(18, 4)),
-        arrow::field("trade_id", arrow::uint64()),
+        arrow::field("quote_update_flags", arrow::uint8()),
+        arrow::field("bid_size", arrow::uint32()),
+        arrow::field("bid_price", arrow::decimal128(19, 4)),
+        arrow::field("ask_price", arrow::decimal128(19, 4)),
+        arrow::field("ask_size", arrow::uint32()),
+        arrow::field("sale_condition_flags", arrow::uint8()),
+        arrow::field("size", arrow::uint32()),
+        arrow::field("price", arrow::decimal128(19, 4)),
+        arrow::field("trade_id", arrow::int64()),
         arrow::field("price_type", arrow::utf8()),
-        arrow::field("official_price", arrow::decimal128(18, 4)),
+        arrow::field("official_price", arrow::decimal128(19, 4)),
         arrow::field("auction_type", arrow::utf8()),
-        arrow::field("paired_shares", arrow::uint64()),
-        arrow::field("reference_price", arrow::decimal128(18, 4)),
-        arrow::field("indicative_clearing_price", arrow::decimal128(18, 4)),
-        arrow::field("imbalance_shares", arrow::uint64()),
+        arrow::field("paired_shares", arrow::uint32()),
+        arrow::field("reference_price", arrow::decimal128(19, 4)),
+        arrow::field("indicative_clearing_price", arrow::decimal128(19, 4)),
+        arrow::field("imbalance_shares", arrow::uint32()),
         arrow::field("imbalance_side", arrow::utf8()),
-        arrow::field("extension_number", arrow::uint64()),
-        arrow::field("scheduled_auction_time", arrow::uint64()),
-        arrow::field("auction_book_clearing_price", arrow::decimal128(18, 4)),
-        arrow::field("collar_reference_price", arrow::decimal128(18, 4)),
-        arrow::field("lower_auction_collar", arrow::decimal128(18, 4)),
-        arrow::field("upper_auction_collar", arrow::decimal128(18, 4)),
+        arrow::field("extension_number", arrow::uint8()),
+        arrow::field("scheduled_auction_time", arrow::timestamp(arrow::TimeUnit::SECOND, "UTC")),
+        arrow::field("auction_book_clearing_price", arrow::decimal128(19, 4)),
+        arrow::field("collar_reference_price", arrow::decimal128(19, 4)),
+        arrow::field("lower_auction_collar", arrow::decimal128(19, 4)),
+        arrow::field("upper_auction_collar", arrow::decimal128(19, 4)),
     });
 }
+
+// The times written null because no type of the format holds them, counted by column: an unsigned
+// count past the largest signed one, a time of day of a day or more, a date that names no day.
+struct Times {
+    std::array<std::uint64_t, 2> unrepresentable{};
+
+    void report(std::FILE* out) const {
+        if (unrepresentable[0] > 0) { std::fprintf(out, "timestamp: %llu values written null, not representable as an instant in nanoseconds\n", static_cast<unsigned long long>(unrepresentable[0])); }
+        if (unrepresentable[1] > 0) { std::fprintf(out, "scheduled_auction_time: %llu values written null, not representable as an instant in seconds\n", static_cast<unsigned long long>(unrepresentable[1])); }
+    }
+};
 
 // One table of every message read, written out as Parquet when it is finished.
 class Table {
@@ -69,7 +85,7 @@ class Table {
     void append(const iextp_tops::system_event_message& message) {
         message_.append("SystemEventMessage");
         column_0_.append(iextp_tops::system_event::to_string(message.fields.system_event.get().value()));
-        column_1_.append(message.fields.timestamp.get().value());
+        if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { column_1_.append(*time); } else { ++times_.unrepresentable[0]; column_1_.null(); } } else { column_1_.null(); }
         column_2_.null();
         column_3_.null();
         column_4_.null();
@@ -110,7 +126,7 @@ class Table {
     void append(const iextp_tops::security_directory_message& message) {
         message_.append("SecurityDirectoryMessage");
         column_2_.append(message.fields.security_directory_flags.get().value());
-        column_1_.append(message.fields.timestamp.get().value());
+        if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { column_1_.append(*time); } else { ++times_.unrepresentable[0]; column_1_.null(); } } else { column_1_.null(); }
         column_3_.append(message.fields.symbol.get_trimmed().value());
         column_4_.append(message.fields.round_lot_size.get().value());
         column_5_.append(message.fields.adjusted_poc_price.get().value());
@@ -151,7 +167,7 @@ class Table {
     void append(const iextp_tops::trading_status_message& message) {
         message_.append("TradingStatusMessage");
         column_7_.append(iextp_tops::trading_status::to_string(message.fields.trading_status.get().value()));
-        column_1_.append(message.fields.timestamp.get().value());
+        if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { column_1_.append(*time); } else { ++times_.unrepresentable[0]; column_1_.null(); } } else { column_1_.null(); }
         column_3_.append(message.fields.symbol.get_trimmed().value());
         column_8_.append(message.fields.reason.get_trimmed().value());
         column_0_.null();
@@ -192,7 +208,7 @@ class Table {
     void append(const iextp_tops::retail_liquidity_indicator_message& message) {
         message_.append("RetailLiquidityIndicatorMessage");
         column_9_.append(iextp_tops::retail_liquidity_indicator::to_string(message.fields.retail_liquidity_indicator.get().value()));
-        column_1_.append(message.fields.timestamp.get().value());
+        if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { column_1_.append(*time); } else { ++times_.unrepresentable[0]; column_1_.null(); } } else { column_1_.null(); }
         column_3_.append(message.fields.symbol.get_trimmed().value());
         column_0_.null();
         column_2_.null();
@@ -233,7 +249,7 @@ class Table {
     void append(const iextp_tops::operational_halt_status_message& message) {
         message_.append("OperationalHaltStatusMessage");
         column_10_.append(iextp_tops::operational_halt_status::to_string(message.fields.operational_halt_status.get().value()));
-        column_1_.append(message.fields.timestamp.get().value());
+        if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { column_1_.append(*time); } else { ++times_.unrepresentable[0]; column_1_.null(); } } else { column_1_.null(); }
         column_3_.append(message.fields.symbol.get_trimmed().value());
         column_0_.null();
         column_2_.null();
@@ -274,7 +290,7 @@ class Table {
     void append(const iextp_tops::short_sale_price_test_status_message& message) {
         message_.append("ShortSalePriceTestStatusMessage");
         column_11_.append(iextp_tops::short_sale_price_test_status::to_string(message.fields.short_sale_price_test_status.get().value()));
-        column_1_.append(message.fields.timestamp.get().value());
+        if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { column_1_.append(*time); } else { ++times_.unrepresentable[0]; column_1_.null(); } } else { column_1_.null(); }
         column_3_.append(message.fields.symbol.get_trimmed().value());
         column_12_.append(iextp_tops::detail::to_string(message.fields.detail.get().value()));
         column_0_.null();
@@ -315,7 +331,7 @@ class Table {
     void append(const iextp_tops::quote_update_message& message) {
         message_.append("QuoteUpdateMessage");
         column_13_.append(message.fields.quote_update_flags.get().value());
-        column_1_.append(message.fields.timestamp.get().value());
+        if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { column_1_.append(*time); } else { ++times_.unrepresentable[0]; column_1_.null(); } } else { column_1_.null(); }
         column_3_.append(message.fields.symbol.get_trimmed().value());
         column_14_.append(message.fields.bid_size.get().value());
         column_15_.append(message.fields.bid_price.get().value());
@@ -356,7 +372,7 @@ class Table {
     void append(const iextp_tops::trade_report_message& message) {
         message_.append("TradeReportMessage");
         column_18_.append(message.fields.sale_condition_flags.get().value());
-        column_1_.append(message.fields.timestamp.get().value());
+        if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { column_1_.append(*time); } else { ++times_.unrepresentable[0]; column_1_.null(); } } else { column_1_.null(); }
         column_3_.append(message.fields.symbol.get_trimmed().value());
         column_19_.append(message.fields.size.get().value());
         column_20_.append(message.fields.price.get().value());
@@ -397,7 +413,7 @@ class Table {
     void append(const iextp_tops::official_price_message& message) {
         message_.append("OfficialPriceMessage");
         column_22_.append(iextp_tops::price_type::to_string(message.fields.price_type.get().value()));
-        column_1_.append(message.fields.timestamp.get().value());
+        if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { column_1_.append(*time); } else { ++times_.unrepresentable[0]; column_1_.null(); } } else { column_1_.null(); }
         column_3_.append(message.fields.symbol.get_trimmed().value());
         column_23_.append(message.fields.official_price.get().value());
         column_0_.null();
@@ -438,7 +454,7 @@ class Table {
     void append(const iextp_tops::trade_break_message& message) {
         message_.append("TradeBreakMessage");
         column_18_.append(message.fields.sale_condition_flags.get().value());
-        column_1_.append(message.fields.timestamp.get().value());
+        if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { column_1_.append(*time); } else { ++times_.unrepresentable[0]; column_1_.null(); } } else { column_1_.null(); }
         column_3_.append(message.fields.symbol.get_trimmed().value());
         column_19_.append(message.fields.size.get().value());
         column_20_.append(message.fields.price.get().value());
@@ -479,7 +495,7 @@ class Table {
     void append(const iextp_tops::auction_information_message& message) {
         message_.append("AuctionInformationMessage");
         column_24_.append(iextp_tops::auction_type::to_string(message.fields.auction_type.get().value()));
-        column_1_.append(message.fields.timestamp.get().value());
+        if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { column_1_.append(*time); } else { ++times_.unrepresentable[0]; column_1_.null(); } } else { column_1_.null(); }
         column_3_.append(message.fields.symbol.get_trimmed().value());
         column_25_.append(message.fields.paired_shares.get().value());
         column_26_.append(message.fields.reference_price.get().value());
@@ -487,7 +503,7 @@ class Table {
         column_28_.append(message.fields.imbalance_shares.get().value());
         column_29_.append(iextp_tops::imbalance_side::to_string(message.fields.imbalance_side.get().value()));
         column_30_.append(message.fields.extension_number.get().value());
-        column_31_.append(message.fields.scheduled_auction_time.get().value());
+        if (const auto value = message.fields.scheduled_auction_time.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { column_31_.append(*time); } else { ++times_.unrepresentable[1]; column_31_.null(); } } else { column_31_.null(); }
         column_32_.append(message.fields.auction_book_clearing_price.get().value());
         column_33_.append(message.fields.collar_reference_price.get().value());
         column_34_.append(message.fields.lower_auction_collar.get().value());
@@ -562,16 +578,20 @@ class Table {
 
     std::int64_t rows() const { return rows_; }
 
+    // The times written null so far because no Arrow type holds them
+    const Times& times() const { return times_; }
+
   private:
     std::shared_ptr<arrow::Schema> schema_;
     std::int64_t rows_ = 0;
+    Times times_{};
     omi::parquet::wide::Text message_{  };
     omi::parquet::wide::Text column_0_{  };   // system_event
-    omi::parquet::wide::Signed column_1_{  };   // timestamp
-    omi::parquet::wide::Unsigned column_2_{  };   // security_directory_flags
+    omi::parquet::wide::Timestamp column_1_{ arrow::timestamp(arrow::TimeUnit::NANO, "UTC") };   // timestamp
+    omi::parquet::wide::Unsigned8 column_2_{  };   // security_directory_flags
     omi::parquet::wide::Text column_3_{  };   // symbol
-    omi::parquet::wide::Unsigned column_4_{  };   // round_lot_size
-    omi::parquet::wide::Decimal column_5_{ arrow::decimal128(18, 4) };   // adjusted_poc_price
+    omi::parquet::wide::Unsigned32 column_4_{  };   // round_lot_size
+    omi::parquet::wide::Decimal column_5_{ arrow::decimal128(19, 4) };   // adjusted_poc_price
     omi::parquet::wide::Text column_6_{  };   // luld_tier
     omi::parquet::wide::Text column_7_{  };   // trading_status
     omi::parquet::wide::Text column_8_{  };   // reason
@@ -579,29 +599,29 @@ class Table {
     omi::parquet::wide::Text column_10_{  };   // operational_halt_status
     omi::parquet::wide::Text column_11_{  };   // short_sale_price_test_status
     omi::parquet::wide::Text column_12_{  };   // detail
-    omi::parquet::wide::Unsigned column_13_{  };   // quote_update_flags
-    omi::parquet::wide::Unsigned column_14_{  };   // bid_size
-    omi::parquet::wide::Decimal column_15_{ arrow::decimal128(18, 4) };   // bid_price
-    omi::parquet::wide::Decimal column_16_{ arrow::decimal128(18, 4) };   // ask_price
-    omi::parquet::wide::Unsigned column_17_{  };   // ask_size
-    omi::parquet::wide::Unsigned column_18_{  };   // sale_condition_flags
-    omi::parquet::wide::Unsigned column_19_{  };   // size
-    omi::parquet::wide::Decimal column_20_{ arrow::decimal128(18, 4) };   // price
-    omi::parquet::wide::Unsigned column_21_{  };   // trade_id
+    omi::parquet::wide::Unsigned8 column_13_{  };   // quote_update_flags
+    omi::parquet::wide::Unsigned32 column_14_{  };   // bid_size
+    omi::parquet::wide::Decimal column_15_{ arrow::decimal128(19, 4) };   // bid_price
+    omi::parquet::wide::Decimal column_16_{ arrow::decimal128(19, 4) };   // ask_price
+    omi::parquet::wide::Unsigned32 column_17_{  };   // ask_size
+    omi::parquet::wide::Unsigned8 column_18_{  };   // sale_condition_flags
+    omi::parquet::wide::Unsigned32 column_19_{  };   // size
+    omi::parquet::wide::Decimal column_20_{ arrow::decimal128(19, 4) };   // price
+    omi::parquet::wide::Signed column_21_{  };   // trade_id
     omi::parquet::wide::Text column_22_{  };   // price_type
-    omi::parquet::wide::Decimal column_23_{ arrow::decimal128(18, 4) };   // official_price
+    omi::parquet::wide::Decimal column_23_{ arrow::decimal128(19, 4) };   // official_price
     omi::parquet::wide::Text column_24_{  };   // auction_type
-    omi::parquet::wide::Unsigned column_25_{  };   // paired_shares
-    omi::parquet::wide::Decimal column_26_{ arrow::decimal128(18, 4) };   // reference_price
-    omi::parquet::wide::Decimal column_27_{ arrow::decimal128(18, 4) };   // indicative_clearing_price
-    omi::parquet::wide::Unsigned column_28_{  };   // imbalance_shares
+    omi::parquet::wide::Unsigned32 column_25_{  };   // paired_shares
+    omi::parquet::wide::Decimal column_26_{ arrow::decimal128(19, 4) };   // reference_price
+    omi::parquet::wide::Decimal column_27_{ arrow::decimal128(19, 4) };   // indicative_clearing_price
+    omi::parquet::wide::Unsigned32 column_28_{  };   // imbalance_shares
     omi::parquet::wide::Text column_29_{  };   // imbalance_side
-    omi::parquet::wide::Unsigned column_30_{  };   // extension_number
-    omi::parquet::wide::Unsigned column_31_{  };   // scheduled_auction_time
-    omi::parquet::wide::Decimal column_32_{ arrow::decimal128(18, 4) };   // auction_book_clearing_price
-    omi::parquet::wide::Decimal column_33_{ arrow::decimal128(18, 4) };   // collar_reference_price
-    omi::parquet::wide::Decimal column_34_{ arrow::decimal128(18, 4) };   // lower_auction_collar
-    omi::parquet::wide::Decimal column_35_{ arrow::decimal128(18, 4) };   // upper_auction_collar
+    omi::parquet::wide::Unsigned8 column_30_{  };   // extension_number
+    omi::parquet::wide::Timestamp column_31_{ arrow::timestamp(arrow::TimeUnit::SECOND, "UTC") };   // scheduled_auction_time
+    omi::parquet::wide::Decimal column_32_{ arrow::decimal128(19, 4) };   // auction_book_clearing_price
+    omi::parquet::wide::Decimal column_33_{ arrow::decimal128(19, 4) };   // collar_reference_price
+    omi::parquet::wide::Decimal column_34_{ arrow::decimal128(19, 4) };   // lower_auction_collar
+    omi::parquet::wide::Decimal column_35_{ arrow::decimal128(19, 4) };   // upper_auction_collar
 };
 
 }

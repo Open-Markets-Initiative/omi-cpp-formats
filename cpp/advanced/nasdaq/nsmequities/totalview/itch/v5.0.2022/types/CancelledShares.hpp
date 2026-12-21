@@ -1,26 +1,26 @@
-// Nasdaq.NsmEquities.TotalView.Itch.v5.0.2023: types/CanceledShares.hpp
+// Nasdaq.NsmEquities.TotalView.Itch.v5.0.2022: types/CancelledShares.hpp
 #pragma once
 
 #include <cstddef>
 #include <cstdint>
 #include "../cache/Required.hpp"
 
-namespace nasdaq::nsmequities::totalview::itch::v5_0_2023 {
+namespace nasdaq::nsmequities::totalview::itch::v5_0_2022 {
 
-// canceled_shares
-struct canceled_shares {
+// cancelled_shares
+struct cancelled_shares {
 
-    static constexpr const char* name = "canceled_shares";
+    static constexpr const char* name = "cancelled_shares";
     static constexpr std::size_t size = 4;
     static constexpr bool is_optional = false;
 
     using result_type = required<std::uint32_t>;
     using storage_type = result_type;
 
-    constexpr canceled_shares()
+    constexpr cancelled_shares()
      : value{ 0 } {}
 
-    canceled_shares(std::uint32_t v)
+    cancelled_shares(std::uint32_t v)
      : value{ static_cast<std::uint32_t>(__builtin_bswap32(v)) } {}
 
     [[nodiscard]] result_type get() const {

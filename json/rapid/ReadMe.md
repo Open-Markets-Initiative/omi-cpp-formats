@@ -12,7 +12,7 @@ Each protocol has one program, built with the repository, which reads a capture 
 
 A protocol delivered as files reads a file in place of a capture, gzip or plain, through the Advanced file layer (`messages/file.hpp`): the file's first bytes are checked against the constants the model says it opens with, what it opens with is stepped over, and every record after it is framed by its own length.
 
-Every value is written as the translation of its protocol gives it: an enumeration by its value's name, text trimmed, a price or other decimal kept exactly from its mantissa and its exponent, and an absent optional value as null.
+Every value is written as the translation of its protocol gives it: an enumeration by its value's name, text trimmed, a price or other decimal kept exactly from its mantissa and its exponent, a count of time as the instant, time of day, date or duration it counts, at the resolution it crossed the wire at, and an absent optional value as null. A value a format cannot hold - a time past what its type reaches, a date that names no day - is written null and counted in the program's report.
 
 ## Directories
 
@@ -43,9 +43,9 @@ A protocol delivered as files is tested over its file excerpts instead: whole fi
 
 | Organization | Protocols | Generated Lines |
 | --- | ---: | ---: |
-| Databento | 3 | 2,144 |
-| Iex | 7 | 2,110 |
-| Nasdaq | 15 | 6,806 |
+| Databento | 3 | 2,215 |
+| Iex | 7 | 2,219 |
+| Nasdaq | 15 | 7,039 |
 
 ## Protocols (25)
 

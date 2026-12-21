@@ -5,8 +5,13 @@
 
 #pragma once
 
+#include <array>
+#include <cstdint>
+#include <cstdio>
+
 #include "cpp/advanced/iex/iexequities/tops/iextp/v1.56/messages/Definitions.hpp"
 #include "json/native/Writer.hpp"
+#include "json/native/Times.hpp"
 
 namespace iex::iexequities::tops::iextp::v1_56::json::native {
 
@@ -17,14 +22,24 @@ namespace iextp_tops = ::iex::iexequities::tops::iextp::v1_56;
 template <typename Message>
 inline constexpr bool writes = true;
 
-inline void write(omi::json::native::Writer& writer, const iextp_tops::quote_update_message& message) {
+// The times written null because no type of the format holds them, counted by column: an unsigned
+// count past the largest signed one, a time of day of a day or more, a date that names no day.
+struct Times {
+    std::array<std::uint64_t, 1> unrepresentable{};
+
+    void report(std::FILE* out) const {
+        if (unrepresentable[0] > 0) { std::fprintf(out, "timestamp: %llu values written null, not representable as an instant in nanoseconds\n", static_cast<unsigned long long>(unrepresentable[0])); }
+    }
+};
+
+inline void write(omi::json::native::Writer& writer, const iextp_tops::quote_update_message& message, Times& times) {
     writer.start_object();
     writer.key("message");
     writer.string("QuoteUpdateMessage");
     writer.key("quote_update_flags");
     writer.unsigned_integer(static_cast<std::uint64_t>(message.fields.quote_update_flags.get().value()));
     writer.key("timestamp");
-    writer.signed_integer(static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { char shown[omi::times::text_size]; if (const auto size = omi::times::instant_text(shown, *time, 1000000000LL, 9); size > 0) { writer.string(std::string_view{ shown, size }); } else { ++times.unrepresentable[0]; writer.null(); } } else { ++times.unrepresentable[0]; writer.null(); } } else { writer.null(); }
     writer.key("symbol");
     writer.string(message.fields.symbol.get_trimmed().value());
     writer.key("bid_size");
@@ -38,14 +53,14 @@ inline void write(omi::json::native::Writer& writer, const iextp_tops::quote_upd
     writer.end_object();
 }
 
-inline void write(omi::json::native::Writer& writer, const iextp_tops::trade_report_message& message) {
+inline void write(omi::json::native::Writer& writer, const iextp_tops::trade_report_message& message, Times& times) {
     writer.start_object();
     writer.key("message");
     writer.string("TradeReportMessage");
     writer.key("sale_condition_flags");
     writer.unsigned_integer(static_cast<std::uint64_t>(message.fields.sale_condition_flags.get().value()));
     writer.key("timestamp");
-    writer.signed_integer(static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { char shown[omi::times::text_size]; if (const auto size = omi::times::instant_text(shown, *time, 1000000000LL, 9); size > 0) { writer.string(std::string_view{ shown, size }); } else { ++times.unrepresentable[0]; writer.null(); } } else { ++times.unrepresentable[0]; writer.null(); } } else { writer.null(); }
     writer.key("symbol");
     writer.string(message.fields.symbol.get_trimmed().value());
     writer.key("size");
@@ -53,18 +68,18 @@ inline void write(omi::json::native::Writer& writer, const iextp_tops::trade_rep
     writer.key("price");
     writer.decimal(static_cast<std::int64_t>(message.fields.price.get().value()), iextp_tops::price::exponent);
     writer.key("trade_id");
-    writer.unsigned_integer(static_cast<std::uint64_t>(message.fields.trade_id.get().value()));
+    writer.signed_integer(static_cast<std::int64_t>(message.fields.trade_id.get().value()));
     writer.end_object();
 }
 
-inline void write(omi::json::native::Writer& writer, const iextp_tops::trade_break_message& message) {
+inline void write(omi::json::native::Writer& writer, const iextp_tops::trade_break_message& message, Times& times) {
     writer.start_object();
     writer.key("message");
     writer.string("TradeBreakMessage");
     writer.key("sale_condition_flags");
     writer.unsigned_integer(static_cast<std::uint64_t>(message.fields.sale_condition_flags.get().value()));
     writer.key("timestamp");
-    writer.signed_integer(static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { char shown[omi::times::text_size]; if (const auto size = omi::times::instant_text(shown, *time, 1000000000LL, 9); size > 0) { writer.string(std::string_view{ shown, size }); } else { ++times.unrepresentable[0]; writer.null(); } } else { ++times.unrepresentable[0]; writer.null(); } } else { writer.null(); }
     writer.key("symbol");
     writer.string(message.fields.symbol.get_trimmed().value());
     writer.key("size");
@@ -72,7 +87,7 @@ inline void write(omi::json::native::Writer& writer, const iextp_tops::trade_bre
     writer.key("price");
     writer.decimal(static_cast<std::int64_t>(message.fields.price.get().value()), iextp_tops::price::exponent);
     writer.key("trade_id");
-    writer.unsigned_integer(static_cast<std::uint64_t>(message.fields.trade_id.get().value()));
+    writer.signed_integer(static_cast<std::int64_t>(message.fields.trade_id.get().value()));
     writer.end_object();
 }
 

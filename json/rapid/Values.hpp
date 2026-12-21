@@ -5,12 +5,14 @@
 
 #pragma once
 
+#include <array>
 #include <charconv>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <string>
 #include <string_view>
+#include <type_traits>
 
 #include <rapidjson/rapidjson.h>
 
@@ -51,14 +53,25 @@ void character(Writer& writer, char value) {
     text(writer, std::string_view{ &value, 1 });
 }
 
+// Raw data - a signature, a digest, an opaque identifier, which is no number and no text - as a string
+// of hexadecimal: two lowercase digits a byte, in the order the bytes crossed the wire.
+template <typename Writer, std::size_t Size>
+void hex(Writer& writer, const std::array<std::uint8_t, Size>& value) {
+    constexpr char digits[] = "0123456789abcdef";
+    std::array<char, 2 * Size> written{};
+
+    for (std::size_t index = 0; index < Size; ++index) {
+        written[2 * index] = digits[value[index] >> 4];
+        written[2 * index + 1] = digits[value[index] & 0x0f];
+    }
+
+    writer.String(written.data(), static_cast<rapidjson::SizeType>(written.size()), true);
+}
+
 namespace detail {
 
-// The magnitude's digits with the decimal point placed by the exponent: 87450000 at -4 is 8745.0000
-inline void placed(std::string& out, std::uint64_t magnitude, int exponent) {
-    char buffer[24];
-    const auto result = std::to_chars(buffer, buffer + sizeof buffer, magnitude);
-    const std::string_view number{ buffer, static_cast<std::size_t>(result.ptr - buffer) };
-
+// Digits with the decimal point placed by the exponent
+inline void placed(std::string& out, std::string_view number, int exponent) {
     if (exponent >= 0) {
         out += number;
         out.append(static_cast<std::size_t>(exponent), '0');
@@ -77,6 +90,14 @@ inline void placed(std::string& out, std::uint64_t magnitude, int exponent) {
     out += "0.";
     out.append(fraction - number.size(), '0');
     out += number;
+}
+
+// The magnitude's digits with the decimal point placed by the exponent: 87450000 at -4 is 8745.0000
+inline void placed(std::string& out, std::uint64_t magnitude, int exponent) {
+    char buffer[24];
+    const auto result = std::to_chars(buffer, buffer + sizeof buffer, magnitude);
+
+    placed(out, std::string_view{ buffer, static_cast<std::size_t>(result.ptr - buffer) }, exponent);
 }
 
 }
@@ -103,6 +124,80 @@ template <typename Writer>
 void unsigned_decimal(Writer& writer, std::uint64_t mantissa, int exponent) {
     std::string number;
     detail::placed(number, mantissa, exponent);
+    writer.RawValue(number.data(), number.size(), rapidjson::kNumberType);
+}
+
+// A decimal composite: the mantissa, and the exponent the wire carries beside it - a power of ten, or a
+// count of places after the point - written exactly at the scale the model allows it, as the Parquet and
+// Avro tables rescale it. A part the wire left null, a value finer than that scale, or one wider than its
+// precision, writes null. An exponent outside minimum..maximum, the range the model states for it, is
+// not rescaled at all: it writes null and the value is added to outside, for the program's report. A
+// zero mantissa is zero whatever its exponent, and is written as zero.
+template <typename Writer, typename Mantissa, typename Exponent>
+void composite(Writer& writer, const Mantissa& mantissa, const Exponent& exponent, bool places, long long minimum, long long maximum,
+               int scale, int precision, std::uint64_t& outside) {
+    if (!mantissa.has_value() || !exponent.has_value()) {
+        writer.Null();
+        return;
+    }
+
+    // a zero mantissa is exactly zero whatever its exponent: it is written as zero at the column's scale,
+    // before the range is asked, so it is never counted as out of range
+    if (mantissa.value() == 0) {
+        std::string zero;
+        detail::placed(zero, std::string_view{ "0" }, -scale);
+        writer.RawValue(zero.data(), zero.size(), rapidjson::kNumberType);
+        return;
+    }
+
+    if (static_cast<long long>(exponent.value()) < minimum || static_cast<long long>(exponent.value()) > maximum) {
+        ++outside;
+        writer.Null();
+        return;
+    }
+
+    const int power = places ? -static_cast<int>(exponent.value()) : static_cast<int>(exponent.value());
+    const int shift = scale + power;
+
+    if (shift < 0 || shift > precision) {
+        writer.Null();
+        return;
+    }
+
+    using Value = std::remove_cvref_t<decltype(mantissa.value())>;
+
+    const Value value = mantissa.value();
+    bool negative = false;
+    std::uint64_t magnitude = static_cast<std::uint64_t>(value);
+
+    if constexpr (std::is_signed_v<Value>) {
+        // the magnitude of the most negative value does not fit its own type, so it is taken unsigned
+        negative = value < 0;
+        magnitude = negative ? static_cast<std::uint64_t>(-(value + 1)) + 1 : static_cast<std::uint64_t>(value);
+    }
+
+    // rescaling appends the shift's zeros to the digits, so the value fits its precision when the digits
+    // and the zeros do; nothing is multiplied, so nothing can overflow
+    char buffer[24];
+    const auto result = std::to_chars(buffer, buffer + sizeof buffer, magnitude);
+    std::string digits{ buffer, result.ptr };
+
+    if (magnitude != 0) {
+        digits.append(static_cast<std::size_t>(shift), '0');
+    }
+
+    if (magnitude != 0 && digits.size() > static_cast<std::size_t>(precision)) {
+        writer.Null();
+        return;
+    }
+
+    std::string number;
+
+    if (negative) {
+        number.push_back('-');
+    }
+
+    detail::placed(number, digits, -scale);
     writer.RawValue(number.data(), number.size(), rapidjson::kNumberType);
 }
 

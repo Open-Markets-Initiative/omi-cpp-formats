@@ -21,6 +21,7 @@ namespace {
 // The handler the file layer dispatches into: each message written becomes one record.
 struct Records {
     ::omi::avro::native::File file;
+    protocol::avro::wide::native::Times times{};
 
     explicit Records(const std::string& path)
       : file{ path, protocol::avro::wide::native::schema } {}
@@ -28,7 +29,7 @@ struct Records {
     template <typename Message>
     void on_message(const Message& message, std::uint64_t, const protocol::record&) {
         if constexpr (protocol::avro::wide::native::writes<Message>) {
-            protocol::avro::wide::native::write(file.record(), message);
+            protocol::avro::wide::native::write(file.record(), message, times);
             file.append();
         }
     }
@@ -50,6 +51,7 @@ int main(int argc, char** argv) {
 
         records.file.close();
         std::fprintf(stderr, "wrote %lld records\n", static_cast<long long>(records.file.records()));
+        records.times.report(stderr);
     } catch (const std::exception& error) {
         std::fprintf(stderr, "%s\n", error.what());
         return 1;

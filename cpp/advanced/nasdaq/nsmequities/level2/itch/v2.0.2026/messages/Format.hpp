@@ -15,6 +15,8 @@
 #include "MarketWideCircuitBreakerDeclineLevelMessage.hpp"
 #include "MarketWideCircuitBreakerStatusMessage.hpp"
 #include "IpoQuotingPeriodUpdateMessage.hpp"
+#include "../structs/PacketHeader.hpp"
+#include "../structs/MessageHeader.hpp"
 
 namespace nasdaq::nsmequities::level2::itch::v2_0_2026 {
 

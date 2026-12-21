@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <array>
+#include <cstddef>
 #include <cstdint>
 #include <memory>
 #include <stdexcept>
@@ -86,6 +88,25 @@ class Unsigned : public Column<arrow::UInt64Builder, arrow::UInt64Array> {
     }
 };
 
+// An integer narrower than 64 bits, held in the Arrow integer of its width and sign.
+template <typename Builder, typename Array, typename Held>
+class Narrow : public Column<Builder, Array> {
+  public:
+    using Column<Builder, Array>::Column;
+
+    template <typename Value>
+    void append(Value value) {
+        check(this->builder_.Append(static_cast<Held>(value)), "append integer");
+    }
+};
+
+using Signed8 = Narrow<arrow::Int8Builder, arrow::Int8Array, std::int8_t>;
+using Signed16 = Narrow<arrow::Int16Builder, arrow::Int16Array, std::int16_t>;
+using Signed32 = Narrow<arrow::Int32Builder, arrow::Int32Array, std::int32_t>;
+using Unsigned8 = Narrow<arrow::UInt8Builder, arrow::UInt8Array, std::uint8_t>;
+using Unsigned16 = Narrow<arrow::UInt16Builder, arrow::UInt16Array, std::uint16_t>;
+using Unsigned32 = Narrow<arrow::UInt32Builder, arrow::UInt32Array, std::uint32_t>;
+
 // A floating point number.
 class Real : public Column<arrow::DoubleBuilder, arrow::DoubleArray> {
   public:
@@ -109,10 +130,26 @@ class Decimal : public Column<arrow::Decimal128Builder, arrow::Decimal128Array> 
 
     // A decimal composite: the mantissa, and the exponent the wire carries beside it - a power of ten,
     // or a count of places after the point. Rescaled to the column's scale exactly; a part the wire
-    // left null, a value finer than the column, or one too wide for it, leaves the column null.
+    // left null, a value finer than the column, or one too wide for it, leaves the column null. An
+    // exponent outside minimum..maximum, the range the model states for it, is not rescaled at all:
+    // the column is null and the value is added to outside, for the program's report. A zero mantissa
+    // is zero whatever its exponent, and is written as zero.
     template <typename Mantissa, typename Exponent>
-    void append_parts(const Mantissa& mantissa, const Exponent& exponent, bool places) {
+    void append_parts(const Mantissa& mantissa, const Exponent& exponent, bool places, long long minimum, long long maximum, std::uint64_t& outside) {
         if (!mantissa.has_value() || !exponent.has_value()) {
+            null();
+            return;
+        }
+
+        // a zero mantissa is exactly zero whatever its exponent: it is written as zero at the column's scale,
+        // before the range is asked, so it is never counted as out of range
+        if (mantissa.value() == 0) {
+            check(builder_.Append(arrow::Decimal128(0)), "append decimal");
+            return;
+        }
+
+        if (static_cast<long long>(exponent.value()) < minimum || static_cast<long long>(exponent.value()) > maximum) {
+            ++outside;
             null();
             return;
         }
@@ -148,14 +185,68 @@ class Decimal : public Column<arrow::Decimal128Builder, arrow::Decimal128Array> 
     }
 };
 
-// Write a finished table to a Parquet file.
+// An instant: a count of the column's unit since the Unix epoch, in UTC.
+class Timestamp : public Column<arrow::TimestampBuilder, arrow::TimestampArray> {
+  public:
+    using Column::Column;
+
+    void append(std::int64_t value) {
+        check(builder_.Append(value), "append timestamp");
+    }
+};
+
+// A time of day in seconds or milliseconds since midnight.
+class TimeOfDay32 : public Column<arrow::Time32Builder, arrow::Time32Array> {
+  public:
+    using Column::Column;
+
+    void append(std::int64_t value) {
+        check(builder_.Append(static_cast<std::int32_t>(value)), "append time of day");
+    }
+};
+
+// A time of day in microseconds or nanoseconds since midnight.
+class TimeOfDay64 : public Column<arrow::Time64Builder, arrow::Time64Array> {
+  public:
+    using Column::Column;
+
+    void append(std::int64_t value) {
+        check(builder_.Append(value), "append time of day");
+    }
+};
+
+// A calendar day, as days since 1970-01-01.
+class Date : public Column<arrow::Date32Builder, arrow::Date32Array> {
+  public:
+    using Column::Column;
+
+    void append(std::int32_t value) {
+        check(builder_.Append(value), "append date");
+    }
+};
+
+// Raw data: the bytes that crossed the wire, byte for byte, as a fixed size binary of their width - a
+// signature, a digest, an opaque identifier, which is no number.
+class Bytes : public Column<arrow::FixedSizeBinaryBuilder, arrow::FixedSizeBinaryArray> {
+  public:
+    using Column::Column;
+
+    template <std::size_t Size>
+    void append(const std::array<std::uint8_t, Size>& value) {
+        check(builder_.Append(value.data()), "append bytes");
+    }
+};
+
+// Write a finished table to a Parquet file, the Arrow schema stored beside it so a reader gets back the
+// field metadata Parquet has no place for: the zone of a time of day's midnight, a duration's unit.
 inline void write(const std::shared_ptr<arrow::Table>& table, const std::string& path) {
     std::shared_ptr<arrow::io::FileOutputStream> file;
     auto opened = arrow::io::FileOutputStream::Open(path);
     check(opened.status(), "open " + path);
     file = *opened;
 
-    check(::parquet::arrow::WriteTable(*table, arrow::default_memory_pool(), file, table->num_rows() > 0 ? table->num_rows() : 1024),
+    check(::parquet::arrow::WriteTable(*table, arrow::default_memory_pool(), file, table->num_rows() > 0 ? table->num_rows() : 1024,
+              ::parquet::default_writer_properties(), ::parquet::ArrowWriterProperties::Builder().store_schema()->build()),
         "write " + path);
 
     check(file->Close(), "close " + path);

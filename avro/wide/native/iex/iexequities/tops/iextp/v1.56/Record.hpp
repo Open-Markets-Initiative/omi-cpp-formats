@@ -6,21 +6,24 @@
 #pragma once
 
 #include <array>
+#include <cstdint>
+#include <cstdio>
 #include <string>
 #include <string_view>
 
 #include "cpp/advanced/iex/iexequities/tops/iextp/v1.56/messages/Definitions.hpp"
 #include "avro/wide/native/Writer.hpp"
+#include "avro/wide/native/Times.hpp"
 
 namespace iex::iexequities::tops::iextp::v1_56::avro::wide::native {
 
 namespace iextp_tops = ::iex::iexequities::tops::iextp::v1_56;
 
 // The record every message of this protocol is written as, the message's name first.
-inline constexpr std::string_view schema = R"avro({"type":"record","name":"iextp_tops","namespace":"iex.iexequities.tops.iextp.v1_56","fields":[{"name":"message","type":"string"},{"name":"quote_update_flags","type":["null","long"],"default":null},{"name":"timestamp","type":["null","long"],"default":null},{"name":"symbol","type":["null","string"],"default":null},{"name":"bid_size","type":["null","long"],"default":null},{"name":"bid_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":18,"scale":4}],"default":null},{"name":"ask_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":18,"scale":4}],"default":null},{"name":"ask_size","type":["null","long"],"default":null},{"name":"sale_condition_flags","type":["null","long"],"default":null},{"name":"size","type":["null","long"],"default":null},{"name":"price","type":["null",{"type":"bytes","logicalType":"decimal","precision":18,"scale":4}],"default":null},{"name":"trade_id","type":["null",{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}],"default":null}]})avro";
+inline constexpr std::string_view schema = R"avro({"type":"record","name":"iextp_tops","namespace":"iex.iexequities.tops.iextp.v1_56","fields":[{"name":"message","type":"string"},{"name":"quote_update_flags","type":["null","long"],"default":null},{"name":"timestamp","type":["null",{"type":"long","logicalType":"timestamp-nanos"}],"default":null},{"name":"symbol","type":["null","string"],"default":null},{"name":"bid_size","type":["null","long"],"default":null},{"name":"bid_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":19,"scale":4}],"default":null},{"name":"ask_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":19,"scale":4}],"default":null},{"name":"ask_size","type":["null","long"],"default":null},{"name":"sale_condition_flags","type":["null","long"],"default":null},{"name":"size","type":["null","long"],"default":null},{"name":"price","type":["null",{"type":"bytes","logicalType":"decimal","precision":19,"scale":4}],"default":null},{"name":"trade_id","type":["null","long"],"default":null}]})avro";
 
 // What each field after the message's name holds, in schema order, as a reader skips it.
-inline constexpr std::array<::omi::avro::native::Kind, 11> kinds{ ::omi::avro::native::Kind::Integer, ::omi::avro::native::Kind::Integer, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Integer, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Integer, ::omi::avro::native::Kind::Integer, ::omi::avro::native::Kind::Integer, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Decimal };
+inline constexpr std::array<::omi::avro::native::Kind, 11> kinds{ ::omi::avro::native::Kind::Integer, ::omi::avro::native::Kind::Integer, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Integer, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Integer, ::omi::avro::native::Kind::Integer, ::omi::avro::native::Kind::Integer, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Integer };
 
 // How a record is read back: the message's name, then past every field after it.
 struct Reader {
@@ -37,10 +40,20 @@ struct Reader {
 template <typename Message>
 inline constexpr bool writes = true;
 
-inline void write(::omi::avro::native::Record& record, const iextp_tops::quote_update_message& message) {
+// The times written null because no type of the format holds them, counted by column: an unsigned
+// count past the largest signed one, a time of day of a day or more, a date that names no day.
+struct Times {
+    std::array<std::uint64_t, 1> unrepresentable{};
+
+    void report(std::FILE* out) const {
+        if (unrepresentable[0] > 0) { std::fprintf(out, "timestamp: %llu values written null, not representable as an instant in nanoseconds\n", static_cast<unsigned long long>(unrepresentable[0])); }
+    }
+};
+
+inline void write(::omi::avro::native::Record& record, const iextp_tops::quote_update_message& message, Times& times) {
     record.message("QuoteUpdateMessage");
     record.integer(1, static_cast<std::int64_t>(message.fields.quote_update_flags.get().value()));
-    record.integer(2, static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { record.integer(2, static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[0]; record.none(2); } } else { record.none(2); }
     record.text(3, message.fields.symbol.get_trimmed().value());
     record.integer(4, static_cast<std::int64_t>(message.fields.bid_size.get().value()));
     record.decimal(5, ::omi::avro::native::whole(message.fields.bid_price.get().value()));
@@ -52,10 +65,10 @@ inline void write(::omi::avro::native::Record& record, const iextp_tops::quote_u
     record.none(11);
 }
 
-inline void write(::omi::avro::native::Record& record, const iextp_tops::trade_report_message& message) {
+inline void write(::omi::avro::native::Record& record, const iextp_tops::trade_report_message& message, Times& times) {
     record.message("TradeReportMessage");
     record.none(1);
-    record.integer(2, static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { record.integer(2, static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[0]; record.none(2); } } else { record.none(2); }
     record.text(3, message.fields.symbol.get_trimmed().value());
     record.none(4);
     record.none(5);
@@ -64,13 +77,13 @@ inline void write(::omi::avro::native::Record& record, const iextp_tops::trade_r
     record.integer(8, static_cast<std::int64_t>(message.fields.sale_condition_flags.get().value()));
     record.integer(9, static_cast<std::int64_t>(message.fields.size.get().value()));
     record.decimal(10, ::omi::avro::native::whole(message.fields.price.get().value()));
-    record.decimal(11, ::omi::avro::native::whole(message.fields.trade_id.get().value()));
+    record.integer(11, static_cast<std::int64_t>(message.fields.trade_id.get().value()));
 }
 
-inline void write(::omi::avro::native::Record& record, const iextp_tops::trade_break_message& message) {
+inline void write(::omi::avro::native::Record& record, const iextp_tops::trade_break_message& message, Times& times) {
     record.message("TradeBreakMessage");
     record.none(1);
-    record.integer(2, static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { record.integer(2, static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[0]; record.none(2); } } else { record.none(2); }
     record.text(3, message.fields.symbol.get_trimmed().value());
     record.none(4);
     record.none(5);
@@ -79,7 +92,7 @@ inline void write(::omi::avro::native::Record& record, const iextp_tops::trade_b
     record.integer(8, static_cast<std::int64_t>(message.fields.sale_condition_flags.get().value()));
     record.integer(9, static_cast<std::int64_t>(message.fields.size.get().value()));
     record.decimal(10, ::omi::avro::native::whole(message.fields.price.get().value()));
-    record.decimal(11, ::omi::avro::native::whole(message.fields.trade_id.get().value()));
+    record.integer(11, static_cast<std::int64_t>(message.fields.trade_id.get().value()));
 }
 
 }

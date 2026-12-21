@@ -131,6 +131,7 @@ bool valid(std::string_view line) {
 struct Checker {
     std::string expected;
     std::string text{};
+    protocol::json::native::Times times{};
     std::size_t messages = 0;
     std::size_t matched = 0;
     std::size_t invalid = 0;
@@ -144,7 +145,7 @@ struct Checker {
         if constexpr (protocol::json::native::writes<Message>) {
             text.clear();
             omi::json::native::Writer writer{ text };
-            protocol::json::native::write(writer, message);
+            protocol::json::native::write(writer, message, times);
             const std::string_view line{ text };
             ++messages;
 

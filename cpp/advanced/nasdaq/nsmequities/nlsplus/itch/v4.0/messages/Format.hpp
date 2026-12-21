@@ -18,6 +18,8 @@
 #include "MwcbStatusMessage.hpp"
 #include "IpoQuotingPeriodUpdateMessage.hpp"
 #include "OperationalHaltMessage.hpp"
+#include "../structs/PacketHeader.hpp"
+#include "../structs/MessageHeader.hpp"
 
 namespace nasdaq::nsmequities::nlsplus::itch::v4_0 {
 

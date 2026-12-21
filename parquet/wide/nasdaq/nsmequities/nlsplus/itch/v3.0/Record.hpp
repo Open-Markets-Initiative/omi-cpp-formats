@@ -5,8 +5,13 @@
 
 #pragma once
 
+#include <array>
+#include <cstdint>
+#include <cstdio>
+
 #include "cpp/advanced/nasdaq/nsmequities/nlsplus/itch/v3.0/messages/Definitions.hpp"
 #include "parquet/wide/Table.hpp"
+#include "parquet/wide/Times.hpp"
 
 namespace nasdaq::nsmequities::nlsplus::itch::v3_0::parquet::wide {
 
@@ -27,35 +32,35 @@ inline std::shared_ptr<arrow::Schema> schema() {
         arrow::field("security_class", arrow::utf8()),
         arrow::field("trade_control_number", arrow::utf8()),
         arrow::field("trade_price", arrow::decimal128(10, 4)),
-        arrow::field("trade_size", arrow::uint64()),
+        arrow::field("trade_size", arrow::uint32()),
         arrow::field("sale_condition_modifier.settlement_type", arrow::utf8()),
         arrow::field("sale_condition_modifier.trade_through_exemption", arrow::utf8()),
         arrow::field("sale_condition_modifier.extended_hours_or_sold_code", arrow::utf8()),
         arrow::field("sale_condition_modifier.special_sale_condition", arrow::utf8()),
         arrow::field("consolidated_volume", arrow::uint64()),
-        arrow::field("trade_price_long", arrow::decimal128(18, 4)),
+        arrow::field("trade_price_long", arrow::decimal128(20, 4)),
         arrow::field("next_shares_symbol", arrow::utf8()),
         arrow::field("proxy_price", arrow::decimal128(10, 4)),
         arrow::field("nav_offset_amount", arrow::decimal128(10, 4)),
         arrow::field("original_trade_control_number", arrow::utf8()),
         arrow::field("original_trade_price", arrow::decimal128(10, 4)),
-        arrow::field("original_trade_size", arrow::uint64()),
+        arrow::field("original_trade_size", arrow::uint32()),
         arrow::field("original_sale_condition_modifier.original_settlement_type", arrow::utf8()),
         arrow::field("original_sale_condition_modifier.original_trade_through_exemption", arrow::utf8()),
         arrow::field("original_sale_condition_modifier.original_extended_hours_or_sold_code", arrow::utf8()),
         arrow::field("original_sale_condition_modifier.original_special_sale_condition", arrow::utf8()),
-        arrow::field("original_trade_price_long", arrow::decimal128(18, 4)),
+        arrow::field("original_trade_price_long", arrow::decimal128(20, 4)),
         arrow::field("market_center", arrow::utf8()),
         arrow::field("original_proxy_price", arrow::decimal128(10, 4)),
         arrow::field("original_nav_offset_amount", arrow::decimal128(10, 4)),
         arrow::field("corrected_trade_control_number", arrow::utf8()),
         arrow::field("corrected_trade_price", arrow::decimal128(10, 4)),
-        arrow::field("corrected_trade_size", arrow::uint64()),
+        arrow::field("corrected_trade_size", arrow::uint32()),
         arrow::field("corrected_sale_condition_modifier.corrected_settlement_type", arrow::utf8()),
         arrow::field("corrected_sale_condition_modifier.corrected_trade_through_exemption", arrow::utf8()),
         arrow::field("corrected_sale_condition_modifier.corrected_extended_hours_or_sold_code", arrow::utf8()),
         arrow::field("corrected_sale_condition_modifier.corrected_special_sale_condition", arrow::utf8()),
-        arrow::field("corrected_trade_price_long", arrow::decimal128(18, 4)),
+        arrow::field("corrected_trade_price_long", arrow::decimal128(20, 4)),
         arrow::field("corrected_proxy_price", arrow::decimal128(10, 4)),
         arrow::field("corrected_nav_offset_amount", arrow::decimal128(10, 4)),
         arrow::field("current_trading_state", arrow::utf8()),
@@ -63,7 +68,7 @@ inline std::shared_ptr<arrow::Schema> schema() {
         arrow::field("stock", arrow::utf8()),
         arrow::field("market_category", arrow::utf8()),
         arrow::field("financial_status_indicator", arrow::utf8()),
-        arrow::field("round_lot_size", arrow::uint64()),
+        arrow::field("round_lot_size", arrow::uint32()),
         arrow::field("round_lots_only", arrow::utf8()),
         arrow::field("issue_classification", arrow::utf8()),
         arrow::field("issue_sub_type", arrow::utf8()),
@@ -72,37 +77,47 @@ inline std::shared_ptr<arrow::Schema> schema() {
         arrow::field("ipo_flag", arrow::utf8()),
         arrow::field("luld_reference_price_tier", arrow::utf8()),
         arrow::field("etp_flag", arrow::utf8()),
-        arrow::field("etp_leverage_factor", arrow::uint64()),
+        arrow::field("etp_leverage_factor", arrow::uint32()),
         arrow::field("inverse_indicator", arrow::utf8()),
         arrow::field("bloomberg_id", arrow::utf8()),
         arrow::field("reg_sho_action", arrow::utf8()),
         arrow::field("adjusted_closing_price", arrow::decimal128(10, 4)),
-        arrow::field("adjusted_closing_price_long", arrow::decimal128(18, 4)),
+        arrow::field("adjusted_closing_price_long", arrow::decimal128(20, 4)),
         arrow::field("consolidated_high_price", arrow::decimal128(10, 4)),
         arrow::field("consolidated_low_price", arrow::decimal128(10, 4)),
         arrow::field("consolidated_closing_price", arrow::decimal128(10, 4)),
         arrow::field("consolidated_open_price", arrow::decimal128(10, 4)),
-        arrow::field("consolidated_high_price_long", arrow::decimal128(18, 4)),
-        arrow::field("consolidated_low_price_long", arrow::decimal128(18, 4)),
-        arrow::field("consolidated_closing_price_long", arrow::decimal128(18, 4)),
-        arrow::field("consolidated_open_price_long", arrow::decimal128(18, 4)),
+        arrow::field("consolidated_high_price_long", arrow::decimal128(20, 4)),
+        arrow::field("consolidated_low_price_long", arrow::decimal128(20, 4)),
+        arrow::field("consolidated_closing_price_long", arrow::decimal128(20, 4)),
+        arrow::field("consolidated_open_price_long", arrow::decimal128(20, 4)),
         arrow::field("nav_offset_amount_high", arrow::decimal128(10, 4)),
         arrow::field("nav_offset_amount_low", arrow::decimal128(10, 4)),
         arrow::field("nav_offset_amount_closing", arrow::decimal128(10, 4)),
         arrow::field("nav_offset_amount_open", arrow::decimal128(10, 4)),
         arrow::field("reference_for_net_change", arrow::utf8()),
         arrow::field("reference_price", arrow::decimal128(10, 4)),
-        arrow::field("level_1", arrow::decimal128(18, 8)),
-        arrow::field("level_2", arrow::decimal128(18, 8)),
-        arrow::field("level_3", arrow::decimal128(18, 8)),
+        arrow::field("level_1", arrow::decimal128(20, 8)),
+        arrow::field("level_2", arrow::decimal128(20, 8)),
+        arrow::field("level_3", arrow::decimal128(20, 8)),
         arrow::field("breached_level", arrow::utf8()),
-        arrow::field("ipo_quotation_release_time", arrow::uint64()),
+        arrow::field("ipo_quotation_release_time", arrow::time32(arrow::TimeUnit::SECOND), true, arrow::key_value_metadata({ "timezone", "epoch" }, { "America/New_York", "Midnight" })),
         arrow::field("ipo_quotation_release_qualifier", arrow::utf8()),
         arrow::field("ipo_price", arrow::decimal128(10, 4)),
         arrow::field("market_code", arrow::utf8()),
         arrow::field("operational_halt_action", arrow::utf8()),
     });
 }
+
+// The times written null because no type of the format holds them, counted by column: an unsigned
+// count past the largest signed one, a time of day of a day or more, a date that names no day.
+struct Times {
+    std::array<std::uint64_t, 1> unrepresentable{};
+
+    void report(std::FILE* out) const {
+        if (unrepresentable[0] > 0) { std::fprintf(out, "ipo_quotation_release_time: %llu values written null, not representable as a time of day in seconds\n", static_cast<unsigned long long>(unrepresentable[0])); }
+    }
+};
 
 // One table of every message read, written out as Parquet when it is finished.
 class Table {
@@ -1898,7 +1913,7 @@ class Table {
     void append(const itch_nlsplus::ipo_quoting_period_update_message& message) {
         message_.append("IpoQuotingPeriodUpdateMessage");
         column_39_.append(message.fields.stock.get_trimmed().value());
-        column_75_.append(message.fields.ipo_quotation_release_time.get().value());
+        if (const auto value = message.fields.ipo_quotation_release_time.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400LL); time.has_value()) { column_75_.append(*time); } else { ++times_.unrepresentable[0]; column_75_.null(); } } else { column_75_.null(); }
         column_76_.append(itch_nlsplus::ipo_quotation_release_qualifier::to_string(message.fields.ipo_quotation_release_qualifier.get().value()));
         column_77_.append(message.fields.ipo_price.get().value());
         column_0_.null();
@@ -2154,9 +2169,13 @@ class Table {
 
     std::int64_t rows() const { return rows_; }
 
+    // The times written null so far because no Arrow type holds them
+    const Times& times() const { return times_; }
+
   private:
     std::shared_ptr<arrow::Schema> schema_;
     std::int64_t rows_ = 0;
+    Times times_{};
     omi::parquet::wide::Text message_{  };
     omi::parquet::wide::Text column_0_{  };   // event_code
     omi::parquet::wide::Text column_1_{  };   // originating_market_center_identifier
@@ -2164,35 +2183,35 @@ class Table {
     omi::parquet::wide::Text column_3_{  };   // security_class
     omi::parquet::wide::Text column_4_{  };   // trade_control_number
     omi::parquet::wide::Decimal column_5_{ arrow::decimal128(10, 4) };   // trade_price
-    omi::parquet::wide::Unsigned column_6_{  };   // trade_size
+    omi::parquet::wide::Unsigned32 column_6_{  };   // trade_size
     omi::parquet::wide::Text column_7_{  };   // sale_condition_modifier.settlement_type
     omi::parquet::wide::Text column_8_{  };   // sale_condition_modifier.trade_through_exemption
     omi::parquet::wide::Text column_9_{  };   // sale_condition_modifier.extended_hours_or_sold_code
     omi::parquet::wide::Text column_10_{  };   // sale_condition_modifier.special_sale_condition
     omi::parquet::wide::Unsigned column_11_{  };   // consolidated_volume
-    omi::parquet::wide::Decimal column_12_{ arrow::decimal128(18, 4) };   // trade_price_long
+    omi::parquet::wide::Decimal column_12_{ arrow::decimal128(20, 4) };   // trade_price_long
     omi::parquet::wide::Text column_13_{  };   // next_shares_symbol
     omi::parquet::wide::Decimal column_14_{ arrow::decimal128(10, 4) };   // proxy_price
     omi::parquet::wide::Decimal column_15_{ arrow::decimal128(10, 4) };   // nav_offset_amount
     omi::parquet::wide::Text column_16_{  };   // original_trade_control_number
     omi::parquet::wide::Decimal column_17_{ arrow::decimal128(10, 4) };   // original_trade_price
-    omi::parquet::wide::Unsigned column_18_{  };   // original_trade_size
+    omi::parquet::wide::Unsigned32 column_18_{  };   // original_trade_size
     omi::parquet::wide::Text column_19_{  };   // original_sale_condition_modifier.original_settlement_type
     omi::parquet::wide::Text column_20_{  };   // original_sale_condition_modifier.original_trade_through_exemption
     omi::parquet::wide::Text column_21_{  };   // original_sale_condition_modifier.original_extended_hours_or_sold_code
     omi::parquet::wide::Text column_22_{  };   // original_sale_condition_modifier.original_special_sale_condition
-    omi::parquet::wide::Decimal column_23_{ arrow::decimal128(18, 4) };   // original_trade_price_long
+    omi::parquet::wide::Decimal column_23_{ arrow::decimal128(20, 4) };   // original_trade_price_long
     omi::parquet::wide::Text column_24_{  };   // market_center
     omi::parquet::wide::Decimal column_25_{ arrow::decimal128(10, 4) };   // original_proxy_price
     omi::parquet::wide::Decimal column_26_{ arrow::decimal128(10, 4) };   // original_nav_offset_amount
     omi::parquet::wide::Text column_27_{  };   // corrected_trade_control_number
     omi::parquet::wide::Decimal column_28_{ arrow::decimal128(10, 4) };   // corrected_trade_price
-    omi::parquet::wide::Unsigned column_29_{  };   // corrected_trade_size
+    omi::parquet::wide::Unsigned32 column_29_{  };   // corrected_trade_size
     omi::parquet::wide::Text column_30_{  };   // corrected_sale_condition_modifier.corrected_settlement_type
     omi::parquet::wide::Text column_31_{  };   // corrected_sale_condition_modifier.corrected_trade_through_exemption
     omi::parquet::wide::Text column_32_{  };   // corrected_sale_condition_modifier.corrected_extended_hours_or_sold_code
     omi::parquet::wide::Text column_33_{  };   // corrected_sale_condition_modifier.corrected_special_sale_condition
-    omi::parquet::wide::Decimal column_34_{ arrow::decimal128(18, 4) };   // corrected_trade_price_long
+    omi::parquet::wide::Decimal column_34_{ arrow::decimal128(20, 4) };   // corrected_trade_price_long
     omi::parquet::wide::Decimal column_35_{ arrow::decimal128(10, 4) };   // corrected_proxy_price
     omi::parquet::wide::Decimal column_36_{ arrow::decimal128(10, 4) };   // corrected_nav_offset_amount
     omi::parquet::wide::Text column_37_{  };   // current_trading_state
@@ -2200,7 +2219,7 @@ class Table {
     omi::parquet::wide::Text column_39_{  };   // stock
     omi::parquet::wide::Text column_40_{  };   // market_category
     omi::parquet::wide::Text column_41_{  };   // financial_status_indicator
-    omi::parquet::wide::Unsigned column_42_{  };   // round_lot_size
+    omi::parquet::wide::Unsigned32 column_42_{  };   // round_lot_size
     omi::parquet::wide::Text column_43_{  };   // round_lots_only
     omi::parquet::wide::Text column_44_{  };   // issue_classification
     omi::parquet::wide::Text column_45_{  };   // issue_sub_type
@@ -2209,31 +2228,31 @@ class Table {
     omi::parquet::wide::Text column_48_{  };   // ipo_flag
     omi::parquet::wide::Text column_49_{  };   // luld_reference_price_tier
     omi::parquet::wide::Text column_50_{  };   // etp_flag
-    omi::parquet::wide::Unsigned column_51_{  };   // etp_leverage_factor
+    omi::parquet::wide::Unsigned32 column_51_{  };   // etp_leverage_factor
     omi::parquet::wide::Text column_52_{  };   // inverse_indicator
     omi::parquet::wide::Text column_53_{  };   // bloomberg_id
     omi::parquet::wide::Text column_54_{  };   // reg_sho_action
     omi::parquet::wide::Decimal column_55_{ arrow::decimal128(10, 4) };   // adjusted_closing_price
-    omi::parquet::wide::Decimal column_56_{ arrow::decimal128(18, 4) };   // adjusted_closing_price_long
+    omi::parquet::wide::Decimal column_56_{ arrow::decimal128(20, 4) };   // adjusted_closing_price_long
     omi::parquet::wide::Decimal column_57_{ arrow::decimal128(10, 4) };   // consolidated_high_price
     omi::parquet::wide::Decimal column_58_{ arrow::decimal128(10, 4) };   // consolidated_low_price
     omi::parquet::wide::Decimal column_59_{ arrow::decimal128(10, 4) };   // consolidated_closing_price
     omi::parquet::wide::Decimal column_60_{ arrow::decimal128(10, 4) };   // consolidated_open_price
-    omi::parquet::wide::Decimal column_61_{ arrow::decimal128(18, 4) };   // consolidated_high_price_long
-    omi::parquet::wide::Decimal column_62_{ arrow::decimal128(18, 4) };   // consolidated_low_price_long
-    omi::parquet::wide::Decimal column_63_{ arrow::decimal128(18, 4) };   // consolidated_closing_price_long
-    omi::parquet::wide::Decimal column_64_{ arrow::decimal128(18, 4) };   // consolidated_open_price_long
+    omi::parquet::wide::Decimal column_61_{ arrow::decimal128(20, 4) };   // consolidated_high_price_long
+    omi::parquet::wide::Decimal column_62_{ arrow::decimal128(20, 4) };   // consolidated_low_price_long
+    omi::parquet::wide::Decimal column_63_{ arrow::decimal128(20, 4) };   // consolidated_closing_price_long
+    omi::parquet::wide::Decimal column_64_{ arrow::decimal128(20, 4) };   // consolidated_open_price_long
     omi::parquet::wide::Decimal column_65_{ arrow::decimal128(10, 4) };   // nav_offset_amount_high
     omi::parquet::wide::Decimal column_66_{ arrow::decimal128(10, 4) };   // nav_offset_amount_low
     omi::parquet::wide::Decimal column_67_{ arrow::decimal128(10, 4) };   // nav_offset_amount_closing
     omi::parquet::wide::Decimal column_68_{ arrow::decimal128(10, 4) };   // nav_offset_amount_open
     omi::parquet::wide::Text column_69_{  };   // reference_for_net_change
     omi::parquet::wide::Decimal column_70_{ arrow::decimal128(10, 4) };   // reference_price
-    omi::parquet::wide::Decimal column_71_{ arrow::decimal128(18, 8) };   // level_1
-    omi::parquet::wide::Decimal column_72_{ arrow::decimal128(18, 8) };   // level_2
-    omi::parquet::wide::Decimal column_73_{ arrow::decimal128(18, 8) };   // level_3
+    omi::parquet::wide::Decimal column_71_{ arrow::decimal128(20, 8) };   // level_1
+    omi::parquet::wide::Decimal column_72_{ arrow::decimal128(20, 8) };   // level_2
+    omi::parquet::wide::Decimal column_73_{ arrow::decimal128(20, 8) };   // level_3
     omi::parquet::wide::Text column_74_{  };   // breached_level
-    omi::parquet::wide::Unsigned column_75_{  };   // ipo_quotation_release_time
+    omi::parquet::wide::TimeOfDay32 column_75_{ arrow::time32(arrow::TimeUnit::SECOND) };   // ipo_quotation_release_time
     omi::parquet::wide::Text column_76_{  };   // ipo_quotation_release_qualifier
     omi::parquet::wide::Decimal column_77_{ arrow::decimal128(10, 4) };   // ipo_price
     omi::parquet::wide::Text column_78_{  };   // market_code

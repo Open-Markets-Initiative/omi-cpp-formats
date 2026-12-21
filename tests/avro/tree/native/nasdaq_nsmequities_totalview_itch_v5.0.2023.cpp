@@ -37,6 +37,7 @@ std::string root() {
 // The handler the session layer dispatches into: each message written becomes one record.
 struct Records {
     ::omi::avro::native::File file;
+    protocol::avro::tree::native::Times times{};
 
     explicit Records(const std::string& path)
       : file{ path, protocol::avro::tree::native::schema } {}
@@ -48,7 +49,7 @@ struct Records {
     template <typename Message>
     void on_message(const Message& message, std::uint64_t, const protocol::packet_header&) {
         if constexpr (protocol::avro::tree::native::writes<Message>) {
-            protocol::avro::tree::native::write(file.record(), message);
+            protocol::avro::tree::native::write(file.record(), message, times);
             file.append();
         }
     }

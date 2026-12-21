@@ -25,6 +25,7 @@ namespace {
 // The handler the session layer dispatches into: each message becomes one line of JSON.
 struct Lines {
     std::FILE* out;
+    protocol::json::rapid::Times times{};
     rapidjson::StringBuffer buffer{};
     rapidjson::Writer<rapidjson::StringBuffer> writer{ buffer };
     std::uint64_t messages = 0;
@@ -38,7 +39,7 @@ struct Lines {
         if constexpr (protocol::json::rapid::writes<Message>) {
             buffer.Clear();
             writer.Reset(buffer);
-            protocol::json::rapid::write(writer, message);
+            protocol::json::rapid::write(writer, message, times);
             buffer.Put('\n');
             std::fwrite(buffer.GetString(), 1, buffer.GetSize(), out);
             ++messages;
@@ -78,5 +79,6 @@ int main(int argc, char** argv) {
     if (out != stdout) { std::fclose(out); }
 
     std::fprintf(stderr, "wrote %llu messages\n", static_cast<unsigned long long>(lines.messages));
+    lines.times.report(stderr);
     return 0;
 }

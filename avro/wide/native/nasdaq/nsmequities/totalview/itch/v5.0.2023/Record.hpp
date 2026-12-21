@@ -6,21 +6,24 @@
 #pragma once
 
 #include <array>
+#include <cstdint>
+#include <cstdio>
 #include <string>
 #include <string_view>
 
 #include "cpp/advanced/nasdaq/nsmequities/totalview/itch/v5.0.2023/messages/Definitions.hpp"
 #include "avro/wide/native/Writer.hpp"
+#include "avro/wide/native/Times.hpp"
 
 namespace nasdaq::nsmequities::totalview::itch::v5_0_2023::avro::wide::native {
 
 namespace itch_totalview = ::nasdaq::nsmequities::totalview::itch::v5_0_2023;
 
 // The record every message of this protocol is written as, the message's name first.
-inline constexpr std::string_view schema = R"avro({"type":"record","name":"itch_totalview","namespace":"nasdaq.nsmequities.totalview.itch.v5_0_2023","fields":[{"name":"message","type":"string"},{"name":"username","type":["null","string"],"default":null},{"name":"password","type":["null","string"],"default":null},{"name":"requested_session","type":["null","string"],"default":null},{"name":"requested_sequence_number","type":["null","string"],"default":null},{"name":"unsequenced_message_type","type":["null","string"],"default":null},{"name":"accepted_session","type":["null","string"],"default":null},{"name":"accepted_sequence_number","type":["null","string"],"default":null},{"name":"reject_reason_code","type":["null","string"],"default":null},{"name":"sequenced_message_type","type":["null","string"],"default":null},{"name":"stock_locate","type":["null","long"],"default":null},{"name":"tracking_number","type":["null","long"],"default":null},{"name":"timestamp","type":["null","long"],"default":null},{"name":"event_code","type":["null","string"],"default":null},{"name":"stock","type":["null","string"],"default":null},{"name":"market_category","type":["null","string"],"default":null},{"name":"financial_status_indicator","type":["null","string"],"default":null},{"name":"round_lot_size","type":["null","long"],"default":null},{"name":"round_lots_only","type":["null","string"],"default":null},{"name":"issue_classification","type":["null","string"],"default":null},{"name":"issue_sub_type","type":["null","string"],"default":null},{"name":"authenticity","type":["null","string"],"default":null},{"name":"short_sale_threshold_indicator","type":["null","string"],"default":null},{"name":"ipo_flag","type":["null","string"],"default":null},{"name":"luld_reference_price_tier","type":["null","string"],"default":null},{"name":"etp_flag","type":["null","string"],"default":null},{"name":"etp_leverage_factor","type":["null","long"],"default":null},{"name":"inverse_indicator","type":["null","string"],"default":null},{"name":"trading_state","type":["null","string"],"default":null},{"name":"reason_code","type":["null","string"],"default":null},{"name":"locate_code","type":["null","long"],"default":null},{"name":"reg_sho_action","type":["null","string"],"default":null},{"name":"mpid","type":["null","string"],"default":null},{"name":"primary_market_maker","type":["null","string"],"default":null},{"name":"market_maker_mode","type":["null","string"],"default":null},{"name":"market_participant_state","type":["null","string"],"default":null},{"name":"level_1","type":["null",{"type":"bytes","logicalType":"decimal","precision":18,"scale":8}],"default":null},{"name":"level_2","type":["null",{"type":"bytes","logicalType":"decimal","precision":18,"scale":8}],"default":null},{"name":"level_3","type":["null",{"type":"bytes","logicalType":"decimal","precision":18,"scale":8}],"default":null},{"name":"breached_level","type":["null","string"],"default":null},{"name":"ipo_quotation_release_time","type":["null","long"],"default":null},{"name":"ipo_quotation_release_qualifier","type":["null","string"],"default":null},{"name":"ipo_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}],"default":null},{"name":"auction_collar_reference_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}],"default":null},{"name":"upper_auction_collar_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}],"default":null},{"name":"lower_auction_collar_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}],"default":null},{"name":"auction_collar_extension","type":["null","long"],"default":null},{"name":"market_code","type":["null","string"],"default":null},{"name":"operational_halt_action","type":["null","string"],"default":null},{"name":"order_reference_number","type":["null",{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}],"default":null},{"name":"buy_sell_indicator","type":["null","string"],"default":null},{"name":"shares","type":["null","long"],"default":null},{"name":"price","type":["null",{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}],"default":null},{"name":"attribution","type":["null","string"],"default":null},{"name":"executed_shares","type":["null","long"],"default":null},{"name":"match_number","type":["null",{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}],"default":null},{"name":"printable","type":["null","string"],"default":null},{"name":"execution_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}],"default":null},{"name":"canceled_shares","type":["null","long"],"default":null},{"name":"original_order_reference_number","type":["null",{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}],"default":null},{"name":"new_order_reference_number","type":["null",{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}],"default":null},{"name":"cross_shares","type":["null",{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}],"default":null},{"name":"cross_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}],"default":null},{"name":"cross_type","type":["null","string"],"default":null},{"name":"paired_shares","type":["null",{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}],"default":null},{"name":"imbalance_shares","type":["null",{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}],"default":null},{"name":"imbalance_direction","type":["null","string"],"default":null},{"name":"far_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}],"default":null},{"name":"near_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}],"default":null},{"name":"current_reference_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}],"default":null},{"name":"price_variation_indicator","type":["null","string"],"default":null},{"name":"interest_flag","type":["null","string"],"default":null},{"name":"open_eligibility_status","type":["null","string"],"default":null},{"name":"minimum_allowable_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}],"default":null},{"name":"maximum_allowable_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}],"default":null},{"name":"near_execution_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}],"default":null},{"name":"near_execution_time","type":["null",{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}],"default":null},{"name":"lower_price_range_collar","type":["null",{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}],"default":null},{"name":"upper_price_range_collar","type":["null",{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}],"default":null}]})avro";
+inline constexpr std::string_view schema = R"avro({"type":"record","name":"itch_totalview","namespace":"nasdaq.nsmequities.totalview.itch.v5_0_2023","fields":[{"name":"message","type":"string"},{"name":"username","type":["null","string"],"default":null},{"name":"password","type":["null","string"],"default":null},{"name":"requested_session","type":["null","string"],"default":null},{"name":"requested_sequence_number","type":["null","string"],"default":null},{"name":"unsequenced_message_type","type":["null","string"],"default":null},{"name":"accepted_session","type":["null","string"],"default":null},{"name":"accepted_sequence_number","type":["null","string"],"default":null},{"name":"reject_reason_code","type":["null","string"],"default":null},{"name":"sequenced_message_type","type":["null","string"],"default":null},{"name":"stock_locate","type":["null","long"],"default":null},{"name":"tracking_number","type":["null","long"],"default":null},{"name":"timestamp","type":["null",{"type":"long","unit":"nanoseconds","epoch":"Midnight","timezone":"America/New_York"}],"default":null},{"name":"event_code","type":["null","string"],"default":null},{"name":"stock","type":["null","string"],"default":null},{"name":"market_category","type":["null","string"],"default":null},{"name":"financial_status_indicator","type":["null","string"],"default":null},{"name":"round_lot_size","type":["null","long"],"default":null},{"name":"round_lots_only","type":["null","string"],"default":null},{"name":"issue_classification","type":["null","string"],"default":null},{"name":"issue_sub_type","type":["null","string"],"default":null},{"name":"authenticity","type":["null","string"],"default":null},{"name":"short_sale_threshold_indicator","type":["null","string"],"default":null},{"name":"ipo_flag","type":["null","string"],"default":null},{"name":"luld_reference_price_tier","type":["null","string"],"default":null},{"name":"etp_flag","type":["null","string"],"default":null},{"name":"etp_leverage_factor","type":["null","long"],"default":null},{"name":"inverse_indicator","type":["null","string"],"default":null},{"name":"trading_state","type":["null","string"],"default":null},{"name":"reason_code","type":["null","string"],"default":null},{"name":"locate_code","type":["null","long"],"default":null},{"name":"reg_sho_action","type":["null","string"],"default":null},{"name":"mpid","type":["null","string"],"default":null},{"name":"primary_market_maker","type":["null","string"],"default":null},{"name":"market_maker_mode","type":["null","string"],"default":null},{"name":"market_participant_state","type":["null","string"],"default":null},{"name":"level_1","type":["null",{"type":"bytes","logicalType":"decimal","precision":20,"scale":8}],"default":null},{"name":"level_2","type":["null",{"type":"bytes","logicalType":"decimal","precision":20,"scale":8}],"default":null},{"name":"level_3","type":["null",{"type":"bytes","logicalType":"decimal","precision":20,"scale":8}],"default":null},{"name":"breached_level","type":["null","string"],"default":null},{"name":"ipo_quotation_release_time","type":["null",{"type":"int","logicalType":"time-millis","timezone":"America/New_York"}],"default":null},{"name":"ipo_quotation_release_qualifier","type":["null","string"],"default":null},{"name":"ipo_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}],"default":null},{"name":"auction_collar_reference_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}],"default":null},{"name":"upper_auction_collar_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}],"default":null},{"name":"lower_auction_collar_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}],"default":null},{"name":"auction_collar_extension","type":["null","long"],"default":null},{"name":"market_code","type":["null","string"],"default":null},{"name":"operational_halt_action","type":["null","string"],"default":null},{"name":"order_reference_number","type":["null",{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}],"default":null},{"name":"buy_sell_indicator","type":["null","string"],"default":null},{"name":"shares","type":["null","long"],"default":null},{"name":"price","type":["null",{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}],"default":null},{"name":"attribution","type":["null","string"],"default":null},{"name":"executed_shares","type":["null","long"],"default":null},{"name":"match_number","type":["null",{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}],"default":null},{"name":"printable","type":["null","string"],"default":null},{"name":"execution_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}],"default":null},{"name":"cancelled_shares","type":["null","long"],"default":null},{"name":"original_order_reference_number","type":["null",{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}],"default":null},{"name":"new_order_reference_number","type":["null",{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}],"default":null},{"name":"cross_shares","type":["null",{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}],"default":null},{"name":"cross_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}],"default":null},{"name":"cross_type","type":["null","string"],"default":null},{"name":"paired_shares","type":["null",{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}],"default":null},{"name":"imbalance_shares","type":["null",{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}],"default":null},{"name":"imbalance_direction","type":["null","string"],"default":null},{"name":"far_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}],"default":null},{"name":"near_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}],"default":null},{"name":"current_reference_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}],"default":null},{"name":"price_variation_indicator","type":["null","string"],"default":null},{"name":"interest_flag","type":["null","string"],"default":null},{"name":"open_eligibility_status","type":["null","string"],"default":null},{"name":"minimum_allowable_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}],"default":null},{"name":"maximum_allowable_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}],"default":null},{"name":"near_execution_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}],"default":null},{"name":"near_execution_time","type":["null",{"type":"long","unit":"nanoseconds","epoch":"Midnight","timezone":"America/New_York"}],"default":null},{"name":"lower_price_range_collar","type":["null",{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}],"default":null},{"name":"upper_price_range_collar","type":["null",{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}],"default":null}]})avro";
 
 // What each field after the message's name holds, in schema order, as a reader skips it.
-inline constexpr std::array<::omi::avro::native::Kind, 78> kinds{ ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Integer, ::omi::avro::native::Kind::Integer, ::omi::avro::native::Kind::Integer, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Integer, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Integer, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Integer, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Integer, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Integer, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Integer, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Integer, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Integer, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Decimal };
+inline constexpr std::array<::omi::avro::native::Kind, 78> kinds{ ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Integer, ::omi::avro::native::Kind::Integer, ::omi::avro::native::Kind::Integer, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Integer, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Integer, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Integer, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Integer, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Integer, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Integer, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Integer, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Integer, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Integer, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Decimal };
 
 // How a record is read back: the message's name, then past every field after it.
 struct Reader {
@@ -37,7 +40,19 @@ struct Reader {
 template <typename Message>
 inline constexpr bool writes = true;
 
-inline void write(::omi::avro::native::Record& record, const itch_totalview::debug_packet&) {
+// The times written null because no type of the format holds them, counted by column: an unsigned
+// count past the largest signed one, a time of day of a day or more, a date that names no day.
+struct Times {
+    std::array<std::uint64_t, 3> unrepresentable{};
+
+    void report(std::FILE* out) const {
+        if (unrepresentable[0] > 0) { std::fprintf(out, "timestamp: %llu values written null, not representable as a time of day in nanoseconds\n", static_cast<unsigned long long>(unrepresentable[0])); }
+        if (unrepresentable[1] > 0) { std::fprintf(out, "ipo_quotation_release_time: %llu values written null, not representable as a time of day in milliseconds\n", static_cast<unsigned long long>(unrepresentable[1])); }
+        if (unrepresentable[2] > 0) { std::fprintf(out, "near_execution_time: %llu values written null, not representable as a time of day in nanoseconds\n", static_cast<unsigned long long>(unrepresentable[2])); }
+    }
+};
+
+inline void write(::omi::avro::native::Record& record, const itch_totalview::debug_packet&, Times&) {
     record.message("DebugPacket");
     record.none(1);
     record.none(2);
@@ -119,7 +134,7 @@ inline void write(::omi::avro::native::Record& record, const itch_totalview::deb
     record.none(78);
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_totalview::login_request_packet& message) {
+inline void write(::omi::avro::native::Record& record, const itch_totalview::login_request_packet& message, Times&) {
     record.message("LoginRequestPacket");
     record.text(1, message.fields.username.get_trimmed().value());
     record.text(2, message.fields.password.get_trimmed().value());
@@ -201,7 +216,7 @@ inline void write(::omi::avro::native::Record& record, const itch_totalview::log
     record.none(78);
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_totalview::unsequenced_data_packet& message) {
+inline void write(::omi::avro::native::Record& record, const itch_totalview::unsequenced_data_packet& message, Times&) {
     record.message("UnsequencedDataPacket");
     record.none(1);
     record.none(2);
@@ -283,7 +298,7 @@ inline void write(::omi::avro::native::Record& record, const itch_totalview::uns
     record.none(78);
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_totalview::login_accepted_packet& message) {
+inline void write(::omi::avro::native::Record& record, const itch_totalview::login_accepted_packet& message, Times&) {
     record.message("LoginAcceptedPacket");
     record.none(1);
     record.none(2);
@@ -365,7 +380,7 @@ inline void write(::omi::avro::native::Record& record, const itch_totalview::log
     record.none(78);
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_totalview::login_rejected_packet& message) {
+inline void write(::omi::avro::native::Record& record, const itch_totalview::login_rejected_packet& message, Times&) {
     record.message("LoginRejectedPacket");
     record.none(1);
     record.none(2);
@@ -447,7 +462,7 @@ inline void write(::omi::avro::native::Record& record, const itch_totalview::log
     record.none(78);
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_totalview::sequenced_data_packet& message) {
+inline void write(::omi::avro::native::Record& record, const itch_totalview::sequenced_data_packet& message, Times&) {
     record.message("SequencedDataPacket");
     record.none(1);
     record.none(2);
@@ -529,7 +544,7 @@ inline void write(::omi::avro::native::Record& record, const itch_totalview::seq
     record.none(78);
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_totalview::system_event_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_totalview::system_event_message& message, Times& times) {
     record.message("SystemEventMessage");
     record.none(1);
     record.none(2);
@@ -542,7 +557,7 @@ inline void write(::omi::avro::native::Record& record, const itch_totalview::sys
     record.none(9);
     record.integer(10, static_cast<std::int64_t>(message.fields.stock_locate.get().value()));
     record.integer(11, static_cast<std::int64_t>(message.fields.tracking_number.get().value()));
-    record.integer(12, static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { record.integer(12, static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[0]; record.none(12); } } else { record.none(12); }
     record.text(13, itch_totalview::event_code::to_string(message.fields.event_code.get().value()));
     record.none(14);
     record.none(15);
@@ -611,7 +626,7 @@ inline void write(::omi::avro::native::Record& record, const itch_totalview::sys
     record.none(78);
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_totalview::stock_directory_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_totalview::stock_directory_message& message, Times& times) {
     record.message("StockDirectoryMessage");
     record.none(1);
     record.none(2);
@@ -624,7 +639,7 @@ inline void write(::omi::avro::native::Record& record, const itch_totalview::sto
     record.none(9);
     record.integer(10, static_cast<std::int64_t>(message.fields.stock_locate.get().value()));
     record.integer(11, static_cast<std::int64_t>(message.fields.tracking_number.get().value()));
-    record.integer(12, static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { record.integer(12, static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[0]; record.none(12); } } else { record.none(12); }
     record.none(13);
     record.text(14, message.fields.stock.get_trimmed().value());
     record.text(15, itch_totalview::market_category::to_string(message.fields.market_category.get().value()));
@@ -693,7 +708,7 @@ inline void write(::omi::avro::native::Record& record, const itch_totalview::sto
     record.none(78);
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_totalview::stock_trading_action_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_totalview::stock_trading_action_message& message, Times& times) {
     record.message("StockTradingActionMessage");
     record.none(1);
     record.none(2);
@@ -706,7 +721,7 @@ inline void write(::omi::avro::native::Record& record, const itch_totalview::sto
     record.none(9);
     record.integer(10, static_cast<std::int64_t>(message.fields.stock_locate.get().value()));
     record.integer(11, static_cast<std::int64_t>(message.fields.tracking_number.get().value()));
-    record.integer(12, static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { record.integer(12, static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[0]; record.none(12); } } else { record.none(12); }
     record.none(13);
     record.text(14, message.fields.stock.get_trimmed().value());
     record.none(15);
@@ -775,7 +790,7 @@ inline void write(::omi::avro::native::Record& record, const itch_totalview::sto
     record.none(78);
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_totalview::reg_sho_short_sale_price_test_restricted_indicator_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_totalview::reg_sho_short_sale_price_test_restricted_indicator_message& message, Times& times) {
     record.message("RegShoShortSalePriceTestRestrictedIndicatorMessage");
     record.none(1);
     record.none(2);
@@ -788,7 +803,7 @@ inline void write(::omi::avro::native::Record& record, const itch_totalview::reg
     record.none(9);
     record.none(10);
     record.integer(11, static_cast<std::int64_t>(message.fields.tracking_number.get().value()));
-    record.integer(12, static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { record.integer(12, static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[0]; record.none(12); } } else { record.none(12); }
     record.none(13);
     record.text(14, message.fields.stock.get_trimmed().value());
     record.none(15);
@@ -857,7 +872,7 @@ inline void write(::omi::avro::native::Record& record, const itch_totalview::reg
     record.none(78);
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_totalview::market_participant_position_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_totalview::market_participant_position_message& message, Times& times) {
     record.message("MarketParticipantPositionMessage");
     record.none(1);
     record.none(2);
@@ -870,7 +885,7 @@ inline void write(::omi::avro::native::Record& record, const itch_totalview::mar
     record.none(9);
     record.integer(10, static_cast<std::int64_t>(message.fields.stock_locate.get().value()));
     record.integer(11, static_cast<std::int64_t>(message.fields.tracking_number.get().value()));
-    record.integer(12, static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { record.integer(12, static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[0]; record.none(12); } } else { record.none(12); }
     record.none(13);
     record.text(14, message.fields.stock.get_trimmed().value());
     record.none(15);
@@ -939,7 +954,7 @@ inline void write(::omi::avro::native::Record& record, const itch_totalview::mar
     record.none(78);
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_totalview::mwcb_decline_level_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_totalview::mwcb_decline_level_message& message, Times& times) {
     record.message("MwcbDeclineLevelMessage");
     record.none(1);
     record.none(2);
@@ -952,7 +967,7 @@ inline void write(::omi::avro::native::Record& record, const itch_totalview::mwc
     record.none(9);
     record.integer(10, static_cast<std::int64_t>(message.fields.stock_locate.get().value()));
     record.integer(11, static_cast<std::int64_t>(message.fields.tracking_number.get().value()));
-    record.integer(12, static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { record.integer(12, static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[0]; record.none(12); } } else { record.none(12); }
     record.none(13);
     record.none(14);
     record.none(15);
@@ -1021,7 +1036,7 @@ inline void write(::omi::avro::native::Record& record, const itch_totalview::mwc
     record.none(78);
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_totalview::mwcb_status_level_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_totalview::mwcb_status_level_message& message, Times& times) {
     record.message("MwcbStatusLevelMessage");
     record.none(1);
     record.none(2);
@@ -1034,7 +1049,7 @@ inline void write(::omi::avro::native::Record& record, const itch_totalview::mwc
     record.none(9);
     record.integer(10, static_cast<std::int64_t>(message.fields.stock_locate.get().value()));
     record.integer(11, static_cast<std::int64_t>(message.fields.tracking_number.get().value()));
-    record.integer(12, static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { record.integer(12, static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[0]; record.none(12); } } else { record.none(12); }
     record.none(13);
     record.none(14);
     record.none(15);
@@ -1103,7 +1118,7 @@ inline void write(::omi::avro::native::Record& record, const itch_totalview::mwc
     record.none(78);
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_totalview::ipo_quoting_period_update& message) {
+inline void write(::omi::avro::native::Record& record, const itch_totalview::ipo_quoting_period_update& message, Times& times) {
     record.message("IpoQuotingPeriodUpdate");
     record.none(1);
     record.none(2);
@@ -1116,7 +1131,7 @@ inline void write(::omi::avro::native::Record& record, const itch_totalview::ipo
     record.none(9);
     record.integer(10, static_cast<std::int64_t>(message.fields.stock_locate.get().value()));
     record.integer(11, static_cast<std::int64_t>(message.fields.tracking_number.get().value()));
-    record.integer(12, static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { record.integer(12, static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[0]; record.none(12); } } else { record.none(12); }
     record.none(13);
     record.text(14, message.fields.stock.get_trimmed().value());
     record.none(15);
@@ -1144,7 +1159,7 @@ inline void write(::omi::avro::native::Record& record, const itch_totalview::ipo
     record.none(37);
     record.none(38);
     record.none(39);
-    record.integer(40, static_cast<std::int64_t>(message.fields.ipo_quotation_release_time.get().value()));
+    if (const auto value = message.fields.ipo_quotation_release_time.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1000LL, 1LL, 86400000LL); time.has_value()) { record.int32(40, static_cast<std::int32_t>(*time)); } else { ++times.unrepresentable[1]; record.none(40); } } else { record.none(40); }
     record.text(41, itch_totalview::ipo_quotation_release_qualifier::to_string(message.fields.ipo_quotation_release_qualifier.get().value()));
     record.decimal(42, ::omi::avro::native::whole(message.fields.ipo_price.get().value()));
     record.none(43);
@@ -1185,7 +1200,7 @@ inline void write(::omi::avro::native::Record& record, const itch_totalview::ipo
     record.none(78);
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_totalview::luld_auction_collar_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_totalview::luld_auction_collar_message& message, Times& times) {
     record.message("LuldAuctionCollarMessage");
     record.none(1);
     record.none(2);
@@ -1198,7 +1213,7 @@ inline void write(::omi::avro::native::Record& record, const itch_totalview::lul
     record.none(9);
     record.integer(10, static_cast<std::int64_t>(message.fields.stock_locate.get().value()));
     record.integer(11, static_cast<std::int64_t>(message.fields.tracking_number.get().value()));
-    record.integer(12, static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { record.integer(12, static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[0]; record.none(12); } } else { record.none(12); }
     record.none(13);
     record.text(14, message.fields.stock.get_trimmed().value());
     record.none(15);
@@ -1267,7 +1282,7 @@ inline void write(::omi::avro::native::Record& record, const itch_totalview::lul
     record.none(78);
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_totalview::operational_halt_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_totalview::operational_halt_message& message, Times& times) {
     record.message("OperationalHaltMessage");
     record.none(1);
     record.none(2);
@@ -1280,7 +1295,7 @@ inline void write(::omi::avro::native::Record& record, const itch_totalview::ope
     record.none(9);
     record.integer(10, static_cast<std::int64_t>(message.fields.stock_locate.get().value()));
     record.integer(11, static_cast<std::int64_t>(message.fields.tracking_number.get().value()));
-    record.integer(12, static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { record.integer(12, static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[0]; record.none(12); } } else { record.none(12); }
     record.none(13);
     record.text(14, message.fields.stock.get_trimmed().value());
     record.none(15);
@@ -1349,7 +1364,7 @@ inline void write(::omi::avro::native::Record& record, const itch_totalview::ope
     record.none(78);
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_totalview::add_order_no_mpid_attribution_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_totalview::add_order_no_mpid_attribution_message& message, Times& times) {
     record.message("AddOrderNoMpidAttributionMessage");
     record.none(1);
     record.none(2);
@@ -1362,7 +1377,7 @@ inline void write(::omi::avro::native::Record& record, const itch_totalview::add
     record.none(9);
     record.integer(10, static_cast<std::int64_t>(message.fields.stock_locate.get().value()));
     record.integer(11, static_cast<std::int64_t>(message.fields.tracking_number.get().value()));
-    record.integer(12, static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { record.integer(12, static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[0]; record.none(12); } } else { record.none(12); }
     record.none(13);
     record.text(14, message.fields.stock.get_trimmed().value());
     record.none(15);
@@ -1431,7 +1446,7 @@ inline void write(::omi::avro::native::Record& record, const itch_totalview::add
     record.none(78);
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_totalview::add_order_with_mpid_attribution_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_totalview::add_order_with_mpid_attribution_message& message, Times& times) {
     record.message("AddOrderWithMpidAttributionMessage");
     record.none(1);
     record.none(2);
@@ -1444,7 +1459,7 @@ inline void write(::omi::avro::native::Record& record, const itch_totalview::add
     record.none(9);
     record.integer(10, static_cast<std::int64_t>(message.fields.stock_locate.get().value()));
     record.integer(11, static_cast<std::int64_t>(message.fields.tracking_number.get().value()));
-    record.integer(12, static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { record.integer(12, static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[0]; record.none(12); } } else { record.none(12); }
     record.none(13);
     record.text(14, message.fields.stock.get_trimmed().value());
     record.none(15);
@@ -1513,7 +1528,7 @@ inline void write(::omi::avro::native::Record& record, const itch_totalview::add
     record.none(78);
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_totalview::order_executed_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_totalview::order_executed_message& message, Times& times) {
     record.message("OrderExecutedMessage");
     record.none(1);
     record.none(2);
@@ -1526,7 +1541,7 @@ inline void write(::omi::avro::native::Record& record, const itch_totalview::ord
     record.none(9);
     record.integer(10, static_cast<std::int64_t>(message.fields.stock_locate.get().value()));
     record.integer(11, static_cast<std::int64_t>(message.fields.tracking_number.get().value()));
-    record.integer(12, static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { record.integer(12, static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[0]; record.none(12); } } else { record.none(12); }
     record.none(13);
     record.none(14);
     record.none(15);
@@ -1595,7 +1610,7 @@ inline void write(::omi::avro::native::Record& record, const itch_totalview::ord
     record.none(78);
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_totalview::order_executed_with_price_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_totalview::order_executed_with_price_message& message, Times& times) {
     record.message("OrderExecutedWithPriceMessage");
     record.none(1);
     record.none(2);
@@ -1608,7 +1623,7 @@ inline void write(::omi::avro::native::Record& record, const itch_totalview::ord
     record.none(9);
     record.integer(10, static_cast<std::int64_t>(message.fields.stock_locate.get().value()));
     record.integer(11, static_cast<std::int64_t>(message.fields.tracking_number.get().value()));
-    record.integer(12, static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { record.integer(12, static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[0]; record.none(12); } } else { record.none(12); }
     record.none(13);
     record.none(14);
     record.none(15);
@@ -1677,7 +1692,7 @@ inline void write(::omi::avro::native::Record& record, const itch_totalview::ord
     record.none(78);
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_totalview::order_cancel_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_totalview::order_cancel_message& message, Times& times) {
     record.message("OrderCancelMessage");
     record.none(1);
     record.none(2);
@@ -1690,7 +1705,7 @@ inline void write(::omi::avro::native::Record& record, const itch_totalview::ord
     record.none(9);
     record.integer(10, static_cast<std::int64_t>(message.fields.stock_locate.get().value()));
     record.integer(11, static_cast<std::int64_t>(message.fields.tracking_number.get().value()));
-    record.integer(12, static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { record.integer(12, static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[0]; record.none(12); } } else { record.none(12); }
     record.none(13);
     record.none(14);
     record.none(15);
@@ -1736,7 +1751,7 @@ inline void write(::omi::avro::native::Record& record, const itch_totalview::ord
     record.none(55);
     record.none(56);
     record.none(57);
-    record.integer(58, static_cast<std::int64_t>(message.fields.canceled_shares.get().value()));
+    record.integer(58, static_cast<std::int64_t>(message.fields.cancelled_shares.get().value()));
     record.none(59);
     record.none(60);
     record.none(61);
@@ -1759,7 +1774,7 @@ inline void write(::omi::avro::native::Record& record, const itch_totalview::ord
     record.none(78);
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_totalview::order_delete_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_totalview::order_delete_message& message, Times& times) {
     record.message("OrderDeleteMessage");
     record.none(1);
     record.none(2);
@@ -1772,7 +1787,7 @@ inline void write(::omi::avro::native::Record& record, const itch_totalview::ord
     record.none(9);
     record.integer(10, static_cast<std::int64_t>(message.fields.stock_locate.get().value()));
     record.integer(11, static_cast<std::int64_t>(message.fields.tracking_number.get().value()));
-    record.integer(12, static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { record.integer(12, static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[0]; record.none(12); } } else { record.none(12); }
     record.none(13);
     record.none(14);
     record.none(15);
@@ -1841,7 +1856,7 @@ inline void write(::omi::avro::native::Record& record, const itch_totalview::ord
     record.none(78);
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_totalview::order_replace_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_totalview::order_replace_message& message, Times& times) {
     record.message("OrderReplaceMessage");
     record.none(1);
     record.none(2);
@@ -1854,7 +1869,7 @@ inline void write(::omi::avro::native::Record& record, const itch_totalview::ord
     record.none(9);
     record.integer(10, static_cast<std::int64_t>(message.fields.stock_locate.get().value()));
     record.integer(11, static_cast<std::int64_t>(message.fields.tracking_number.get().value()));
-    record.integer(12, static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { record.integer(12, static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[0]; record.none(12); } } else { record.none(12); }
     record.none(13);
     record.none(14);
     record.none(15);
@@ -1923,7 +1938,7 @@ inline void write(::omi::avro::native::Record& record, const itch_totalview::ord
     record.none(78);
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_totalview::non_cross_trade_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_totalview::non_cross_trade_message& message, Times& times) {
     record.message("NonCrossTradeMessage");
     record.none(1);
     record.none(2);
@@ -1936,7 +1951,7 @@ inline void write(::omi::avro::native::Record& record, const itch_totalview::non
     record.none(9);
     record.integer(10, static_cast<std::int64_t>(message.fields.stock_locate.get().value()));
     record.integer(11, static_cast<std::int64_t>(message.fields.tracking_number.get().value()));
-    record.integer(12, static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { record.integer(12, static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[0]; record.none(12); } } else { record.none(12); }
     record.none(13);
     record.text(14, message.fields.stock.get_trimmed().value());
     record.none(15);
@@ -2005,7 +2020,7 @@ inline void write(::omi::avro::native::Record& record, const itch_totalview::non
     record.none(78);
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_totalview::cross_trade_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_totalview::cross_trade_message& message, Times& times) {
     record.message("CrossTradeMessage");
     record.none(1);
     record.none(2);
@@ -2018,7 +2033,7 @@ inline void write(::omi::avro::native::Record& record, const itch_totalview::cro
     record.none(9);
     record.integer(10, static_cast<std::int64_t>(message.fields.stock_locate.get().value()));
     record.integer(11, static_cast<std::int64_t>(message.fields.tracking_number.get().value()));
-    record.integer(12, static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { record.integer(12, static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[0]; record.none(12); } } else { record.none(12); }
     record.none(13);
     record.text(14, message.fields.stock.get_trimmed().value());
     record.none(15);
@@ -2087,7 +2102,7 @@ inline void write(::omi::avro::native::Record& record, const itch_totalview::cro
     record.none(78);
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_totalview::broken_trade_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_totalview::broken_trade_message& message, Times& times) {
     record.message("BrokenTradeMessage");
     record.none(1);
     record.none(2);
@@ -2100,7 +2115,7 @@ inline void write(::omi::avro::native::Record& record, const itch_totalview::bro
     record.none(9);
     record.integer(10, static_cast<std::int64_t>(message.fields.stock_locate.get().value()));
     record.integer(11, static_cast<std::int64_t>(message.fields.tracking_number.get().value()));
-    record.integer(12, static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { record.integer(12, static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[0]; record.none(12); } } else { record.none(12); }
     record.none(13);
     record.none(14);
     record.none(15);
@@ -2169,7 +2184,7 @@ inline void write(::omi::avro::native::Record& record, const itch_totalview::bro
     record.none(78);
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_totalview::net_order_imbalance_indicator_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_totalview::net_order_imbalance_indicator_message& message, Times& times) {
     record.message("NetOrderImbalanceIndicatorMessage");
     record.none(1);
     record.none(2);
@@ -2182,7 +2197,7 @@ inline void write(::omi::avro::native::Record& record, const itch_totalview::net
     record.none(9);
     record.integer(10, static_cast<std::int64_t>(message.fields.stock_locate.get().value()));
     record.integer(11, static_cast<std::int64_t>(message.fields.tracking_number.get().value()));
-    record.integer(12, static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { record.integer(12, static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[0]; record.none(12); } } else { record.none(12); }
     record.none(13);
     record.text(14, message.fields.stock.get_trimmed().value());
     record.none(15);
@@ -2251,7 +2266,7 @@ inline void write(::omi::avro::native::Record& record, const itch_totalview::net
     record.none(78);
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_totalview::retail_price_improvement_indicator_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_totalview::retail_price_improvement_indicator_message& message, Times& times) {
     record.message("RetailPriceImprovementIndicatorMessage");
     record.none(1);
     record.none(2);
@@ -2264,7 +2279,7 @@ inline void write(::omi::avro::native::Record& record, const itch_totalview::ret
     record.none(9);
     record.integer(10, static_cast<std::int64_t>(message.fields.stock_locate.get().value()));
     record.integer(11, static_cast<std::int64_t>(message.fields.tracking_number.get().value()));
-    record.integer(12, static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { record.integer(12, static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[0]; record.none(12); } } else { record.none(12); }
     record.none(13);
     record.text(14, message.fields.stock.get_trimmed().value());
     record.none(15);
@@ -2333,7 +2348,7 @@ inline void write(::omi::avro::native::Record& record, const itch_totalview::ret
     record.none(78);
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_totalview::direct_listing_with_capital_raise_price_discovery_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_totalview::direct_listing_with_capital_raise_price_discovery_message& message, Times& times) {
     record.message("DirectListingWithCapitalRaisePriceDiscoveryMessage");
     record.none(1);
     record.none(2);
@@ -2346,7 +2361,7 @@ inline void write(::omi::avro::native::Record& record, const itch_totalview::dir
     record.none(9);
     record.integer(10, static_cast<std::int64_t>(message.fields.stock_locate.get().value()));
     record.integer(11, static_cast<std::int64_t>(message.fields.tracking_number.get().value()));
-    record.integer(12, static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { record.integer(12, static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[0]; record.none(12); } } else { record.none(12); }
     record.none(13);
     record.text(14, message.fields.stock.get_trimmed().value());
     record.none(15);
@@ -2410,7 +2425,7 @@ inline void write(::omi::avro::native::Record& record, const itch_totalview::dir
     record.decimal(73, ::omi::avro::native::whole(message.fields.minimum_allowable_price.get().value()));
     record.decimal(74, ::omi::avro::native::whole(message.fields.maximum_allowable_price.get().value()));
     record.decimal(75, ::omi::avro::native::whole(message.fields.near_execution_price.get().value()));
-    record.decimal(76, ::omi::avro::native::whole(message.fields.near_execution_time.get().value()));
+    if (const auto value = message.fields.near_execution_time.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { record.integer(76, static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[2]; record.none(76); } } else { record.none(76); }
     record.decimal(77, ::omi::avro::native::whole(message.fields.lower_price_range_collar.get().value()));
     record.decimal(78, ::omi::avro::native::whole(message.fields.upper_price_range_collar.get().value()));
 }

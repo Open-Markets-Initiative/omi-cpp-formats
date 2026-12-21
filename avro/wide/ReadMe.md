@@ -6,6 +6,6 @@ Each directory below holds one way of writing `avro/wide`, with a ReadMe showing
 
 | Format | Description | Protocols | Generated Lines |
 | --- | --- | ---: | ---: |
-| [wide avro (native)](native) | Every message as one wide record of the values any message holds, written without an Avro library. It needs nothing beyond the compiler. | 25 | 31,842 |
-| [wide avro (c)](c) | Every message as one wide record of the values any message holds, written through Apache Avro's C library. It needs `libavro-dev` (on Ubuntu). | 25 | 31,760 |
+| [wide avro (native)](native) | Every message as one wide record of the values any message holds, written without an Avro library. It needs nothing beyond the compiler. | 25 | 32,511 |
+| [wide avro (c)](c) | Every message as one wide record of the values any message holds, written through Apache Avro's C library. It needs `libavro-dev` (on Ubuntu). | 25 | 32,430 |
 

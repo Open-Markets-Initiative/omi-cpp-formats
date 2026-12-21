@@ -74,6 +74,9 @@ class Value {
 
     void integer(std::int64_t value) { put_long(*bytes_, value); }
 
+    // An int, encoded as a long is.
+    void int32(std::int32_t value) { put_long(*bytes_, value); }
+
     void real(double value) { put_double(*bytes_, value); }
 
     void text(std::string_view value) { put_bytes(*bytes_, value); }
@@ -81,6 +84,9 @@ class Value {
     void text(char value) { text(std::string_view{ &value, 1 }); }
 
     void bytes(std::string_view value) { put_bytes(*bytes_, value); }
+
+    template <std::size_t Size>
+    void bytes(const std::array<std::uint8_t, Size>& value) { bytes(viewed(value)); }
 
     void decimal(Unscaled value) { put_bytes(*bytes_, twos(value)); }
 
@@ -137,6 +143,11 @@ class Record {
         put_long(bytes_, value);
     }
 
+    void int32(std::size_t, std::int32_t value) {
+        put_long(bytes_, 1);
+        put_long(bytes_, value);
+    }
+
     void real(std::size_t, double value) {
         put_long(bytes_, 1);
         put_double(bytes_, value);
@@ -153,6 +164,9 @@ class Record {
         put_long(bytes_, 1);
         put_bytes(bytes_, value);
     }
+
+    template <std::size_t Size>
+    void bytes(std::size_t field, const std::array<std::uint8_t, Size>& value) { bytes(field, viewed(value)); }
 
     void decimal(std::size_t, Unscaled value) {
         put_long(bytes_, 1);

@@ -5,20 +5,23 @@
 
 #pragma once
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
+#include <cstdio>
 #include <string>
 #include <string_view>
 
 #include "cpp/advanced/nasdaq/nsmequities/nlsplus/itch/v3.0/messages/Definitions.hpp"
 #include "avro/tree/native/Writer.hpp"
+#include "avro/tree/native/Times.hpp"
 
 namespace nasdaq::nsmequities::nlsplus::itch::v3_0::avro::tree::native {
 
 namespace itch_nlsplus = ::nasdaq::nsmequities::nlsplus::itch::v3_0;
 
 // The union of every message's record, each the branch of its position.
-inline constexpr std::string_view schema = R"avro([{"type":"record","name":"SystemEventMessage","namespace":"nasdaq.nsmequities.nlsplus.itch.v3_0","fields":[{"name":"event_code","type":"string"}]},{"type":"record","name":"TradeReportMessage","namespace":"nasdaq.nsmequities.nlsplus.itch.v3_0","fields":[{"name":"originating_market_center_identifier","type":"string"},{"name":"issue_symbol","type":"string"},{"name":"security_class","type":"string"},{"name":"trade_control_number","type":"string"},{"name":"trade_price","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}},{"name":"trade_size","type":"long"},{"name":"sale_condition_modifier","type":{"type":"record","name":"sale_condition_modifier","fields":[{"name":"settlement_type","type":"string"},{"name":"trade_through_exemption","type":"string"},{"name":"extended_hours_or_sold_code","type":"string"},{"name":"special_sale_condition","type":"string"}]}},{"name":"consolidated_volume","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}}]},{"type":"record","name":"LongFormTradeReportMessage","namespace":"nasdaq.nsmequities.nlsplus.itch.v3_0","fields":[{"name":"originating_market_center_identifier","type":"string"},{"name":"issue_symbol","type":"string"},{"name":"security_class","type":"string"},{"name":"trade_control_number","type":"string"},{"name":"trade_price_long","type":{"type":"bytes","logicalType":"decimal","precision":18,"scale":4}},{"name":"trade_size","type":"long"},{"name":"sale_condition_modifier","type":"sale_condition_modifier"},{"name":"consolidated_volume","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}}]},{"type":"record","name":"NextSharesTradeReportMessage","namespace":"nasdaq.nsmequities.nlsplus.itch.v3_0","fields":[{"name":"originating_market_center_identifier","type":"string"},{"name":"next_shares_symbol","type":"string"},{"name":"security_class","type":"string"},{"name":"trade_control_number","type":"string"},{"name":"proxy_price","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}},{"name":"trade_size","type":"long"},{"name":"nav_offset_amount","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}},{"name":"sale_condition_modifier","type":"sale_condition_modifier"},{"name":"consolidated_volume","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}}]},{"type":"record","name":"TradeCancelErrorMessage","namespace":"nasdaq.nsmequities.nlsplus.itch.v3_0","fields":[{"name":"originating_market_center_identifier","type":"string"},{"name":"issue_symbol","type":"string"},{"name":"security_class","type":"string"},{"name":"original_trade_control_number","type":"string"},{"name":"original_trade_price","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}},{"name":"original_trade_size","type":"long"},{"name":"original_sale_condition_modifier","type":{"type":"record","name":"original_sale_condition_modifier","fields":[{"name":"original_settlement_type","type":"string"},{"name":"original_trade_through_exemption","type":"string"},{"name":"original_extended_hours_or_sold_code","type":"string"},{"name":"original_special_sale_condition","type":"string"}]}},{"name":"consolidated_volume","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}}]},{"type":"record","name":"LongFormTradeCancelErrorMessage","namespace":"nasdaq.nsmequities.nlsplus.itch.v3_0","fields":[{"name":"originating_market_center_identifier","type":"string"},{"name":"issue_symbol","type":"string"},{"name":"security_class","type":"string"},{"name":"original_trade_control_number","type":"string"},{"name":"original_trade_price_long","type":{"type":"bytes","logicalType":"decimal","precision":18,"scale":4}},{"name":"original_trade_size","type":"long"},{"name":"original_sale_condition_modifier","type":"original_sale_condition_modifier"},{"name":"consolidated_volume","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}}]},{"type":"record","name":"NextSharesTradeCancelErrorMessage","namespace":"nasdaq.nsmequities.nlsplus.itch.v3_0","fields":[{"name":"market_center","type":"string"},{"name":"issue_symbol","type":"string"},{"name":"security_class","type":"string"},{"name":"original_trade_control_number","type":"string"},{"name":"original_proxy_price","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}},{"name":"original_nav_offset_amount","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}},{"name":"original_trade_size","type":"long"},{"name":"original_sale_condition_modifier","type":"original_sale_condition_modifier"},{"name":"consolidated_volume","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}}]},{"type":"record","name":"TradeCorrectionMessage","namespace":"nasdaq.nsmequities.nlsplus.itch.v3_0","fields":[{"name":"originating_market_center_identifier","type":"string"},{"name":"issue_symbol","type":"string"},{"name":"security_class","type":"string"},{"name":"original_trade_control_number","type":"string"},{"name":"original_trade_price","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}},{"name":"original_trade_size","type":"long"},{"name":"original_sale_condition_modifier","type":"original_sale_condition_modifier"},{"name":"corrected_trade_control_number","type":"string"},{"name":"corrected_trade_price","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}},{"name":"corrected_trade_size","type":"long"},{"name":"corrected_sale_condition_modifier","type":{"type":"record","name":"corrected_sale_condition_modifier","fields":[{"name":"corrected_settlement_type","type":"string"},{"name":"corrected_trade_through_exemption","type":"string"},{"name":"corrected_extended_hours_or_sold_code","type":"string"},{"name":"corrected_special_sale_condition","type":"string"}]}},{"name":"consolidated_volume","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}}]},{"type":"record","name":"LongFormTradeCorrectionMessage","namespace":"nasdaq.nsmequities.nlsplus.itch.v3_0","fields":[{"name":"originating_market_center_identifier","type":"string"},{"name":"issue_symbol","type":"string"},{"name":"security_class","type":"string"},{"name":"original_trade_control_number","type":"string"},{"name":"original_trade_price_long","type":{"type":"bytes","logicalType":"decimal","precision":18,"scale":4}},{"name":"original_trade_size","type":"long"},{"name":"original_sale_condition_modifier","type":"original_sale_condition_modifier"},{"name":"corrected_trade_control_number","type":"string"},{"name":"corrected_trade_price_long","type":{"type":"bytes","logicalType":"decimal","precision":18,"scale":4}},{"name":"corrected_trade_size","type":"long"},{"name":"corrected_sale_condition_modifier","type":"corrected_sale_condition_modifier"},{"name":"consolidated_volume","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}}]},{"type":"record","name":"NextSharesTradeCorrectionMessage","namespace":"nasdaq.nsmequities.nlsplus.itch.v3_0","fields":[{"name":"market_center","type":"string"},{"name":"issue_symbol","type":"string"},{"name":"security_class","type":"string"},{"name":"original_trade_control_number","type":"string"},{"name":"original_proxy_price","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}},{"name":"original_nav_offset_amount","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}},{"name":"original_trade_size","type":"long"},{"name":"original_sale_condition_modifier","type":"original_sale_condition_modifier"},{"name":"corrected_trade_control_number","type":"string"},{"name":"corrected_proxy_price","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}},{"name":"corrected_nav_offset_amount","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}},{"name":"corrected_trade_size","type":"long"},{"name":"corrected_sale_condition_modifier","type":"corrected_sale_condition_modifier"},{"name":"consolidated_volume","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}}]},{"type":"record","name":"StockTradingActionMessage","namespace":"nasdaq.nsmequities.nlsplus.itch.v3_0","fields":[{"name":"issue_symbol","type":"string"},{"name":"security_class","type":"string"},{"name":"current_trading_state","type":"string"},{"name":"reason","type":"string"}]},{"type":"record","name":"StockDirectoryMessage","namespace":"nasdaq.nsmequities.nlsplus.itch.v3_0","fields":[{"name":"stock","type":"string"},{"name":"market_category","type":"string"},{"name":"financial_status_indicator","type":"string"},{"name":"round_lot_size","type":"long"},{"name":"round_lots_only","type":"string"},{"name":"issue_classification","type":"string"},{"name":"issue_sub_type","type":"string"},{"name":"authenticity","type":"string"},{"name":"short_sale_threshold_indicator","type":"string"},{"name":"ipo_flag","type":"string"},{"name":"luld_reference_price_tier","type":"string"},{"name":"etp_flag","type":"string"},{"name":"etp_leverage_factor","type":"long"},{"name":"inverse_indicator","type":"string"},{"name":"bloomberg_id","type":"string"}]},{"type":"record","name":"RegShoShortSalePriceTestRestrictedIndicatorMessage","namespace":"nasdaq.nsmequities.nlsplus.itch.v3_0","fields":[{"name":"issue_symbol","type":"string"},{"name":"reg_sho_action","type":"string"}]},{"type":"record","name":"AdjustedClosingPriceMessage","namespace":"nasdaq.nsmequities.nlsplus.itch.v3_0","fields":[{"name":"issue_symbol","type":"string"},{"name":"security_class","type":"string"},{"name":"adjusted_closing_price","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}}]},{"type":"record","name":"LongFormAdjustedClosingPriceMessage","namespace":"nasdaq.nsmequities.nlsplus.itch.v3_0","fields":[{"name":"issue_symbol","type":"string"},{"name":"security_class","type":"string"},{"name":"adjusted_closing_price_long","type":{"type":"bytes","logicalType":"decimal","precision":18,"scale":4}}]},{"type":"record","name":"EndOfDayTradeSummaryMessage","namespace":"nasdaq.nsmequities.nlsplus.itch.v3_0","fields":[{"name":"issue_symbol","type":"string"},{"name":"market_category","type":"string"},{"name":"consolidated_high_price","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}},{"name":"consolidated_low_price","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}},{"name":"consolidated_closing_price","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}},{"name":"consolidated_volume","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}},{"name":"consolidated_open_price","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}}]},{"type":"record","name":"LongFormEndOfDayTradeSummaryMessage","namespace":"nasdaq.nsmequities.nlsplus.itch.v3_0","fields":[{"name":"issue_symbol","type":"string"},{"name":"market_category","type":"string"},{"name":"consolidated_high_price_long","type":{"type":"bytes","logicalType":"decimal","precision":18,"scale":4}},{"name":"consolidated_low_price_long","type":{"type":"bytes","logicalType":"decimal","precision":18,"scale":4}},{"name":"consolidated_closing_price_long","type":{"type":"bytes","logicalType":"decimal","precision":18,"scale":4}},{"name":"consolidated_volume","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}},{"name":"consolidated_open_price_long","type":{"type":"bytes","logicalType":"decimal","precision":18,"scale":4}}]},{"type":"record","name":"NextSharesEndOfDayTradeSummaryMessage","namespace":"nasdaq.nsmequities.nlsplus.itch.v3_0","fields":[{"name":"issue_symbol","type":"string"},{"name":"market_category","type":"string"},{"name":"consolidated_high_price","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}},{"name":"nav_offset_amount_high","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}},{"name":"consolidated_low_price","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}},{"name":"nav_offset_amount_low","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}},{"name":"consolidated_closing_price","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}},{"name":"nav_offset_amount_closing","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}},{"name":"consolidated_volume","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}},{"name":"consolidated_open_price","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}},{"name":"nav_offset_amount_open","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}}]},{"type":"record","name":"IpoInformationMessage","namespace":"nasdaq.nsmequities.nlsplus.itch.v3_0","fields":[{"name":"issue_symbol","type":"string"},{"name":"security_class","type":"string"},{"name":"reference_for_net_change","type":"string"},{"name":"reference_price","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}}]},{"type":"record","name":"MwcbDeclineLevelMessage","namespace":"nasdaq.nsmequities.nlsplus.itch.v3_0","fields":[{"name":"level_1","type":{"type":"bytes","logicalType":"decimal","precision":18,"scale":8}},{"name":"level_2","type":{"type":"bytes","logicalType":"decimal","precision":18,"scale":8}},{"name":"level_3","type":{"type":"bytes","logicalType":"decimal","precision":18,"scale":8}}]},{"type":"record","name":"MwcbStatusMessage","namespace":"nasdaq.nsmequities.nlsplus.itch.v3_0","fields":[{"name":"breached_level","type":"string"}]},{"type":"record","name":"IpoQuotingPeriodUpdateMessage","namespace":"nasdaq.nsmequities.nlsplus.itch.v3_0","fields":[{"name":"stock","type":"string"},{"name":"ipo_quotation_release_time","type":"long"},{"name":"ipo_quotation_release_qualifier","type":"string"},{"name":"ipo_price","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}}]},{"type":"record","name":"OperationalHaltMessage","namespace":"nasdaq.nsmequities.nlsplus.itch.v3_0","fields":[{"name":"stock","type":"string"},{"name":"market_code","type":"string"},{"name":"operational_halt_action","type":"string"}]}])avro";
+inline constexpr std::string_view schema = R"avro([{"type":"record","name":"SystemEventMessage","namespace":"nasdaq.nsmequities.nlsplus.itch.v3_0","fields":[{"name":"event_code","type":"string"}]},{"type":"record","name":"TradeReportMessage","namespace":"nasdaq.nsmequities.nlsplus.itch.v3_0","fields":[{"name":"originating_market_center_identifier","type":"string"},{"name":"issue_symbol","type":"string"},{"name":"security_class","type":"string"},{"name":"trade_control_number","type":"string"},{"name":"trade_price","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}},{"name":"trade_size","type":"long"},{"name":"sale_condition_modifier","type":{"type":"record","name":"sale_condition_modifier","fields":[{"name":"settlement_type","type":"string"},{"name":"trade_through_exemption","type":"string"},{"name":"extended_hours_or_sold_code","type":"string"},{"name":"special_sale_condition","type":"string"}]}},{"name":"consolidated_volume","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}}]},{"type":"record","name":"LongFormTradeReportMessage","namespace":"nasdaq.nsmequities.nlsplus.itch.v3_0","fields":[{"name":"originating_market_center_identifier","type":"string"},{"name":"issue_symbol","type":"string"},{"name":"security_class","type":"string"},{"name":"trade_control_number","type":"string"},{"name":"trade_price_long","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":4}},{"name":"trade_size","type":"long"},{"name":"sale_condition_modifier","type":"sale_condition_modifier"},{"name":"consolidated_volume","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}}]},{"type":"record","name":"NextSharesTradeReportMessage","namespace":"nasdaq.nsmequities.nlsplus.itch.v3_0","fields":[{"name":"originating_market_center_identifier","type":"string"},{"name":"next_shares_symbol","type":"string"},{"name":"security_class","type":"string"},{"name":"trade_control_number","type":"string"},{"name":"proxy_price","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}},{"name":"trade_size","type":"long"},{"name":"nav_offset_amount","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}},{"name":"sale_condition_modifier","type":"sale_condition_modifier"},{"name":"consolidated_volume","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}}]},{"type":"record","name":"TradeCancelErrorMessage","namespace":"nasdaq.nsmequities.nlsplus.itch.v3_0","fields":[{"name":"originating_market_center_identifier","type":"string"},{"name":"issue_symbol","type":"string"},{"name":"security_class","type":"string"},{"name":"original_trade_control_number","type":"string"},{"name":"original_trade_price","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}},{"name":"original_trade_size","type":"long"},{"name":"original_sale_condition_modifier","type":{"type":"record","name":"original_sale_condition_modifier","fields":[{"name":"original_settlement_type","type":"string"},{"name":"original_trade_through_exemption","type":"string"},{"name":"original_extended_hours_or_sold_code","type":"string"},{"name":"original_special_sale_condition","type":"string"}]}},{"name":"consolidated_volume","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}}]},{"type":"record","name":"LongFormTradeCancelErrorMessage","namespace":"nasdaq.nsmequities.nlsplus.itch.v3_0","fields":[{"name":"originating_market_center_identifier","type":"string"},{"name":"issue_symbol","type":"string"},{"name":"security_class","type":"string"},{"name":"original_trade_control_number","type":"string"},{"name":"original_trade_price_long","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":4}},{"name":"original_trade_size","type":"long"},{"name":"original_sale_condition_modifier","type":"original_sale_condition_modifier"},{"name":"consolidated_volume","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}}]},{"type":"record","name":"NextSharesTradeCancelErrorMessage","namespace":"nasdaq.nsmequities.nlsplus.itch.v3_0","fields":[{"name":"market_center","type":"string"},{"name":"issue_symbol","type":"string"},{"name":"security_class","type":"string"},{"name":"original_trade_control_number","type":"string"},{"name":"original_proxy_price","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}},{"name":"original_nav_offset_amount","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}},{"name":"original_trade_size","type":"long"},{"name":"original_sale_condition_modifier","type":"original_sale_condition_modifier"},{"name":"consolidated_volume","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}}]},{"type":"record","name":"TradeCorrectionMessage","namespace":"nasdaq.nsmequities.nlsplus.itch.v3_0","fields":[{"name":"originating_market_center_identifier","type":"string"},{"name":"issue_symbol","type":"string"},{"name":"security_class","type":"string"},{"name":"original_trade_control_number","type":"string"},{"name":"original_trade_price","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}},{"name":"original_trade_size","type":"long"},{"name":"original_sale_condition_modifier","type":"original_sale_condition_modifier"},{"name":"corrected_trade_control_number","type":"string"},{"name":"corrected_trade_price","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}},{"name":"corrected_trade_size","type":"long"},{"name":"corrected_sale_condition_modifier","type":{"type":"record","name":"corrected_sale_condition_modifier","fields":[{"name":"corrected_settlement_type","type":"string"},{"name":"corrected_trade_through_exemption","type":"string"},{"name":"corrected_extended_hours_or_sold_code","type":"string"},{"name":"corrected_special_sale_condition","type":"string"}]}},{"name":"consolidated_volume","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}}]},{"type":"record","name":"LongFormTradeCorrectionMessage","namespace":"nasdaq.nsmequities.nlsplus.itch.v3_0","fields":[{"name":"originating_market_center_identifier","type":"string"},{"name":"issue_symbol","type":"string"},{"name":"security_class","type":"string"},{"name":"original_trade_control_number","type":"string"},{"name":"original_trade_price_long","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":4}},{"name":"original_trade_size","type":"long"},{"name":"original_sale_condition_modifier","type":"original_sale_condition_modifier"},{"name":"corrected_trade_control_number","type":"string"},{"name":"corrected_trade_price_long","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":4}},{"name":"corrected_trade_size","type":"long"},{"name":"corrected_sale_condition_modifier","type":"corrected_sale_condition_modifier"},{"name":"consolidated_volume","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}}]},{"type":"record","name":"NextSharesTradeCorrectionMessage","namespace":"nasdaq.nsmequities.nlsplus.itch.v3_0","fields":[{"name":"market_center","type":"string"},{"name":"issue_symbol","type":"string"},{"name":"security_class","type":"string"},{"name":"original_trade_control_number","type":"string"},{"name":"original_proxy_price","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}},{"name":"original_nav_offset_amount","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}},{"name":"original_trade_size","type":"long"},{"name":"original_sale_condition_modifier","type":"original_sale_condition_modifier"},{"name":"corrected_trade_control_number","type":"string"},{"name":"corrected_proxy_price","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}},{"name":"corrected_nav_offset_amount","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}},{"name":"corrected_trade_size","type":"long"},{"name":"corrected_sale_condition_modifier","type":"corrected_sale_condition_modifier"},{"name":"consolidated_volume","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}}]},{"type":"record","name":"StockTradingActionMessage","namespace":"nasdaq.nsmequities.nlsplus.itch.v3_0","fields":[{"name":"issue_symbol","type":"string"},{"name":"security_class","type":"string"},{"name":"current_trading_state","type":"string"},{"name":"reason","type":"string"}]},{"type":"record","name":"StockDirectoryMessage","namespace":"nasdaq.nsmequities.nlsplus.itch.v3_0","fields":[{"name":"stock","type":"string"},{"name":"market_category","type":"string"},{"name":"financial_status_indicator","type":"string"},{"name":"round_lot_size","type":"long"},{"name":"round_lots_only","type":"string"},{"name":"issue_classification","type":"string"},{"name":"issue_sub_type","type":"string"},{"name":"authenticity","type":"string"},{"name":"short_sale_threshold_indicator","type":"string"},{"name":"ipo_flag","type":"string"},{"name":"luld_reference_price_tier","type":"string"},{"name":"etp_flag","type":"string"},{"name":"etp_leverage_factor","type":"long"},{"name":"inverse_indicator","type":"string"},{"name":"bloomberg_id","type":"string"}]},{"type":"record","name":"RegShoShortSalePriceTestRestrictedIndicatorMessage","namespace":"nasdaq.nsmequities.nlsplus.itch.v3_0","fields":[{"name":"issue_symbol","type":"string"},{"name":"reg_sho_action","type":"string"}]},{"type":"record","name":"AdjustedClosingPriceMessage","namespace":"nasdaq.nsmequities.nlsplus.itch.v3_0","fields":[{"name":"issue_symbol","type":"string"},{"name":"security_class","type":"string"},{"name":"adjusted_closing_price","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}}]},{"type":"record","name":"LongFormAdjustedClosingPriceMessage","namespace":"nasdaq.nsmequities.nlsplus.itch.v3_0","fields":[{"name":"issue_symbol","type":"string"},{"name":"security_class","type":"string"},{"name":"adjusted_closing_price_long","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":4}}]},{"type":"record","name":"EndOfDayTradeSummaryMessage","namespace":"nasdaq.nsmequities.nlsplus.itch.v3_0","fields":[{"name":"issue_symbol","type":"string"},{"name":"market_category","type":"string"},{"name":"consolidated_high_price","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}},{"name":"consolidated_low_price","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}},{"name":"consolidated_closing_price","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}},{"name":"consolidated_volume","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}},{"name":"consolidated_open_price","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}}]},{"type":"record","name":"LongFormEndOfDayTradeSummaryMessage","namespace":"nasdaq.nsmequities.nlsplus.itch.v3_0","fields":[{"name":"issue_symbol","type":"string"},{"name":"market_category","type":"string"},{"name":"consolidated_high_price_long","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":4}},{"name":"consolidated_low_price_long","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":4}},{"name":"consolidated_closing_price_long","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":4}},{"name":"consolidated_volume","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}},{"name":"consolidated_open_price_long","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":4}}]},{"type":"record","name":"NextSharesEndOfDayTradeSummaryMessage","namespace":"nasdaq.nsmequities.nlsplus.itch.v3_0","fields":[{"name":"issue_symbol","type":"string"},{"name":"market_category","type":"string"},{"name":"consolidated_high_price","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}},{"name":"nav_offset_amount_high","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}},{"name":"consolidated_low_price","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}},{"name":"nav_offset_amount_low","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}},{"name":"consolidated_closing_price","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}},{"name":"nav_offset_amount_closing","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}},{"name":"consolidated_volume","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}},{"name":"consolidated_open_price","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}},{"name":"nav_offset_amount_open","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}}]},{"type":"record","name":"IpoInformationMessage","namespace":"nasdaq.nsmequities.nlsplus.itch.v3_0","fields":[{"name":"issue_symbol","type":"string"},{"name":"security_class","type":"string"},{"name":"reference_for_net_change","type":"string"},{"name":"reference_price","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}}]},{"type":"record","name":"MwcbDeclineLevelMessage","namespace":"nasdaq.nsmequities.nlsplus.itch.v3_0","fields":[{"name":"level_1","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":8}},{"name":"level_2","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":8}},{"name":"level_3","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":8}}]},{"type":"record","name":"MwcbStatusMessage","namespace":"nasdaq.nsmequities.nlsplus.itch.v3_0","fields":[{"name":"breached_level","type":"string"}]},{"type":"record","name":"IpoQuotingPeriodUpdateMessage","namespace":"nasdaq.nsmequities.nlsplus.itch.v3_0","fields":[{"name":"stock","type":"string"},{"name":"ipo_quotation_release_time","type":["null",{"type":"int","logicalType":"time-millis","timezone":"America/New_York"}],"default":null},{"name":"ipo_quotation_release_qualifier","type":"string"},{"name":"ipo_price","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}}]},{"type":"record","name":"OperationalHaltMessage","namespace":"nasdaq.nsmequities.nlsplus.itch.v3_0","fields":[{"name":"stock","type":"string"},{"name":"market_code","type":"string"},{"name":"operational_halt_action","type":"string"}]}])avro";
 
 // How a record is read back: its branch names its message, and every value it holds is read past.
 struct Reader {
@@ -275,7 +278,7 @@ struct Reader {
             }
             case 21: {
                 decoder.pass(::omi::avro::native::Kind::Text);
-                decoder.pass(::omi::avro::native::Kind::Integer);
+                if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Integer); }
                 decoder.pass(::omi::avro::native::Kind::Text);
                 decoder.pass(::omi::avro::native::Kind::Decimal);
                 return "IpoQuotingPeriodUpdateMessage";
@@ -298,12 +301,22 @@ struct Reader {
 template <typename Message>
 inline constexpr bool writes = true;
 
-inline void write(::omi::avro::native::Record& record, const itch_nlsplus::system_event_message& message) {
+// The times written null because no type of the format holds them, counted by column: an unsigned
+// count past the largest signed one, a time of day of a day or more, a date that names no day.
+struct Times {
+    std::array<std::uint64_t, 1> unrepresentable{};
+
+    void report(std::FILE* out) const {
+        if (unrepresentable[0] > 0) { std::fprintf(out, "IpoQuotingPeriodUpdateMessage.ipo_quotation_release_time: %llu values written null, not representable as a time of day in milliseconds\n", static_cast<unsigned long long>(unrepresentable[0])); }
+    }
+};
+
+inline void write(::omi::avro::native::Record& record, const itch_nlsplus::system_event_message& message, Times&) {
     auto root = record.value().branch(0);
     root.field(0).text(itch_nlsplus::event_code::to_string(message.fields.event_code.get().value()));
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_nlsplus::trade_report_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_nlsplus::trade_report_message& message, Times&) {
     auto root = record.value().branch(1);
     root.field(0).text(itch_nlsplus::originating_market_center_identifier::to_string(message.fields.originating_market_center_identifier.get().value()));
     root.field(1).text(message.fields.issue_symbol.get_trimmed().value());
@@ -318,7 +331,7 @@ inline void write(::omi::avro::native::Record& record, const itch_nlsplus::trade
     root.field(7).decimal(::omi::avro::native::whole(message.fields.consolidated_volume.get().value()));
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_nlsplus::long_form_trade_report_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_nlsplus::long_form_trade_report_message& message, Times&) {
     auto root = record.value().branch(2);
     root.field(0).text(itch_nlsplus::originating_market_center_identifier::to_string(message.fields.originating_market_center_identifier.get().value()));
     root.field(1).text(message.fields.issue_symbol.get_trimmed().value());
@@ -333,7 +346,7 @@ inline void write(::omi::avro::native::Record& record, const itch_nlsplus::long_
     root.field(7).decimal(::omi::avro::native::whole(message.fields.consolidated_volume.get().value()));
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_nlsplus::next_shares_trade_report_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_nlsplus::next_shares_trade_report_message& message, Times&) {
     auto root = record.value().branch(3);
     root.field(0).text(itch_nlsplus::originating_market_center_identifier::to_string(message.fields.originating_market_center_identifier.get().value()));
     root.field(1).text(message.fields.next_shares_symbol.get_trimmed().value());
@@ -349,7 +362,7 @@ inline void write(::omi::avro::native::Record& record, const itch_nlsplus::next_
     root.field(8).decimal(::omi::avro::native::whole(message.fields.consolidated_volume.get().value()));
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_nlsplus::trade_cancel_error_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_nlsplus::trade_cancel_error_message& message, Times&) {
     auto root = record.value().branch(4);
     root.field(0).text(itch_nlsplus::originating_market_center_identifier::to_string(message.fields.originating_market_center_identifier.get().value()));
     root.field(1).text(message.fields.issue_symbol.get_trimmed().value());
@@ -364,7 +377,7 @@ inline void write(::omi::avro::native::Record& record, const itch_nlsplus::trade
     root.field(7).decimal(::omi::avro::native::whole(message.fields.consolidated_volume.get().value()));
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_nlsplus::long_form_trade_cancel_error_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_nlsplus::long_form_trade_cancel_error_message& message, Times&) {
     auto root = record.value().branch(5);
     root.field(0).text(itch_nlsplus::originating_market_center_identifier::to_string(message.fields.originating_market_center_identifier.get().value()));
     root.field(1).text(message.fields.issue_symbol.get_trimmed().value());
@@ -379,7 +392,7 @@ inline void write(::omi::avro::native::Record& record, const itch_nlsplus::long_
     root.field(7).decimal(::omi::avro::native::whole(message.fields.consolidated_volume.get().value()));
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_nlsplus::next_shares_trade_cancel_error_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_nlsplus::next_shares_trade_cancel_error_message& message, Times&) {
     auto root = record.value().branch(6);
     root.field(0).text(itch_nlsplus::market_center::to_string(message.fields.market_center.get().value()));
     root.field(1).text(message.fields.issue_symbol.get_trimmed().value());
@@ -395,7 +408,7 @@ inline void write(::omi::avro::native::Record& record, const itch_nlsplus::next_
     root.field(8).decimal(::omi::avro::native::whole(message.fields.consolidated_volume.get().value()));
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_nlsplus::trade_correction_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_nlsplus::trade_correction_message& message, Times&) {
     auto root = record.value().branch(7);
     root.field(0).text(itch_nlsplus::originating_market_center_identifier::to_string(message.fields.originating_market_center_identifier.get().value()));
     root.field(1).text(message.fields.issue_symbol.get_trimmed().value());
@@ -417,7 +430,7 @@ inline void write(::omi::avro::native::Record& record, const itch_nlsplus::trade
     root.field(11).decimal(::omi::avro::native::whole(message.fields.consolidated_volume.get().value()));
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_nlsplus::long_form_trade_correction_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_nlsplus::long_form_trade_correction_message& message, Times&) {
     auto root = record.value().branch(8);
     root.field(0).text(itch_nlsplus::originating_market_center_identifier::to_string(message.fields.originating_market_center_identifier.get().value()));
     root.field(1).text(message.fields.issue_symbol.get_trimmed().value());
@@ -439,7 +452,7 @@ inline void write(::omi::avro::native::Record& record, const itch_nlsplus::long_
     root.field(11).decimal(::omi::avro::native::whole(message.fields.consolidated_volume.get().value()));
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_nlsplus::next_shares_trade_correction_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_nlsplus::next_shares_trade_correction_message& message, Times&) {
     auto root = record.value().branch(9);
     root.field(0).text(itch_nlsplus::market_center::to_string(message.fields.market_center.get().value()));
     root.field(1).text(message.fields.issue_symbol.get_trimmed().value());
@@ -463,7 +476,7 @@ inline void write(::omi::avro::native::Record& record, const itch_nlsplus::next_
     root.field(13).decimal(::omi::avro::native::whole(message.fields.consolidated_volume.get().value()));
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_nlsplus::stock_trading_action_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_nlsplus::stock_trading_action_message& message, Times&) {
     auto root = record.value().branch(10);
     root.field(0).text(message.fields.issue_symbol.get_trimmed().value());
     root.field(1).text(itch_nlsplus::security_class::to_string(message.fields.security_class.get().value()));
@@ -471,7 +484,7 @@ inline void write(::omi::avro::native::Record& record, const itch_nlsplus::stock
     root.field(3).text(message.fields.reason.get_trimmed().value());
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_nlsplus::stock_directory_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_nlsplus::stock_directory_message& message, Times&) {
     auto root = record.value().branch(11);
     root.field(0).text(message.fields.stock.get_trimmed().value());
     root.field(1).text(itch_nlsplus::market_category::to_string(message.fields.market_category.get().value()));
@@ -490,27 +503,27 @@ inline void write(::omi::avro::native::Record& record, const itch_nlsplus::stock
     root.field(14).text(message.fields.bloomberg_id.get_trimmed().value());
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_nlsplus::reg_sho_short_sale_price_test_restricted_indicator_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_nlsplus::reg_sho_short_sale_price_test_restricted_indicator_message& message, Times&) {
     auto root = record.value().branch(12);
     root.field(0).text(message.fields.issue_symbol.get_trimmed().value());
     root.field(1).text(itch_nlsplus::reg_sho_action::to_string(message.fields.reg_sho_action.get().value()));
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_nlsplus::adjusted_closing_price_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_nlsplus::adjusted_closing_price_message& message, Times&) {
     auto root = record.value().branch(13);
     root.field(0).text(message.fields.issue_symbol.get_trimmed().value());
     root.field(1).text(itch_nlsplus::security_class::to_string(message.fields.security_class.get().value()));
     root.field(2).decimal(::omi::avro::native::whole(message.fields.adjusted_closing_price.get().value()));
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_nlsplus::long_form_adjusted_closing_price_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_nlsplus::long_form_adjusted_closing_price_message& message, Times&) {
     auto root = record.value().branch(14);
     root.field(0).text(message.fields.issue_symbol.get_trimmed().value());
     root.field(1).text(itch_nlsplus::security_class::to_string(message.fields.security_class.get().value()));
     root.field(2).decimal(::omi::avro::native::whole(message.fields.adjusted_closing_price_long.get().value()));
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_nlsplus::end_of_day_trade_summary_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_nlsplus::end_of_day_trade_summary_message& message, Times&) {
     auto root = record.value().branch(15);
     root.field(0).text(message.fields.issue_symbol.get_trimmed().value());
     root.field(1).text(itch_nlsplus::market_category::to_string(message.fields.market_category.get().value()));
@@ -521,7 +534,7 @@ inline void write(::omi::avro::native::Record& record, const itch_nlsplus::end_o
     root.field(6).decimal(::omi::avro::native::whole(message.fields.consolidated_open_price.get().value()));
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_nlsplus::long_form_end_of_day_trade_summary_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_nlsplus::long_form_end_of_day_trade_summary_message& message, Times&) {
     auto root = record.value().branch(16);
     root.field(0).text(message.fields.issue_symbol.get_trimmed().value());
     root.field(1).text(itch_nlsplus::market_category::to_string(message.fields.market_category.get().value()));
@@ -532,7 +545,7 @@ inline void write(::omi::avro::native::Record& record, const itch_nlsplus::long_
     root.field(6).decimal(::omi::avro::native::whole(message.fields.consolidated_open_price_long.get().value()));
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_nlsplus::next_shares_end_of_day_trade_summary_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_nlsplus::next_shares_end_of_day_trade_summary_message& message, Times&) {
     auto root = record.value().branch(17);
     root.field(0).text(message.fields.issue_symbol.get_trimmed().value());
     root.field(1).text(itch_nlsplus::market_category::to_string(message.fields.market_category.get().value()));
@@ -547,7 +560,7 @@ inline void write(::omi::avro::native::Record& record, const itch_nlsplus::next_
     root.field(10).decimal(::omi::avro::native::whole(message.fields.nav_offset_amount_open.get().value()));
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_nlsplus::ipo_information_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_nlsplus::ipo_information_message& message, Times&) {
     auto root = record.value().branch(18);
     root.field(0).text(message.fields.issue_symbol.get_trimmed().value());
     root.field(1).text(itch_nlsplus::security_class::to_string(message.fields.security_class.get().value()));
@@ -555,27 +568,27 @@ inline void write(::omi::avro::native::Record& record, const itch_nlsplus::ipo_i
     root.field(3).decimal(::omi::avro::native::whole(message.fields.reference_price.get().value()));
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_nlsplus::mwcb_decline_level_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_nlsplus::mwcb_decline_level_message& message, Times&) {
     auto root = record.value().branch(19);
     root.field(0).decimal(::omi::avro::native::whole(message.fields.level_1.get().value()));
     root.field(1).decimal(::omi::avro::native::whole(message.fields.level_2.get().value()));
     root.field(2).decimal(::omi::avro::native::whole(message.fields.level_3.get().value()));
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_nlsplus::mwcb_status_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_nlsplus::mwcb_status_message& message, Times&) {
     auto root = record.value().branch(20);
     root.field(0).text(itch_nlsplus::breached_level::to_string(message.fields.breached_level.get().value()));
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_nlsplus::ipo_quoting_period_update_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_nlsplus::ipo_quoting_period_update_message& message, Times& times) {
     auto root = record.value().branch(21);
     root.field(0).text(message.fields.stock.get_trimmed().value());
-    root.field(1).integer(static_cast<std::int64_t>(message.fields.ipo_quotation_release_time.get().value()));
+    if (const auto value = message.fields.ipo_quotation_release_time.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1000LL, 1LL, 86400000LL); time.has_value()) { root.field(1).some().int32(static_cast<std::int32_t>(*time)); } else { ++times.unrepresentable[0]; root.field(1).none(); } } else { root.field(1).none(); }
     root.field(2).text(itch_nlsplus::ipo_quotation_release_qualifier::to_string(message.fields.ipo_quotation_release_qualifier.get().value()));
     root.field(3).decimal(::omi::avro::native::whole(message.fields.ipo_price.get().value()));
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_nlsplus::operational_halt_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_nlsplus::operational_halt_message& message, Times&) {
     auto root = record.value().branch(22);
     root.field(0).text(message.fields.stock.get_trimmed().value());
     root.field(1).text(itch_nlsplus::market_code::to_string(message.fields.market_code.get().value()));

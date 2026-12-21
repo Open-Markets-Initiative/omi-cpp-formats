@@ -5,8 +5,13 @@
 
 #pragma once
 
+#include <array>
+#include <cstdint>
+#include <cstdio>
+
 #include "cpp/advanced/databento/marketdata/normalized/dbn/v1/messages/Definitions.hpp"
 #include "json/rapid/Values.hpp"
+#include "json/rapid/Times.hpp"
 
 namespace databento::marketdata::normalized::dbn::v1::json::rapid {
 
@@ -17,8 +22,25 @@ namespace dbn_normalized = ::databento::marketdata::normalized::dbn::v1;
 template <typename Message>
 inline constexpr bool writes = true;
 
+// The times written null because no type of the format holds them, counted by column: an unsigned
+// count past the largest signed one, a time of day of a day or more, a date that names no day.
+struct Times {
+    std::array<std::uint64_t, 8> unrepresentable{};
+
+    void report(std::FILE* out) const {
+        if (unrepresentable[0] > 0) { std::fprintf(out, "ts_recv: %llu values written null, not representable as an instant in nanoseconds\n", static_cast<unsigned long long>(unrepresentable[0])); }
+        if (unrepresentable[1] > 0) { std::fprintf(out, "expiration: %llu values written null, not representable as an instant in nanoseconds\n", static_cast<unsigned long long>(unrepresentable[1])); }
+        if (unrepresentable[2] > 0) { std::fprintf(out, "activation: %llu values written null, not representable as an instant in nanoseconds\n", static_cast<unsigned long long>(unrepresentable[2])); }
+        if (unrepresentable[3] > 0) { std::fprintf(out, "trading_reference_date: %llu values written null, not representable as a date\n", static_cast<unsigned long long>(unrepresentable[3])); }
+        if (unrepresentable[4] > 0) { std::fprintf(out, "auction_time: %llu values written null, not representable as an instant in nanoseconds\n", static_cast<unsigned long long>(unrepresentable[4])); }
+        if (unrepresentable[5] > 0) { std::fprintf(out, "start_ts: %llu values written null, not representable as an instant in nanoseconds\n", static_cast<unsigned long long>(unrepresentable[5])); }
+        if (unrepresentable[6] > 0) { std::fprintf(out, "end_ts: %llu values written null, not representable as an instant in nanoseconds\n", static_cast<unsigned long long>(unrepresentable[6])); }
+        if (unrepresentable[7] > 0) { std::fprintf(out, "ts_ref: %llu values written null, not representable as an instant in nanoseconds\n", static_cast<unsigned long long>(unrepresentable[7])); }
+    }
+};
+
 template <typename Writer>
-void write(Writer& writer, const dbn_normalized::trade_msg& message) {
+void write(Writer& writer, const dbn_normalized::trade_msg& message, Times& times) {
     writer.StartObject();
     writer.Key("message");
     writer.String("TradeMsg");
@@ -35,7 +57,7 @@ void write(Writer& writer, const dbn_normalized::trade_msg& message) {
     writer.Key("depth");
     writer.Uint64(static_cast<std::uint64_t>(message.fields.depth.get().value()));
     writer.Key("ts_recv");
-    if (const auto number = message.fields.ts_recv.get(); number.has_value()) { writer.Uint64(static_cast<std::uint64_t>(*number)); } else { writer.Null(); }
+    if (const auto value = message.fields.ts_recv.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { char shown[omi::times::text_size]; if (const auto size = omi::times::instant_text(shown, *time, 1000000000LL, 9); size > 0) { omi::json::rapid::text(writer, std::string_view{ shown, size }); } else { ++times.unrepresentable[0]; writer.Null(); } } else { ++times.unrepresentable[0]; writer.Null(); } } else { writer.Null(); }
     writer.Key("ts_in_delta");
     writer.Int64(static_cast<std::int64_t>(message.fields.ts_in_delta.get().value()));
     writer.Key("sequence");
@@ -44,7 +66,7 @@ void write(Writer& writer, const dbn_normalized::trade_msg& message) {
 }
 
 template <typename Writer>
-void write(Writer& writer, const dbn_normalized::mbp_1_msg& message) {
+void write(Writer& writer, const dbn_normalized::mbp_1_msg& message, Times& times) {
     writer.StartObject();
     writer.Key("message");
     writer.String("Mbp1Msg");
@@ -61,7 +83,7 @@ void write(Writer& writer, const dbn_normalized::mbp_1_msg& message) {
     writer.Key("depth");
     writer.Uint64(static_cast<std::uint64_t>(message.fields.depth.get().value()));
     writer.Key("ts_recv");
-    if (const auto number = message.fields.ts_recv.get(); number.has_value()) { writer.Uint64(static_cast<std::uint64_t>(*number)); } else { writer.Null(); }
+    if (const auto value = message.fields.ts_recv.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { char shown[omi::times::text_size]; if (const auto size = omi::times::instant_text(shown, *time, 1000000000LL, 9); size > 0) { omi::json::rapid::text(writer, std::string_view{ shown, size }); } else { ++times.unrepresentable[0]; writer.Null(); } } else { ++times.unrepresentable[0]; writer.Null(); } } else { writer.Null(); }
     writer.Key("ts_in_delta");
     writer.Int64(static_cast<std::int64_t>(message.fields.ts_in_delta.get().value()));
     writer.Key("sequence");
@@ -82,7 +104,7 @@ void write(Writer& writer, const dbn_normalized::mbp_1_msg& message) {
 }
 
 template <typename Writer>
-void write(Writer& writer, const dbn_normalized::mbp_10_msg& message) {
+void write(Writer& writer, const dbn_normalized::mbp_10_msg& message, Times& times) {
     writer.StartObject();
     writer.Key("message");
     writer.String("Mbp10Msg");
@@ -99,7 +121,7 @@ void write(Writer& writer, const dbn_normalized::mbp_10_msg& message) {
     writer.Key("depth");
     writer.Uint64(static_cast<std::uint64_t>(message.fields.depth.get().value()));
     writer.Key("ts_recv");
-    if (const auto number = message.fields.ts_recv.get(); number.has_value()) { writer.Uint64(static_cast<std::uint64_t>(*number)); } else { writer.Null(); }
+    if (const auto value = message.fields.ts_recv.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { char shown[omi::times::text_size]; if (const auto size = omi::times::instant_text(shown, *time, 1000000000LL, 9); size > 0) { omi::json::rapid::text(writer, std::string_view{ shown, size }); } else { ++times.unrepresentable[0]; writer.Null(); } } else { ++times.unrepresentable[0]; writer.Null(); } } else { writer.Null(); }
     writer.Key("ts_in_delta");
     writer.Int64(static_cast<std::int64_t>(message.fields.ts_in_delta.get().value()));
     writer.Key("sequence");
@@ -228,7 +250,7 @@ void write(Writer& writer, const dbn_normalized::mbp_10_msg& message) {
 }
 
 template <typename Writer>
-void write(Writer& writer, const dbn_normalized::ohlcv_msg& message) {
+void write(Writer& writer, const dbn_normalized::ohlcv_msg& message, Times&) {
     writer.StartObject();
     writer.Key("message");
     writer.String("OhlcvMsg");
@@ -246,12 +268,12 @@ void write(Writer& writer, const dbn_normalized::ohlcv_msg& message) {
 }
 
 template <typename Writer>
-void write(Writer& writer, const dbn_normalized::status_msg& message) {
+void write(Writer& writer, const dbn_normalized::status_msg& message, Times& times) {
     writer.StartObject();
     writer.Key("message");
     writer.String("StatusMsg");
     writer.Key("ts_recv");
-    if (const auto number = message.fields.ts_recv.get(); number.has_value()) { writer.Uint64(static_cast<std::uint64_t>(*number)); } else { writer.Null(); }
+    if (const auto value = message.fields.ts_recv.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { char shown[omi::times::text_size]; if (const auto size = omi::times::instant_text(shown, *time, 1000000000LL, 9); size > 0) { omi::json::rapid::text(writer, std::string_view{ shown, size }); } else { ++times.unrepresentable[0]; writer.Null(); } } else { ++times.unrepresentable[0]; writer.Null(); } } else { writer.Null(); }
     writer.Key("status_action");
     omi::json::rapid::text(writer, dbn_normalized::status_action::to_string(message.fields.status_action.get().value()));
     writer.Key("status_reason");
@@ -268,20 +290,20 @@ void write(Writer& writer, const dbn_normalized::status_msg& message) {
 }
 
 template <typename Writer>
-void write(Writer& writer, const dbn_normalized::instrument_def_msg& message) {
+void write(Writer& writer, const dbn_normalized::instrument_def_msg& message, Times& times) {
     writer.StartObject();
     writer.Key("message");
     writer.String("InstrumentDefMsg");
     writer.Key("ts_recv");
-    if (const auto number = message.fields.ts_recv.get(); number.has_value()) { writer.Uint64(static_cast<std::uint64_t>(*number)); } else { writer.Null(); }
+    if (const auto value = message.fields.ts_recv.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { char shown[omi::times::text_size]; if (const auto size = omi::times::instant_text(shown, *time, 1000000000LL, 9); size > 0) { omi::json::rapid::text(writer, std::string_view{ shown, size }); } else { ++times.unrepresentable[0]; writer.Null(); } } else { ++times.unrepresentable[0]; writer.Null(); } } else { writer.Null(); }
     writer.Key("min_price_increment");
     if (const auto number = message.fields.min_price_increment.get(); number.has_value()) { omi::json::rapid::decimal(writer, static_cast<std::int64_t>(*number), dbn_normalized::min_price_increment::exponent); } else { writer.Null(); }
     writer.Key("display_factor");
     if (const auto number = message.fields.display_factor.get(); number.has_value()) { omi::json::rapid::decimal(writer, static_cast<std::int64_t>(*number), dbn_normalized::display_factor::exponent); } else { writer.Null(); }
     writer.Key("expiration");
-    if (const auto number = message.fields.expiration.get(); number.has_value()) { writer.Uint64(static_cast<std::uint64_t>(*number)); } else { writer.Null(); }
+    if (const auto value = message.fields.expiration.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { char shown[omi::times::text_size]; if (const auto size = omi::times::instant_text(shown, *time, 1000000000LL, 9); size > 0) { omi::json::rapid::text(writer, std::string_view{ shown, size }); } else { ++times.unrepresentable[1]; writer.Null(); } } else { ++times.unrepresentable[1]; writer.Null(); } } else { writer.Null(); }
     writer.Key("activation");
-    if (const auto number = message.fields.activation.get(); number.has_value()) { writer.Uint64(static_cast<std::uint64_t>(*number)); } else { writer.Null(); }
+    if (const auto value = message.fields.activation.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { char shown[omi::times::text_size]; if (const auto size = omi::times::instant_text(shown, *time, 1000000000LL, 9); size > 0) { omi::json::rapid::text(writer, std::string_view{ shown, size }); } else { ++times.unrepresentable[2]; writer.Null(); } } else { ++times.unrepresentable[2]; writer.Null(); } } else { writer.Null(); }
     writer.Key("high_limit_price");
     if (const auto number = message.fields.high_limit_price.get(); number.has_value()) { omi::json::rapid::decimal(writer, static_cast<std::int64_t>(*number), dbn_normalized::high_limit_price::exponent); } else { writer.Null(); }
     writer.Key("low_limit_price");
@@ -325,7 +347,7 @@ void write(Writer& writer, const dbn_normalized::instrument_def_msg& message) {
     writer.Key("original_contract_size");
     writer.Int64(static_cast<std::int64_t>(message.fields.original_contract_size.get().value()));
     writer.Key("trading_reference_date");
-    writer.Uint64(static_cast<std::uint64_t>(message.fields.trading_reference_date.get().value()));
+    if (const auto value = message.fields.trading_reference_date.get(); value.has_value()) { if (const auto time = omi::times::date_count(value.value()); time.has_value()) { char shown[omi::times::text_size]; if (const auto size = omi::times::date_text(shown, *time); size > 0) { omi::json::rapid::text(writer, std::string_view{ shown, size }); } else { ++times.unrepresentable[3]; writer.Null(); } } else { ++times.unrepresentable[3]; writer.Null(); } } else { writer.Null(); }
     writer.Key("appl_id");
     writer.Int64(static_cast<std::int64_t>(message.fields.appl_id.get().value()));
     writer.Key("maturity_year");
@@ -396,16 +418,16 @@ void write(Writer& writer, const dbn_normalized::instrument_def_msg& message) {
 }
 
 template <typename Writer>
-void write(Writer& writer, const dbn_normalized::imbalance_msg& message) {
+void write(Writer& writer, const dbn_normalized::imbalance_msg& message, Times& times) {
     writer.StartObject();
     writer.Key("message");
     writer.String("ImbalanceMsg");
     writer.Key("ts_recv");
-    if (const auto number = message.fields.ts_recv.get(); number.has_value()) { writer.Uint64(static_cast<std::uint64_t>(*number)); } else { writer.Null(); }
+    if (const auto value = message.fields.ts_recv.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { char shown[omi::times::text_size]; if (const auto size = omi::times::instant_text(shown, *time, 1000000000LL, 9); size > 0) { omi::json::rapid::text(writer, std::string_view{ shown, size }); } else { ++times.unrepresentable[0]; writer.Null(); } } else { ++times.unrepresentable[0]; writer.Null(); } } else { writer.Null(); }
     writer.Key("ref_price");
     if (const auto number = message.fields.ref_price.get(); number.has_value()) { omi::json::rapid::decimal(writer, static_cast<std::int64_t>(*number), dbn_normalized::ref_price::exponent); } else { writer.Null(); }
     writer.Key("auction_time");
-    if (const auto number = message.fields.auction_time.get(); number.has_value()) { writer.Uint64(static_cast<std::uint64_t>(*number)); } else { writer.Null(); }
+    if (const auto value = message.fields.auction_time.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { char shown[omi::times::text_size]; if (const auto size = omi::times::instant_text(shown, *time, 1000000000LL, 9); size > 0) { omi::json::rapid::text(writer, std::string_view{ shown, size }); } else { ++times.unrepresentable[4]; writer.Null(); } } else { ++times.unrepresentable[4]; writer.Null(); } } else { writer.Null(); }
     writer.Key("cont_book_clr_price");
     if (const auto number = message.fields.cont_book_clr_price.get(); number.has_value()) { omi::json::rapid::decimal(writer, static_cast<std::int64_t>(*number), dbn_normalized::cont_book_clr_price::exponent); } else { writer.Null(); }
     writer.Key("auct_interest_clr_price");
@@ -444,7 +466,7 @@ void write(Writer& writer, const dbn_normalized::imbalance_msg& message) {
 }
 
 template <typename Writer>
-void write(Writer& writer, const dbn_normalized::error_msg& message) {
+void write(Writer& writer, const dbn_normalized::error_msg& message, Times&) {
     writer.StartObject();
     writer.Key("message");
     writer.String("ErrorMsg");
@@ -454,7 +476,7 @@ void write(Writer& writer, const dbn_normalized::error_msg& message) {
 }
 
 template <typename Writer>
-void write(Writer& writer, const dbn_normalized::symbol_mapping_msg& message) {
+void write(Writer& writer, const dbn_normalized::symbol_mapping_msg& message, Times& times) {
     writer.StartObject();
     writer.Key("message");
     writer.String("SymbolMappingMsg");
@@ -463,14 +485,14 @@ void write(Writer& writer, const dbn_normalized::symbol_mapping_msg& message) {
     writer.Key("stype_out_symbol");
     omi::json::rapid::text(writer, message.fields.stype_out_symbol.get_trimmed().value());
     writer.Key("start_ts");
-    if (const auto number = message.fields.start_ts.get(); number.has_value()) { writer.Uint64(static_cast<std::uint64_t>(*number)); } else { writer.Null(); }
+    if (const auto value = message.fields.start_ts.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { char shown[omi::times::text_size]; if (const auto size = omi::times::instant_text(shown, *time, 1000000000LL, 9); size > 0) { omi::json::rapid::text(writer, std::string_view{ shown, size }); } else { ++times.unrepresentable[5]; writer.Null(); } } else { ++times.unrepresentable[5]; writer.Null(); } } else { writer.Null(); }
     writer.Key("end_ts");
-    if (const auto number = message.fields.end_ts.get(); number.has_value()) { writer.Uint64(static_cast<std::uint64_t>(*number)); } else { writer.Null(); }
+    if (const auto value = message.fields.end_ts.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { char shown[omi::times::text_size]; if (const auto size = omi::times::instant_text(shown, *time, 1000000000LL, 9); size > 0) { omi::json::rapid::text(writer, std::string_view{ shown, size }); } else { ++times.unrepresentable[6]; writer.Null(); } } else { ++times.unrepresentable[6]; writer.Null(); } } else { writer.Null(); }
     writer.EndObject();
 }
 
 template <typename Writer>
-void write(Writer& writer, const dbn_normalized::system_msg& message) {
+void write(Writer& writer, const dbn_normalized::system_msg& message, Times&) {
     writer.StartObject();
     writer.Key("message");
     writer.String("SystemMsg");
@@ -480,14 +502,14 @@ void write(Writer& writer, const dbn_normalized::system_msg& message) {
 }
 
 template <typename Writer>
-void write(Writer& writer, const dbn_normalized::stat_msg& message) {
+void write(Writer& writer, const dbn_normalized::stat_msg& message, Times& times) {
     writer.StartObject();
     writer.Key("message");
     writer.String("StatMsg");
     writer.Key("ts_recv");
-    if (const auto number = message.fields.ts_recv.get(); number.has_value()) { writer.Uint64(static_cast<std::uint64_t>(*number)); } else { writer.Null(); }
+    if (const auto value = message.fields.ts_recv.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { char shown[omi::times::text_size]; if (const auto size = omi::times::instant_text(shown, *time, 1000000000LL, 9); size > 0) { omi::json::rapid::text(writer, std::string_view{ shown, size }); } else { ++times.unrepresentable[0]; writer.Null(); } } else { ++times.unrepresentable[0]; writer.Null(); } } else { writer.Null(); }
     writer.Key("ts_ref");
-    if (const auto number = message.fields.ts_ref.get(); number.has_value()) { writer.Uint64(static_cast<std::uint64_t>(*number)); } else { writer.Null(); }
+    if (const auto value = message.fields.ts_ref.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { char shown[omi::times::text_size]; if (const auto size = omi::times::instant_text(shown, *time, 1000000000LL, 9); size > 0) { omi::json::rapid::text(writer, std::string_view{ shown, size }); } else { ++times.unrepresentable[7]; writer.Null(); } } else { ++times.unrepresentable[7]; writer.Null(); } } else { writer.Null(); }
     writer.Key("price");
     if (const auto number = message.fields.price.get(); number.has_value()) { omi::json::rapid::decimal(writer, static_cast<std::int64_t>(*number), dbn_normalized::price::exponent); } else { writer.Null(); }
     writer.Key("quantity");
@@ -508,7 +530,7 @@ void write(Writer& writer, const dbn_normalized::stat_msg& message) {
 }
 
 template <typename Writer>
-void write(Writer& writer, const dbn_normalized::mbo_msg& message) {
+void write(Writer& writer, const dbn_normalized::mbo_msg& message, Times& times) {
     writer.StartObject();
     writer.Key("message");
     writer.String("MboMsg");
@@ -527,7 +549,7 @@ void write(Writer& writer, const dbn_normalized::mbo_msg& message) {
     writer.Key("side");
     omi::json::rapid::text(writer, dbn_normalized::side::to_string(message.fields.side.get().value()));
     writer.Key("ts_recv");
-    if (const auto number = message.fields.ts_recv.get(); number.has_value()) { writer.Uint64(static_cast<std::uint64_t>(*number)); } else { writer.Null(); }
+    if (const auto value = message.fields.ts_recv.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { char shown[omi::times::text_size]; if (const auto size = omi::times::instant_text(shown, *time, 1000000000LL, 9); size > 0) { omi::json::rapid::text(writer, std::string_view{ shown, size }); } else { ++times.unrepresentable[0]; writer.Null(); } } else { ++times.unrepresentable[0]; writer.Null(); } } else { writer.Null(); }
     writer.Key("ts_in_delta");
     writer.Int64(static_cast<std::int64_t>(message.fields.ts_in_delta.get().value()));
     writer.Key("sequence");
@@ -536,7 +558,7 @@ void write(Writer& writer, const dbn_normalized::mbo_msg& message) {
 }
 
 template <typename Writer>
-void write(Writer& writer, const dbn_normalized::cmbp_1_msg& message) {
+void write(Writer& writer, const dbn_normalized::cmbp_1_msg& message, Times& times) {
     writer.StartObject();
     writer.Key("message");
     writer.String("Cmbp1Msg");
@@ -551,7 +573,7 @@ void write(Writer& writer, const dbn_normalized::cmbp_1_msg& message) {
     writer.Key("flags");
     writer.Uint64(static_cast<std::uint64_t>(message.fields.flags.get().value()));
     writer.Key("ts_recv");
-    if (const auto number = message.fields.ts_recv.get(); number.has_value()) { writer.Uint64(static_cast<std::uint64_t>(*number)); } else { writer.Null(); }
+    if (const auto value = message.fields.ts_recv.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { char shown[omi::times::text_size]; if (const auto size = omi::times::instant_text(shown, *time, 1000000000LL, 9); size > 0) { omi::json::rapid::text(writer, std::string_view{ shown, size }); } else { ++times.unrepresentable[0]; writer.Null(); } } else { ++times.unrepresentable[0]; writer.Null(); } } else { writer.Null(); }
     writer.Key("ts_in_delta");
     writer.Int64(static_cast<std::int64_t>(message.fields.ts_in_delta.get().value()));
     writer.Key("consolidated_bid_ask_pair.bid_px");
@@ -570,7 +592,7 @@ void write(Writer& writer, const dbn_normalized::cmbp_1_msg& message) {
 }
 
 template <typename Writer>
-void write(Writer& writer, const dbn_normalized::cbbo_msg& message) {
+void write(Writer& writer, const dbn_normalized::cbbo_msg& message, Times& times) {
     writer.StartObject();
     writer.Key("message");
     writer.String("CbboMsg");
@@ -583,7 +605,7 @@ void write(Writer& writer, const dbn_normalized::cbbo_msg& message) {
     writer.Key("flags");
     writer.Uint64(static_cast<std::uint64_t>(message.fields.flags.get().value()));
     writer.Key("ts_recv");
-    if (const auto number = message.fields.ts_recv.get(); number.has_value()) { writer.Uint64(static_cast<std::uint64_t>(*number)); } else { writer.Null(); }
+    if (const auto value = message.fields.ts_recv.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { char shown[omi::times::text_size]; if (const auto size = omi::times::instant_text(shown, *time, 1000000000LL, 9); size > 0) { omi::json::rapid::text(writer, std::string_view{ shown, size }); } else { ++times.unrepresentable[0]; writer.Null(); } } else { ++times.unrepresentable[0]; writer.Null(); } } else { writer.Null(); }
     writer.Key("consolidated_bid_ask_pair.bid_px");
     if (const auto number = message.fields.consolidated_bid_ask_pair.bid_px.get(); number.has_value()) { omi::json::rapid::decimal(writer, static_cast<std::int64_t>(*number), dbn_normalized::bid_px::exponent); } else { writer.Null(); }
     writer.Key("consolidated_bid_ask_pair.ask_px");
@@ -600,7 +622,7 @@ void write(Writer& writer, const dbn_normalized::cbbo_msg& message) {
 }
 
 template <typename Writer>
-void write(Writer& writer, const dbn_normalized::bbo_msg& message) {
+void write(Writer& writer, const dbn_normalized::bbo_msg& message, Times& times) {
     writer.StartObject();
     writer.Key("message");
     writer.String("BboMsg");
@@ -613,7 +635,7 @@ void write(Writer& writer, const dbn_normalized::bbo_msg& message) {
     writer.Key("flags");
     writer.Uint64(static_cast<std::uint64_t>(message.fields.flags.get().value()));
     writer.Key("ts_recv");
-    if (const auto number = message.fields.ts_recv.get(); number.has_value()) { writer.Uint64(static_cast<std::uint64_t>(*number)); } else { writer.Null(); }
+    if (const auto value = message.fields.ts_recv.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { char shown[omi::times::text_size]; if (const auto size = omi::times::instant_text(shown, *time, 1000000000LL, 9); size > 0) { omi::json::rapid::text(writer, std::string_view{ shown, size }); } else { ++times.unrepresentable[0]; writer.Null(); } } else { ++times.unrepresentable[0]; writer.Null(); } } else { writer.Null(); }
     writer.Key("sequence");
     writer.Uint64(static_cast<std::uint64_t>(message.fields.sequence.get().value()));
     writer.Key("bid_ask_pair.bid_px");

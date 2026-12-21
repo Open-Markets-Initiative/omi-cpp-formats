@@ -6,18 +6,21 @@
 #pragma once
 
 #include <array>
+#include <cstdint>
+#include <cstdio>
 #include <string>
 #include <string_view>
 
 #include "cpp/advanced/nasdaq/nsmequities/nlsplus/itch/v3.0/messages/Definitions.hpp"
 #include "avro/wide/native/Writer.hpp"
+#include "avro/wide/native/Times.hpp"
 
 namespace nasdaq::nsmequities::nlsplus::itch::v3_0::avro::wide::native {
 
 namespace itch_nlsplus = ::nasdaq::nsmequities::nlsplus::itch::v3_0;
 
 // The record every message of this protocol is written as, the message's name first.
-inline constexpr std::string_view schema = R"avro({"type":"record","name":"itch_nlsplus","namespace":"nasdaq.nsmequities.nlsplus.itch.v3_0","fields":[{"name":"message","type":"string"},{"name":"event_code","type":["null","string"],"default":null},{"name":"originating_market_center_identifier","type":["null","string"],"default":null},{"name":"issue_symbol","type":["null","string"],"default":null},{"name":"security_class","type":["null","string"],"default":null},{"name":"trade_control_number","type":["null","string"],"default":null},{"name":"trade_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}],"default":null},{"name":"trade_size","type":["null","long"],"default":null},{"name":"sale_condition_modifier_settlement_type","type":["null","string"],"default":null},{"name":"sale_condition_modifier_trade_through_exemption","type":["null","string"],"default":null},{"name":"sale_condition_modifier_extended_hours_or_sold_code","type":["null","string"],"default":null},{"name":"sale_condition_modifier_special_sale_condition","type":["null","string"],"default":null},{"name":"consolidated_volume","type":["null",{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}],"default":null},{"name":"trade_price_long","type":["null",{"type":"bytes","logicalType":"decimal","precision":18,"scale":4}],"default":null},{"name":"next_shares_symbol","type":["null","string"],"default":null},{"name":"proxy_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}],"default":null},{"name":"nav_offset_amount","type":["null",{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}],"default":null},{"name":"original_trade_control_number","type":["null","string"],"default":null},{"name":"original_trade_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}],"default":null},{"name":"original_trade_size","type":["null","long"],"default":null},{"name":"original_sale_condition_modifier_original_settlement_type","type":["null","string"],"default":null},{"name":"original_sale_condition_modifier_original_trade_through_exemption","type":["null","string"],"default":null},{"name":"original_sale_condition_modifier_original_extended_hours_or_sold_code","type":["null","string"],"default":null},{"name":"original_sale_condition_modifier_original_special_sale_condition","type":["null","string"],"default":null},{"name":"original_trade_price_long","type":["null",{"type":"bytes","logicalType":"decimal","precision":18,"scale":4}],"default":null},{"name":"market_center","type":["null","string"],"default":null},{"name":"original_proxy_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}],"default":null},{"name":"original_nav_offset_amount","type":["null",{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}],"default":null},{"name":"corrected_trade_control_number","type":["null","string"],"default":null},{"name":"corrected_trade_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}],"default":null},{"name":"corrected_trade_size","type":["null","long"],"default":null},{"name":"corrected_sale_condition_modifier_corrected_settlement_type","type":["null","string"],"default":null},{"name":"corrected_sale_condition_modifier_corrected_trade_through_exemption","type":["null","string"],"default":null},{"name":"corrected_sale_condition_modifier_corrected_extended_hours_or_sold_code","type":["null","string"],"default":null},{"name":"corrected_sale_condition_modifier_corrected_special_sale_condition","type":["null","string"],"default":null},{"name":"corrected_trade_price_long","type":["null",{"type":"bytes","logicalType":"decimal","precision":18,"scale":4}],"default":null},{"name":"corrected_proxy_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}],"default":null},{"name":"corrected_nav_offset_amount","type":["null",{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}],"default":null},{"name":"current_trading_state","type":["null","string"],"default":null},{"name":"reason","type":["null","string"],"default":null},{"name":"stock","type":["null","string"],"default":null},{"name":"market_category","type":["null","string"],"default":null},{"name":"financial_status_indicator","type":["null","string"],"default":null},{"name":"round_lot_size","type":["null","long"],"default":null},{"name":"round_lots_only","type":["null","string"],"default":null},{"name":"issue_classification","type":["null","string"],"default":null},{"name":"issue_sub_type","type":["null","string"],"default":null},{"name":"authenticity","type":["null","string"],"default":null},{"name":"short_sale_threshold_indicator","type":["null","string"],"default":null},{"name":"ipo_flag","type":["null","string"],"default":null},{"name":"luld_reference_price_tier","type":["null","string"],"default":null},{"name":"etp_flag","type":["null","string"],"default":null},{"name":"etp_leverage_factor","type":["null","long"],"default":null},{"name":"inverse_indicator","type":["null","string"],"default":null},{"name":"bloomberg_id","type":["null","string"],"default":null},{"name":"reg_sho_action","type":["null","string"],"default":null},{"name":"adjusted_closing_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}],"default":null},{"name":"adjusted_closing_price_long","type":["null",{"type":"bytes","logicalType":"decimal","precision":18,"scale":4}],"default":null},{"name":"consolidated_high_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}],"default":null},{"name":"consolidated_low_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}],"default":null},{"name":"consolidated_closing_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}],"default":null},{"name":"consolidated_open_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}],"default":null},{"name":"consolidated_high_price_long","type":["null",{"type":"bytes","logicalType":"decimal","precision":18,"scale":4}],"default":null},{"name":"consolidated_low_price_long","type":["null",{"type":"bytes","logicalType":"decimal","precision":18,"scale":4}],"default":null},{"name":"consolidated_closing_price_long","type":["null",{"type":"bytes","logicalType":"decimal","precision":18,"scale":4}],"default":null},{"name":"consolidated_open_price_long","type":["null",{"type":"bytes","logicalType":"decimal","precision":18,"scale":4}],"default":null},{"name":"nav_offset_amount_high","type":["null",{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}],"default":null},{"name":"nav_offset_amount_low","type":["null",{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}],"default":null},{"name":"nav_offset_amount_closing","type":["null",{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}],"default":null},{"name":"nav_offset_amount_open","type":["null",{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}],"default":null},{"name":"reference_for_net_change","type":["null","string"],"default":null},{"name":"reference_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}],"default":null},{"name":"level_1","type":["null",{"type":"bytes","logicalType":"decimal","precision":18,"scale":8}],"default":null},{"name":"level_2","type":["null",{"type":"bytes","logicalType":"decimal","precision":18,"scale":8}],"default":null},{"name":"level_3","type":["null",{"type":"bytes","logicalType":"decimal","precision":18,"scale":8}],"default":null},{"name":"breached_level","type":["null","string"],"default":null},{"name":"ipo_quotation_release_time","type":["null","long"],"default":null},{"name":"ipo_quotation_release_qualifier","type":["null","string"],"default":null},{"name":"ipo_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}],"default":null},{"name":"market_code","type":["null","string"],"default":null},{"name":"operational_halt_action","type":["null","string"],"default":null}]})avro";
+inline constexpr std::string_view schema = R"avro({"type":"record","name":"itch_nlsplus","namespace":"nasdaq.nsmequities.nlsplus.itch.v3_0","fields":[{"name":"message","type":"string"},{"name":"event_code","type":["null","string"],"default":null},{"name":"originating_market_center_identifier","type":["null","string"],"default":null},{"name":"issue_symbol","type":["null","string"],"default":null},{"name":"security_class","type":["null","string"],"default":null},{"name":"trade_control_number","type":["null","string"],"default":null},{"name":"trade_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}],"default":null},{"name":"trade_size","type":["null","long"],"default":null},{"name":"sale_condition_modifier_settlement_type","type":["null","string"],"default":null},{"name":"sale_condition_modifier_trade_through_exemption","type":["null","string"],"default":null},{"name":"sale_condition_modifier_extended_hours_or_sold_code","type":["null","string"],"default":null},{"name":"sale_condition_modifier_special_sale_condition","type":["null","string"],"default":null},{"name":"consolidated_volume","type":["null",{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}],"default":null},{"name":"trade_price_long","type":["null",{"type":"bytes","logicalType":"decimal","precision":20,"scale":4}],"default":null},{"name":"next_shares_symbol","type":["null","string"],"default":null},{"name":"proxy_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}],"default":null},{"name":"nav_offset_amount","type":["null",{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}],"default":null},{"name":"original_trade_control_number","type":["null","string"],"default":null},{"name":"original_trade_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}],"default":null},{"name":"original_trade_size","type":["null","long"],"default":null},{"name":"original_sale_condition_modifier_original_settlement_type","type":["null","string"],"default":null},{"name":"original_sale_condition_modifier_original_trade_through_exemption","type":["null","string"],"default":null},{"name":"original_sale_condition_modifier_original_extended_hours_or_sold_code","type":["null","string"],"default":null},{"name":"original_sale_condition_modifier_original_special_sale_condition","type":["null","string"],"default":null},{"name":"original_trade_price_long","type":["null",{"type":"bytes","logicalType":"decimal","precision":20,"scale":4}],"default":null},{"name":"market_center","type":["null","string"],"default":null},{"name":"original_proxy_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}],"default":null},{"name":"original_nav_offset_amount","type":["null",{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}],"default":null},{"name":"corrected_trade_control_number","type":["null","string"],"default":null},{"name":"corrected_trade_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}],"default":null},{"name":"corrected_trade_size","type":["null","long"],"default":null},{"name":"corrected_sale_condition_modifier_corrected_settlement_type","type":["null","string"],"default":null},{"name":"corrected_sale_condition_modifier_corrected_trade_through_exemption","type":["null","string"],"default":null},{"name":"corrected_sale_condition_modifier_corrected_extended_hours_or_sold_code","type":["null","string"],"default":null},{"name":"corrected_sale_condition_modifier_corrected_special_sale_condition","type":["null","string"],"default":null},{"name":"corrected_trade_price_long","type":["null",{"type":"bytes","logicalType":"decimal","precision":20,"scale":4}],"default":null},{"name":"corrected_proxy_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}],"default":null},{"name":"corrected_nav_offset_amount","type":["null",{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}],"default":null},{"name":"current_trading_state","type":["null","string"],"default":null},{"name":"reason","type":["null","string"],"default":null},{"name":"stock","type":["null","string"],"default":null},{"name":"market_category","type":["null","string"],"default":null},{"name":"financial_status_indicator","type":["null","string"],"default":null},{"name":"round_lot_size","type":["null","long"],"default":null},{"name":"round_lots_only","type":["null","string"],"default":null},{"name":"issue_classification","type":["null","string"],"default":null},{"name":"issue_sub_type","type":["null","string"],"default":null},{"name":"authenticity","type":["null","string"],"default":null},{"name":"short_sale_threshold_indicator","type":["null","string"],"default":null},{"name":"ipo_flag","type":["null","string"],"default":null},{"name":"luld_reference_price_tier","type":["null","string"],"default":null},{"name":"etp_flag","type":["null","string"],"default":null},{"name":"etp_leverage_factor","type":["null","long"],"default":null},{"name":"inverse_indicator","type":["null","string"],"default":null},{"name":"bloomberg_id","type":["null","string"],"default":null},{"name":"reg_sho_action","type":["null","string"],"default":null},{"name":"adjusted_closing_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}],"default":null},{"name":"adjusted_closing_price_long","type":["null",{"type":"bytes","logicalType":"decimal","precision":20,"scale":4}],"default":null},{"name":"consolidated_high_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}],"default":null},{"name":"consolidated_low_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}],"default":null},{"name":"consolidated_closing_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}],"default":null},{"name":"consolidated_open_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}],"default":null},{"name":"consolidated_high_price_long","type":["null",{"type":"bytes","logicalType":"decimal","precision":20,"scale":4}],"default":null},{"name":"consolidated_low_price_long","type":["null",{"type":"bytes","logicalType":"decimal","precision":20,"scale":4}],"default":null},{"name":"consolidated_closing_price_long","type":["null",{"type":"bytes","logicalType":"decimal","precision":20,"scale":4}],"default":null},{"name":"consolidated_open_price_long","type":["null",{"type":"bytes","logicalType":"decimal","precision":20,"scale":4}],"default":null},{"name":"nav_offset_amount_high","type":["null",{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}],"default":null},{"name":"nav_offset_amount_low","type":["null",{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}],"default":null},{"name":"nav_offset_amount_closing","type":["null",{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}],"default":null},{"name":"nav_offset_amount_open","type":["null",{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}],"default":null},{"name":"reference_for_net_change","type":["null","string"],"default":null},{"name":"reference_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}],"default":null},{"name":"level_1","type":["null",{"type":"bytes","logicalType":"decimal","precision":20,"scale":8}],"default":null},{"name":"level_2","type":["null",{"type":"bytes","logicalType":"decimal","precision":20,"scale":8}],"default":null},{"name":"level_3","type":["null",{"type":"bytes","logicalType":"decimal","precision":20,"scale":8}],"default":null},{"name":"breached_level","type":["null","string"],"default":null},{"name":"ipo_quotation_release_time","type":["null",{"type":"int","logicalType":"time-millis","timezone":"America/New_York"}],"default":null},{"name":"ipo_quotation_release_qualifier","type":["null","string"],"default":null},{"name":"ipo_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}],"default":null},{"name":"market_code","type":["null","string"],"default":null},{"name":"operational_halt_action","type":["null","string"],"default":null}]})avro";
 
 // What each field after the message's name holds, in schema order, as a reader skips it.
 inline constexpr std::array<::omi::avro::native::Kind, 80> kinds{ ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Integer, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Integer, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Integer, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Integer, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Integer, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Integer, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text };
@@ -37,7 +40,17 @@ struct Reader {
 template <typename Message>
 inline constexpr bool writes = true;
 
-inline void write(::omi::avro::native::Record& record, const itch_nlsplus::system_event_message& message) {
+// The times written null because no type of the format holds them, counted by column: an unsigned
+// count past the largest signed one, a time of day of a day or more, a date that names no day.
+struct Times {
+    std::array<std::uint64_t, 1> unrepresentable{};
+
+    void report(std::FILE* out) const {
+        if (unrepresentable[0] > 0) { std::fprintf(out, "ipo_quotation_release_time: %llu values written null, not representable as a time of day in milliseconds\n", static_cast<unsigned long long>(unrepresentable[0])); }
+    }
+};
+
+inline void write(::omi::avro::native::Record& record, const itch_nlsplus::system_event_message& message, Times&) {
     record.message("SystemEventMessage");
     record.text(1, itch_nlsplus::event_code::to_string(message.fields.event_code.get().value()));
     record.none(2);
@@ -121,7 +134,7 @@ inline void write(::omi::avro::native::Record& record, const itch_nlsplus::syste
     record.none(80);
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_nlsplus::trade_report_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_nlsplus::trade_report_message& message, Times&) {
     record.message("TradeReportMessage");
     record.none(1);
     record.text(2, itch_nlsplus::originating_market_center_identifier::to_string(message.fields.originating_market_center_identifier.get().value()));
@@ -205,7 +218,7 @@ inline void write(::omi::avro::native::Record& record, const itch_nlsplus::trade
     record.none(80);
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_nlsplus::long_form_trade_report_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_nlsplus::long_form_trade_report_message& message, Times&) {
     record.message("LongFormTradeReportMessage");
     record.none(1);
     record.text(2, itch_nlsplus::originating_market_center_identifier::to_string(message.fields.originating_market_center_identifier.get().value()));
@@ -289,7 +302,7 @@ inline void write(::omi::avro::native::Record& record, const itch_nlsplus::long_
     record.none(80);
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_nlsplus::next_shares_trade_report_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_nlsplus::next_shares_trade_report_message& message, Times&) {
     record.message("NextSharesTradeReportMessage");
     record.none(1);
     record.text(2, itch_nlsplus::originating_market_center_identifier::to_string(message.fields.originating_market_center_identifier.get().value()));
@@ -373,7 +386,7 @@ inline void write(::omi::avro::native::Record& record, const itch_nlsplus::next_
     record.none(80);
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_nlsplus::trade_cancel_error_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_nlsplus::trade_cancel_error_message& message, Times&) {
     record.message("TradeCancelErrorMessage");
     record.none(1);
     record.text(2, itch_nlsplus::originating_market_center_identifier::to_string(message.fields.originating_market_center_identifier.get().value()));
@@ -457,7 +470,7 @@ inline void write(::omi::avro::native::Record& record, const itch_nlsplus::trade
     record.none(80);
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_nlsplus::long_form_trade_cancel_error_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_nlsplus::long_form_trade_cancel_error_message& message, Times&) {
     record.message("LongFormTradeCancelErrorMessage");
     record.none(1);
     record.text(2, itch_nlsplus::originating_market_center_identifier::to_string(message.fields.originating_market_center_identifier.get().value()));
@@ -541,7 +554,7 @@ inline void write(::omi::avro::native::Record& record, const itch_nlsplus::long_
     record.none(80);
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_nlsplus::next_shares_trade_cancel_error_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_nlsplus::next_shares_trade_cancel_error_message& message, Times&) {
     record.message("NextSharesTradeCancelErrorMessage");
     record.none(1);
     record.none(2);
@@ -625,7 +638,7 @@ inline void write(::omi::avro::native::Record& record, const itch_nlsplus::next_
     record.none(80);
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_nlsplus::trade_correction_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_nlsplus::trade_correction_message& message, Times&) {
     record.message("TradeCorrectionMessage");
     record.none(1);
     record.text(2, itch_nlsplus::originating_market_center_identifier::to_string(message.fields.originating_market_center_identifier.get().value()));
@@ -709,7 +722,7 @@ inline void write(::omi::avro::native::Record& record, const itch_nlsplus::trade
     record.none(80);
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_nlsplus::long_form_trade_correction_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_nlsplus::long_form_trade_correction_message& message, Times&) {
     record.message("LongFormTradeCorrectionMessage");
     record.none(1);
     record.text(2, itch_nlsplus::originating_market_center_identifier::to_string(message.fields.originating_market_center_identifier.get().value()));
@@ -793,7 +806,7 @@ inline void write(::omi::avro::native::Record& record, const itch_nlsplus::long_
     record.none(80);
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_nlsplus::next_shares_trade_correction_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_nlsplus::next_shares_trade_correction_message& message, Times&) {
     record.message("NextSharesTradeCorrectionMessage");
     record.none(1);
     record.none(2);
@@ -877,7 +890,7 @@ inline void write(::omi::avro::native::Record& record, const itch_nlsplus::next_
     record.none(80);
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_nlsplus::stock_trading_action_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_nlsplus::stock_trading_action_message& message, Times&) {
     record.message("StockTradingActionMessage");
     record.none(1);
     record.none(2);
@@ -961,7 +974,7 @@ inline void write(::omi::avro::native::Record& record, const itch_nlsplus::stock
     record.none(80);
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_nlsplus::stock_directory_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_nlsplus::stock_directory_message& message, Times&) {
     record.message("StockDirectoryMessage");
     record.none(1);
     record.none(2);
@@ -1045,7 +1058,7 @@ inline void write(::omi::avro::native::Record& record, const itch_nlsplus::stock
     record.none(80);
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_nlsplus::reg_sho_short_sale_price_test_restricted_indicator_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_nlsplus::reg_sho_short_sale_price_test_restricted_indicator_message& message, Times&) {
     record.message("RegShoShortSalePriceTestRestrictedIndicatorMessage");
     record.none(1);
     record.none(2);
@@ -1129,7 +1142,7 @@ inline void write(::omi::avro::native::Record& record, const itch_nlsplus::reg_s
     record.none(80);
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_nlsplus::adjusted_closing_price_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_nlsplus::adjusted_closing_price_message& message, Times&) {
     record.message("AdjustedClosingPriceMessage");
     record.none(1);
     record.none(2);
@@ -1213,7 +1226,7 @@ inline void write(::omi::avro::native::Record& record, const itch_nlsplus::adjus
     record.none(80);
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_nlsplus::long_form_adjusted_closing_price_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_nlsplus::long_form_adjusted_closing_price_message& message, Times&) {
     record.message("LongFormAdjustedClosingPriceMessage");
     record.none(1);
     record.none(2);
@@ -1297,7 +1310,7 @@ inline void write(::omi::avro::native::Record& record, const itch_nlsplus::long_
     record.none(80);
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_nlsplus::end_of_day_trade_summary_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_nlsplus::end_of_day_trade_summary_message& message, Times&) {
     record.message("EndOfDayTradeSummaryMessage");
     record.none(1);
     record.none(2);
@@ -1381,7 +1394,7 @@ inline void write(::omi::avro::native::Record& record, const itch_nlsplus::end_o
     record.none(80);
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_nlsplus::long_form_end_of_day_trade_summary_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_nlsplus::long_form_end_of_day_trade_summary_message& message, Times&) {
     record.message("LongFormEndOfDayTradeSummaryMessage");
     record.none(1);
     record.none(2);
@@ -1465,7 +1478,7 @@ inline void write(::omi::avro::native::Record& record, const itch_nlsplus::long_
     record.none(80);
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_nlsplus::next_shares_end_of_day_trade_summary_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_nlsplus::next_shares_end_of_day_trade_summary_message& message, Times&) {
     record.message("NextSharesEndOfDayTradeSummaryMessage");
     record.none(1);
     record.none(2);
@@ -1549,7 +1562,7 @@ inline void write(::omi::avro::native::Record& record, const itch_nlsplus::next_
     record.none(80);
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_nlsplus::ipo_information_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_nlsplus::ipo_information_message& message, Times&) {
     record.message("IpoInformationMessage");
     record.none(1);
     record.none(2);
@@ -1633,7 +1646,7 @@ inline void write(::omi::avro::native::Record& record, const itch_nlsplus::ipo_i
     record.none(80);
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_nlsplus::mwcb_decline_level_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_nlsplus::mwcb_decline_level_message& message, Times&) {
     record.message("MwcbDeclineLevelMessage");
     record.none(1);
     record.none(2);
@@ -1717,7 +1730,7 @@ inline void write(::omi::avro::native::Record& record, const itch_nlsplus::mwcb_
     record.none(80);
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_nlsplus::mwcb_status_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_nlsplus::mwcb_status_message& message, Times&) {
     record.message("MwcbStatusMessage");
     record.none(1);
     record.none(2);
@@ -1801,7 +1814,7 @@ inline void write(::omi::avro::native::Record& record, const itch_nlsplus::mwcb_
     record.none(80);
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_nlsplus::ipo_quoting_period_update_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_nlsplus::ipo_quoting_period_update_message& message, Times& times) {
     record.message("IpoQuotingPeriodUpdateMessage");
     record.none(1);
     record.none(2);
@@ -1878,14 +1891,14 @@ inline void write(::omi::avro::native::Record& record, const itch_nlsplus::ipo_q
     record.none(73);
     record.none(74);
     record.none(75);
-    record.integer(76, static_cast<std::int64_t>(message.fields.ipo_quotation_release_time.get().value()));
+    if (const auto value = message.fields.ipo_quotation_release_time.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1000LL, 1LL, 86400000LL); time.has_value()) { record.int32(76, static_cast<std::int32_t>(*time)); } else { ++times.unrepresentable[0]; record.none(76); } } else { record.none(76); }
     record.text(77, itch_nlsplus::ipo_quotation_release_qualifier::to_string(message.fields.ipo_quotation_release_qualifier.get().value()));
     record.decimal(78, ::omi::avro::native::whole(message.fields.ipo_price.get().value()));
     record.none(79);
     record.none(80);
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_nlsplus::operational_halt_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_nlsplus::operational_halt_message& message, Times&) {
     record.message("OperationalHaltMessage");
     record.none(1);
     record.none(2);

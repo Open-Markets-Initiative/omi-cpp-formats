@@ -5,8 +5,13 @@
 
 #pragma once
 
+#include <array>
+#include <cstdint>
+#include <cstdio>
+
 #include "cpp/advanced/nasdaq/nsmequities/totalview/itch/v4.1/messages/Definitions.hpp"
 #include "json/native/Writer.hpp"
+#include "json/native/Times.hpp"
 
 namespace nasdaq::nsmequities::totalview::itch::v4_1::json::native {
 
@@ -17,14 +22,24 @@ namespace itch_totalview = ::nasdaq::nsmequities::totalview::itch::v4_1;
 template <typename Message>
 inline constexpr bool writes = true;
 
-inline void write(omi::json::native::Writer& writer, const itch_totalview::debug_packet&) {
+// The times written null because no type of the format holds them, counted by column: an unsigned
+// count past the largest signed one, a time of day of a day or more, a date that names no day.
+struct Times {
+    std::array<std::uint64_t, 1> unrepresentable{};
+
+    void report(std::FILE* out) const {
+        if (unrepresentable[0] > 0) { std::fprintf(out, "second: %llu values written null, not representable as a time of day in seconds\n", static_cast<unsigned long long>(unrepresentable[0])); }
+    }
+};
+
+inline void write(omi::json::native::Writer& writer, const itch_totalview::debug_packet&, Times&) {
     writer.start_object();
     writer.key("message");
     writer.string("DebugPacket");
     writer.end_object();
 }
 
-inline void write(omi::json::native::Writer& writer, const itch_totalview::login_request_packet& message) {
+inline void write(omi::json::native::Writer& writer, const itch_totalview::login_request_packet& message, Times&) {
     writer.start_object();
     writer.key("message");
     writer.string("LoginRequestPacket");
@@ -39,7 +54,7 @@ inline void write(omi::json::native::Writer& writer, const itch_totalview::login
     writer.end_object();
 }
 
-inline void write(omi::json::native::Writer& writer, const itch_totalview::unsequenced_data_packet& message) {
+inline void write(omi::json::native::Writer& writer, const itch_totalview::unsequenced_data_packet& message, Times&) {
     writer.start_object();
     writer.key("message");
     writer.string("UnsequencedDataPacket");
@@ -48,7 +63,7 @@ inline void write(omi::json::native::Writer& writer, const itch_totalview::unseq
     writer.end_object();
 }
 
-inline void write(omi::json::native::Writer& writer, const itch_totalview::login_accepted_packet& message) {
+inline void write(omi::json::native::Writer& writer, const itch_totalview::login_accepted_packet& message, Times&) {
     writer.start_object();
     writer.key("message");
     writer.string("LoginAcceptedPacket");
@@ -59,7 +74,7 @@ inline void write(omi::json::native::Writer& writer, const itch_totalview::login
     writer.end_object();
 }
 
-inline void write(omi::json::native::Writer& writer, const itch_totalview::login_rejected_packet& message) {
+inline void write(omi::json::native::Writer& writer, const itch_totalview::login_rejected_packet& message, Times&) {
     writer.start_object();
     writer.key("message");
     writer.string("LoginRejectedPacket");
@@ -68,7 +83,7 @@ inline void write(omi::json::native::Writer& writer, const itch_totalview::login
     writer.end_object();
 }
 
-inline void write(omi::json::native::Writer& writer, const itch_totalview::sequenced_data_packet& message) {
+inline void write(omi::json::native::Writer& writer, const itch_totalview::sequenced_data_packet& message, Times&) {
     writer.start_object();
     writer.key("message");
     writer.string("SequencedDataPacket");
@@ -77,16 +92,16 @@ inline void write(omi::json::native::Writer& writer, const itch_totalview::seque
     writer.end_object();
 }
 
-inline void write(omi::json::native::Writer& writer, const itch_totalview::timestamp_message& message) {
+inline void write(omi::json::native::Writer& writer, const itch_totalview::timestamp_message& message, Times& times) {
     writer.start_object();
     writer.key("message");
     writer.string("TimestampMessage");
     writer.key("second");
-    writer.unsigned_integer(static_cast<std::uint64_t>(message.fields.second.get().value()));
+    if (const auto value = message.fields.second.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400LL); time.has_value()) { char shown[omi::times::text_size]; if (const auto size = omi::times::time_of_day_text(shown, *time, 1LL, 0); size > 0) { writer.string(std::string_view{ shown, size }); } else { ++times.unrepresentable[0]; writer.null(); } } else { ++times.unrepresentable[0]; writer.null(); } } else { writer.null(); }
     writer.end_object();
 }
 
-inline void write(omi::json::native::Writer& writer, const itch_totalview::system_event_message& message) {
+inline void write(omi::json::native::Writer& writer, const itch_totalview::system_event_message& message, Times&) {
     writer.start_object();
     writer.key("message");
     writer.string("SystemEventMessage");
@@ -97,7 +112,7 @@ inline void write(omi::json::native::Writer& writer, const itch_totalview::syste
     writer.end_object();
 }
 
-inline void write(omi::json::native::Writer& writer, const itch_totalview::stock_directory_message& message) {
+inline void write(omi::json::native::Writer& writer, const itch_totalview::stock_directory_message& message, Times&) {
     writer.start_object();
     writer.key("message");
     writer.string("StockDirectoryMessage");
@@ -116,7 +131,7 @@ inline void write(omi::json::native::Writer& writer, const itch_totalview::stock
     writer.end_object();
 }
 
-inline void write(omi::json::native::Writer& writer, const itch_totalview::stock_trading_action_message& message) {
+inline void write(omi::json::native::Writer& writer, const itch_totalview::stock_trading_action_message& message, Times&) {
     writer.start_object();
     writer.key("message");
     writer.string("StockTradingActionMessage");
@@ -131,7 +146,7 @@ inline void write(omi::json::native::Writer& writer, const itch_totalview::stock
     writer.end_object();
 }
 
-inline void write(omi::json::native::Writer& writer, const itch_totalview::reg_sho_short_sale_price_test_restricted_indicator_message& message) {
+inline void write(omi::json::native::Writer& writer, const itch_totalview::reg_sho_short_sale_price_test_restricted_indicator_message& message, Times&) {
     writer.start_object();
     writer.key("message");
     writer.string("RegShoShortSalePriceTestRestrictedIndicatorMessage");
@@ -144,7 +159,7 @@ inline void write(omi::json::native::Writer& writer, const itch_totalview::reg_s
     writer.end_object();
 }
 
-inline void write(omi::json::native::Writer& writer, const itch_totalview::market_participant_position_message& message) {
+inline void write(omi::json::native::Writer& writer, const itch_totalview::market_participant_position_message& message, Times&) {
     writer.start_object();
     writer.key("message");
     writer.string("MarketParticipantPositionMessage");
@@ -163,7 +178,7 @@ inline void write(omi::json::native::Writer& writer, const itch_totalview::marke
     writer.end_object();
 }
 
-inline void write(omi::json::native::Writer& writer, const itch_totalview::add_order_message& message) {
+inline void write(omi::json::native::Writer& writer, const itch_totalview::add_order_message& message, Times&) {
     writer.start_object();
     writer.key("message");
     writer.string("AddOrderMessage");
@@ -182,7 +197,7 @@ inline void write(omi::json::native::Writer& writer, const itch_totalview::add_o
     writer.end_object();
 }
 
-inline void write(omi::json::native::Writer& writer, const itch_totalview::add_order_with_mpid_message& message) {
+inline void write(omi::json::native::Writer& writer, const itch_totalview::add_order_with_mpid_message& message, Times&) {
     writer.start_object();
     writer.key("message");
     writer.string("AddOrderWithMpidMessage");
@@ -203,7 +218,7 @@ inline void write(omi::json::native::Writer& writer, const itch_totalview::add_o
     writer.end_object();
 }
 
-inline void write(omi::json::native::Writer& writer, const itch_totalview::order_executed_message& message) {
+inline void write(omi::json::native::Writer& writer, const itch_totalview::order_executed_message& message, Times&) {
     writer.start_object();
     writer.key("message");
     writer.string("OrderExecutedMessage");
@@ -218,7 +233,7 @@ inline void write(omi::json::native::Writer& writer, const itch_totalview::order
     writer.end_object();
 }
 
-inline void write(omi::json::native::Writer& writer, const itch_totalview::order_executed_with_price_message& message) {
+inline void write(omi::json::native::Writer& writer, const itch_totalview::order_executed_with_price_message& message, Times&) {
     writer.start_object();
     writer.key("message");
     writer.string("OrderExecutedWithPriceMessage");
@@ -237,7 +252,7 @@ inline void write(omi::json::native::Writer& writer, const itch_totalview::order
     writer.end_object();
 }
 
-inline void write(omi::json::native::Writer& writer, const itch_totalview::order_cancel_message& message) {
+inline void write(omi::json::native::Writer& writer, const itch_totalview::order_cancel_message& message, Times&) {
     writer.start_object();
     writer.key("message");
     writer.string("OrderCancelMessage");
@@ -250,7 +265,7 @@ inline void write(omi::json::native::Writer& writer, const itch_totalview::order
     writer.end_object();
 }
 
-inline void write(omi::json::native::Writer& writer, const itch_totalview::order_delete_message& message) {
+inline void write(omi::json::native::Writer& writer, const itch_totalview::order_delete_message& message, Times&) {
     writer.start_object();
     writer.key("message");
     writer.string("OrderDeleteMessage");
@@ -261,7 +276,7 @@ inline void write(omi::json::native::Writer& writer, const itch_totalview::order
     writer.end_object();
 }
 
-inline void write(omi::json::native::Writer& writer, const itch_totalview::order_replace_message& message) {
+inline void write(omi::json::native::Writer& writer, const itch_totalview::order_replace_message& message, Times&) {
     writer.start_object();
     writer.key("message");
     writer.string("OrderReplaceMessage");
@@ -278,7 +293,7 @@ inline void write(omi::json::native::Writer& writer, const itch_totalview::order
     writer.end_object();
 }
 
-inline void write(omi::json::native::Writer& writer, const itch_totalview::trade_message& message) {
+inline void write(omi::json::native::Writer& writer, const itch_totalview::trade_message& message, Times&) {
     writer.start_object();
     writer.key("message");
     writer.string("TradeMessage");
@@ -299,7 +314,7 @@ inline void write(omi::json::native::Writer& writer, const itch_totalview::trade
     writer.end_object();
 }
 
-inline void write(omi::json::native::Writer& writer, const itch_totalview::cross_trade_message& message) {
+inline void write(omi::json::native::Writer& writer, const itch_totalview::cross_trade_message& message, Times&) {
     writer.start_object();
     writer.key("message");
     writer.string("CrossTradeMessage");
@@ -318,7 +333,7 @@ inline void write(omi::json::native::Writer& writer, const itch_totalview::cross
     writer.end_object();
 }
 
-inline void write(omi::json::native::Writer& writer, const itch_totalview::broken_trade_message& message) {
+inline void write(omi::json::native::Writer& writer, const itch_totalview::broken_trade_message& message, Times&) {
     writer.start_object();
     writer.key("message");
     writer.string("BrokenTradeMessage");
@@ -329,7 +344,7 @@ inline void write(omi::json::native::Writer& writer, const itch_totalview::broke
     writer.end_object();
 }
 
-inline void write(omi::json::native::Writer& writer, const itch_totalview::net_order_imbalance_indicator_message& message) {
+inline void write(omi::json::native::Writer& writer, const itch_totalview::net_order_imbalance_indicator_message& message, Times&) {
     writer.start_object();
     writer.key("message");
     writer.string("NetOrderImbalanceIndicatorMessage");
@@ -356,7 +371,7 @@ inline void write(omi::json::native::Writer& writer, const itch_totalview::net_o
     writer.end_object();
 }
 
-inline void write(omi::json::native::Writer& writer, const itch_totalview::retail_price_improvement_indicator_message& message) {
+inline void write(omi::json::native::Writer& writer, const itch_totalview::retail_price_improvement_indicator_message& message, Times&) {
     writer.start_object();
     writer.key("message");
     writer.string("RetailPriceImprovementIndicatorMessage");

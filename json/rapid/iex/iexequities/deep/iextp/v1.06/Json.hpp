@@ -5,8 +5,13 @@
 
 #pragma once
 
+#include <array>
+#include <cstdint>
+#include <cstdio>
+
 #include "cpp/advanced/iex/iexequities/deep/iextp/v1.06/messages/Definitions.hpp"
 #include "json/rapid/Values.hpp"
+#include "json/rapid/Times.hpp"
 
 namespace iex::iexequities::deep::iextp::v1_06::json::rapid {
 
@@ -17,27 +22,38 @@ namespace iextp_deep = ::iex::iexequities::deep::iextp::v1_06;
 template <typename Message>
 inline constexpr bool writes = true;
 
+// The times written null because no type of the format holds them, counted by column: an unsigned
+// count past the largest signed one, a time of day of a day or more, a date that names no day.
+struct Times {
+    std::array<std::uint64_t, 2> unrepresentable{};
+
+    void report(std::FILE* out) const {
+        if (unrepresentable[0] > 0) { std::fprintf(out, "timestamp: %llu values written null, not representable as an instant in nanoseconds\n", static_cast<unsigned long long>(unrepresentable[0])); }
+        if (unrepresentable[1] > 0) { std::fprintf(out, "scheduled_auction_time: %llu values written null, not representable as an instant in seconds\n", static_cast<unsigned long long>(unrepresentable[1])); }
+    }
+};
+
 template <typename Writer>
-void write(Writer& writer, const iextp_deep::system_event_message& message) {
+void write(Writer& writer, const iextp_deep::system_event_message& message, Times& times) {
     writer.StartObject();
     writer.Key("message");
     writer.String("SystemEventMessage");
     writer.Key("system_event");
     omi::json::rapid::text(writer, iextp_deep::system_event::to_string(message.fields.system_event.get().value()));
     writer.Key("timestamp");
-    writer.Int64(static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { char shown[omi::times::text_size]; if (const auto size = omi::times::instant_text(shown, *time, 1000000000LL, 9); size > 0) { omi::json::rapid::text(writer, std::string_view{ shown, size }); } else { ++times.unrepresentable[0]; writer.Null(); } } else { ++times.unrepresentable[0]; writer.Null(); } } else { writer.Null(); }
     writer.EndObject();
 }
 
 template <typename Writer>
-void write(Writer& writer, const iextp_deep::security_directory_message& message) {
+void write(Writer& writer, const iextp_deep::security_directory_message& message, Times& times) {
     writer.StartObject();
     writer.Key("message");
     writer.String("SecurityDirectoryMessage");
     writer.Key("security_directory_flags");
     writer.Uint64(static_cast<std::uint64_t>(message.fields.security_directory_flags.get().value()));
     writer.Key("timestamp");
-    writer.Int64(static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { char shown[omi::times::text_size]; if (const auto size = omi::times::instant_text(shown, *time, 1000000000LL, 9); size > 0) { omi::json::rapid::text(writer, std::string_view{ shown, size }); } else { ++times.unrepresentable[0]; writer.Null(); } } else { ++times.unrepresentable[0]; writer.Null(); } } else { writer.Null(); }
     writer.Key("symbol");
     omi::json::rapid::text(writer, message.fields.symbol.get_trimmed().value());
     writer.Key("round_lot_size");
@@ -50,14 +66,14 @@ void write(Writer& writer, const iextp_deep::security_directory_message& message
 }
 
 template <typename Writer>
-void write(Writer& writer, const iextp_deep::trading_status_message& message) {
+void write(Writer& writer, const iextp_deep::trading_status_message& message, Times& times) {
     writer.StartObject();
     writer.Key("message");
     writer.String("TradingStatusMessage");
     writer.Key("trading_status");
     omi::json::rapid::text(writer, iextp_deep::trading_status::to_string(message.fields.trading_status.get().value()));
     writer.Key("timestamp");
-    writer.Int64(static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { char shown[omi::times::text_size]; if (const auto size = omi::times::instant_text(shown, *time, 1000000000LL, 9); size > 0) { omi::json::rapid::text(writer, std::string_view{ shown, size }); } else { ++times.unrepresentable[0]; writer.Null(); } } else { ++times.unrepresentable[0]; writer.Null(); } } else { writer.Null(); }
     writer.Key("symbol");
     omi::json::rapid::text(writer, message.fields.symbol.get_trimmed().value());
     writer.Key("reason");
@@ -66,28 +82,28 @@ void write(Writer& writer, const iextp_deep::trading_status_message& message) {
 }
 
 template <typename Writer>
-void write(Writer& writer, const iextp_deep::operational_halt_status_message& message) {
+void write(Writer& writer, const iextp_deep::operational_halt_status_message& message, Times& times) {
     writer.StartObject();
     writer.Key("message");
     writer.String("OperationalHaltStatusMessage");
     writer.Key("operational_halt_status");
     omi::json::rapid::text(writer, iextp_deep::operational_halt_status::to_string(message.fields.operational_halt_status.get().value()));
     writer.Key("timestamp");
-    writer.Int64(static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { char shown[omi::times::text_size]; if (const auto size = omi::times::instant_text(shown, *time, 1000000000LL, 9); size > 0) { omi::json::rapid::text(writer, std::string_view{ shown, size }); } else { ++times.unrepresentable[0]; writer.Null(); } } else { ++times.unrepresentable[0]; writer.Null(); } } else { writer.Null(); }
     writer.Key("symbol");
     omi::json::rapid::text(writer, message.fields.symbol.get_trimmed().value());
     writer.EndObject();
 }
 
 template <typename Writer>
-void write(Writer& writer, const iextp_deep::short_sale_price_test_status_message& message) {
+void write(Writer& writer, const iextp_deep::short_sale_price_test_status_message& message, Times& times) {
     writer.StartObject();
     writer.Key("message");
     writer.String("ShortSalePriceTestStatusMessage");
     writer.Key("short_sale_price_test_status");
     omi::json::rapid::text(writer, iextp_deep::short_sale_price_test_status::to_string(message.fields.short_sale_price_test_status.get().value()));
     writer.Key("timestamp");
-    writer.Int64(static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { char shown[omi::times::text_size]; if (const auto size = omi::times::instant_text(shown, *time, 1000000000LL, 9); size > 0) { omi::json::rapid::text(writer, std::string_view{ shown, size }); } else { ++times.unrepresentable[0]; writer.Null(); } } else { ++times.unrepresentable[0]; writer.Null(); } } else { writer.Null(); }
     writer.Key("symbol");
     omi::json::rapid::text(writer, message.fields.symbol.get_trimmed().value());
     writer.Key("detail");
@@ -96,28 +112,28 @@ void write(Writer& writer, const iextp_deep::short_sale_price_test_status_messag
 }
 
 template <typename Writer>
-void write(Writer& writer, const iextp_deep::security_event_message& message) {
+void write(Writer& writer, const iextp_deep::security_event_message& message, Times& times) {
     writer.StartObject();
     writer.Key("message");
     writer.String("SecurityEventMessage");
     writer.Key("security_event");
     omi::json::rapid::text(writer, iextp_deep::security_event::to_string(message.fields.security_event.get().value()));
     writer.Key("timestamp");
-    writer.Int64(static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { char shown[omi::times::text_size]; if (const auto size = omi::times::instant_text(shown, *time, 1000000000LL, 9); size > 0) { omi::json::rapid::text(writer, std::string_view{ shown, size }); } else { ++times.unrepresentable[0]; writer.Null(); } } else { ++times.unrepresentable[0]; writer.Null(); } } else { writer.Null(); }
     writer.Key("symbol");
     omi::json::rapid::text(writer, message.fields.symbol.get_trimmed().value());
     writer.EndObject();
 }
 
 template <typename Writer>
-void write(Writer& writer, const iextp_deep::price_level_buy_update_message& message) {
+void write(Writer& writer, const iextp_deep::price_level_buy_update_message& message, Times& times) {
     writer.StartObject();
     writer.Key("message");
     writer.String("PriceLevelBuyUpdateMessage");
     writer.Key("event_flags");
     omi::json::rapid::text(writer, iextp_deep::event_flags::to_string(message.fields.event_flags.get().value()));
     writer.Key("timestamp");
-    writer.Int64(static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { char shown[omi::times::text_size]; if (const auto size = omi::times::instant_text(shown, *time, 1000000000LL, 9); size > 0) { omi::json::rapid::text(writer, std::string_view{ shown, size }); } else { ++times.unrepresentable[0]; writer.Null(); } } else { ++times.unrepresentable[0]; writer.Null(); } } else { writer.Null(); }
     writer.Key("symbol");
     omi::json::rapid::text(writer, message.fields.symbol.get_trimmed().value());
     writer.Key("size");
@@ -128,14 +144,14 @@ void write(Writer& writer, const iextp_deep::price_level_buy_update_message& mes
 }
 
 template <typename Writer>
-void write(Writer& writer, const iextp_deep::price_level_sell_update_message& message) {
+void write(Writer& writer, const iextp_deep::price_level_sell_update_message& message, Times& times) {
     writer.StartObject();
     writer.Key("message");
     writer.String("PriceLevelSellUpdateMessage");
     writer.Key("event_flags");
     omi::json::rapid::text(writer, iextp_deep::event_flags::to_string(message.fields.event_flags.get().value()));
     writer.Key("timestamp");
-    writer.Int64(static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { char shown[omi::times::text_size]; if (const auto size = omi::times::instant_text(shown, *time, 1000000000LL, 9); size > 0) { omi::json::rapid::text(writer, std::string_view{ shown, size }); } else { ++times.unrepresentable[0]; writer.Null(); } } else { ++times.unrepresentable[0]; writer.Null(); } } else { writer.Null(); }
     writer.Key("symbol");
     omi::json::rapid::text(writer, message.fields.symbol.get_trimmed().value());
     writer.Key("size");
@@ -146,14 +162,14 @@ void write(Writer& writer, const iextp_deep::price_level_sell_update_message& me
 }
 
 template <typename Writer>
-void write(Writer& writer, const iextp_deep::trade_report_message& message) {
+void write(Writer& writer, const iextp_deep::trade_report_message& message, Times& times) {
     writer.StartObject();
     writer.Key("message");
     writer.String("TradeReportMessage");
     writer.Key("sale_condition_flags");
     writer.Uint64(static_cast<std::uint64_t>(message.fields.sale_condition_flags.get().value()));
     writer.Key("timestamp");
-    writer.Int64(static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { char shown[omi::times::text_size]; if (const auto size = omi::times::instant_text(shown, *time, 1000000000LL, 9); size > 0) { omi::json::rapid::text(writer, std::string_view{ shown, size }); } else { ++times.unrepresentable[0]; writer.Null(); } } else { ++times.unrepresentable[0]; writer.Null(); } } else { writer.Null(); }
     writer.Key("symbol");
     omi::json::rapid::text(writer, message.fields.symbol.get_trimmed().value());
     writer.Key("size");
@@ -161,19 +177,19 @@ void write(Writer& writer, const iextp_deep::trade_report_message& message) {
     writer.Key("price");
     omi::json::rapid::decimal(writer, static_cast<std::int64_t>(message.fields.price.get().value()), iextp_deep::price::exponent);
     writer.Key("trade_id");
-    writer.Uint64(static_cast<std::uint64_t>(message.fields.trade_id.get().value()));
+    writer.Int64(static_cast<std::int64_t>(message.fields.trade_id.get().value()));
     writer.EndObject();
 }
 
 template <typename Writer>
-void write(Writer& writer, const iextp_deep::official_price_message& message) {
+void write(Writer& writer, const iextp_deep::official_price_message& message, Times& times) {
     writer.StartObject();
     writer.Key("message");
     writer.String("OfficialPriceMessage");
     writer.Key("price_type");
     omi::json::rapid::text(writer, iextp_deep::price_type::to_string(message.fields.price_type.get().value()));
     writer.Key("timestamp");
-    writer.Int64(static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { char shown[omi::times::text_size]; if (const auto size = omi::times::instant_text(shown, *time, 1000000000LL, 9); size > 0) { omi::json::rapid::text(writer, std::string_view{ shown, size }); } else { ++times.unrepresentable[0]; writer.Null(); } } else { ++times.unrepresentable[0]; writer.Null(); } } else { writer.Null(); }
     writer.Key("symbol");
     omi::json::rapid::text(writer, message.fields.symbol.get_trimmed().value());
     writer.Key("official_price");
@@ -182,14 +198,14 @@ void write(Writer& writer, const iextp_deep::official_price_message& message) {
 }
 
 template <typename Writer>
-void write(Writer& writer, const iextp_deep::trade_break_message& message) {
+void write(Writer& writer, const iextp_deep::trade_break_message& message, Times& times) {
     writer.StartObject();
     writer.Key("message");
     writer.String("TradeBreakMessage");
     writer.Key("sale_condition_flags");
     writer.Uint64(static_cast<std::uint64_t>(message.fields.sale_condition_flags.get().value()));
     writer.Key("timestamp");
-    writer.Int64(static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { char shown[omi::times::text_size]; if (const auto size = omi::times::instant_text(shown, *time, 1000000000LL, 9); size > 0) { omi::json::rapid::text(writer, std::string_view{ shown, size }); } else { ++times.unrepresentable[0]; writer.Null(); } } else { ++times.unrepresentable[0]; writer.Null(); } } else { writer.Null(); }
     writer.Key("symbol");
     omi::json::rapid::text(writer, message.fields.symbol.get_trimmed().value());
     writer.Key("size");
@@ -197,19 +213,19 @@ void write(Writer& writer, const iextp_deep::trade_break_message& message) {
     writer.Key("price");
     omi::json::rapid::decimal(writer, static_cast<std::int64_t>(message.fields.price.get().value()), iextp_deep::price::exponent);
     writer.Key("trade_id");
-    writer.Uint64(static_cast<std::uint64_t>(message.fields.trade_id.get().value()));
+    writer.Int64(static_cast<std::int64_t>(message.fields.trade_id.get().value()));
     writer.EndObject();
 }
 
 template <typename Writer>
-void write(Writer& writer, const iextp_deep::auction_information_message& message) {
+void write(Writer& writer, const iextp_deep::auction_information_message& message, Times& times) {
     writer.StartObject();
     writer.Key("message");
     writer.String("AuctionInformationMessage");
     writer.Key("auction_type");
     omi::json::rapid::text(writer, iextp_deep::auction_type::to_string(message.fields.auction_type.get().value()));
     writer.Key("timestamp");
-    writer.Int64(static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { char shown[omi::times::text_size]; if (const auto size = omi::times::instant_text(shown, *time, 1000000000LL, 9); size > 0) { omi::json::rapid::text(writer, std::string_view{ shown, size }); } else { ++times.unrepresentable[0]; writer.Null(); } } else { ++times.unrepresentable[0]; writer.Null(); } } else { writer.Null(); }
     writer.Key("symbol");
     omi::json::rapid::text(writer, message.fields.symbol.get_trimmed().value());
     writer.Key("paired_shares");
@@ -223,9 +239,9 @@ void write(Writer& writer, const iextp_deep::auction_information_message& messag
     writer.Key("imbalance_side");
     omi::json::rapid::text(writer, iextp_deep::imbalance_side::to_string(message.fields.imbalance_side.get().value()));
     writer.Key("extension_number");
-    omi::json::rapid::character(writer, message.fields.extension_number.get().value());
+    writer.Uint64(static_cast<std::uint64_t>(message.fields.extension_number.get().value()));
     writer.Key("scheduled_auction_time");
-    writer.Uint64(static_cast<std::uint64_t>(message.fields.scheduled_auction_time.get().value()));
+    if (const auto value = message.fields.scheduled_auction_time.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { char shown[omi::times::text_size]; if (const auto size = omi::times::instant_text(shown, *time, 1LL, 0); size > 0) { omi::json::rapid::text(writer, std::string_view{ shown, size }); } else { ++times.unrepresentable[1]; writer.Null(); } } else { ++times.unrepresentable[1]; writer.Null(); } } else { writer.Null(); }
     writer.Key("auction_book_clearing_price");
     omi::json::rapid::decimal(writer, static_cast<std::int64_t>(message.fields.auction_book_clearing_price.get().value()), iextp_deep::auction_book_clearing_price::exponent);
     writer.Key("collar_reference_price");

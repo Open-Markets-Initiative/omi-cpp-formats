@@ -38,7 +38,7 @@ Updates are greatly appreciated; however, this entire repository is source gener
 
 | Protocols | Formats | Generated Lines |
 | ---: | ---: | ---: |
-| 25 | 7 | 293,981 |
+| 25 | 7 | 300,596 |
 
 ## Testing
 

@@ -6,5 +6,5 @@ Each directory below holds one way of writing `parquet`, with a ReadMe showing h
 
 | Format | Description | Protocols | Generated Lines |
 | --- | --- | ---: | ---: |
-| [wide parquet](wide) | One table per protocol, a column for every value any of its messages holds. It needs `libarrow-dev` and `libparquet-dev` (on Ubuntu). | 25 | 36,624 |
+| [wide parquet](wide) | One table per protocol, a column for every value any of its messages holds. It needs `libarrow-dev` and `libparquet-dev` (on Ubuntu). | 25 | 37,457 |
 

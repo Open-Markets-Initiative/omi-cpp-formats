@@ -5,20 +5,23 @@
 
 #pragma once
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
+#include <cstdio>
 #include <string>
 #include <string_view>
 
 #include "cpp/advanced/databento/marketdata/normalized/dbn/v3/messages/Definitions.hpp"
 #include "avro/tree/native/Writer.hpp"
+#include "avro/tree/native/Times.hpp"
 
 namespace databento::marketdata::normalized::dbn::v3::avro::tree::native {
 
 namespace dbn_normalized = ::databento::marketdata::normalized::dbn::v3;
 
 // The union of every message's record, each the branch of its position.
-inline constexpr std::string_view schema = R"avro([{"type":"record","name":"TradeMsg","namespace":"databento.marketdata.normalized.dbn.v3","fields":[{"name":"price","type":["null",{"type":"bytes","logicalType":"decimal","precision":18,"scale":9}],"default":null},{"name":"size","type":"long"},{"name":"action","type":"string"},{"name":"side","type":"string"},{"name":"flags","type":"long"},{"name":"depth","type":"long"},{"name":"ts_recv","type":["null",{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}],"default":null},{"name":"ts_in_delta","type":"long"},{"name":"sequence","type":"long"}]},{"type":"record","name":"Mbp1Msg","namespace":"databento.marketdata.normalized.dbn.v3","fields":[{"name":"price","type":["null",{"type":"bytes","logicalType":"decimal","precision":18,"scale":9}],"default":null},{"name":"size","type":"long"},{"name":"action","type":"string"},{"name":"side","type":"string"},{"name":"flags","type":"long"},{"name":"depth","type":"long"},{"name":"ts_recv","type":["null",{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}],"default":null},{"name":"ts_in_delta","type":"long"},{"name":"sequence","type":"long"},{"name":"bid_ask_pair","type":{"type":"record","name":"bid_ask_pair","fields":[{"name":"bid_px","type":["null",{"type":"bytes","logicalType":"decimal","precision":18,"scale":9}],"default":null},{"name":"ask_px","type":["null",{"type":"bytes","logicalType":"decimal","precision":18,"scale":9}],"default":null},{"name":"bid_sz","type":"long"},{"name":"ask_sz","type":"long"},{"name":"bid_ct","type":"long"},{"name":"ask_ct","type":"long"}]}}]},{"type":"record","name":"Mbp10Msg","namespace":"databento.marketdata.normalized.dbn.v3","fields":[{"name":"price","type":["null",{"type":"bytes","logicalType":"decimal","precision":18,"scale":9}],"default":null},{"name":"size","type":"long"},{"name":"action","type":"string"},{"name":"side","type":"string"},{"name":"flags","type":"long"},{"name":"depth","type":"long"},{"name":"ts_recv","type":["null",{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}],"default":null},{"name":"ts_in_delta","type":"long"},{"name":"sequence","type":"long"},{"name":"bid_ask_pair","type":{"type":"array","items":"bid_ask_pair"}}]},{"type":"record","name":"OhlcvMsg","namespace":"databento.marketdata.normalized.dbn.v3","fields":[{"name":"open","type":["null",{"type":"bytes","logicalType":"decimal","precision":18,"scale":9}],"default":null},{"name":"high","type":["null",{"type":"bytes","logicalType":"decimal","precision":18,"scale":9}],"default":null},{"name":"low","type":["null",{"type":"bytes","logicalType":"decimal","precision":18,"scale":9}],"default":null},{"name":"close","type":["null",{"type":"bytes","logicalType":"decimal","precision":18,"scale":9}],"default":null},{"name":"volume","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}}]},{"type":"record","name":"StatusMsg","namespace":"databento.marketdata.normalized.dbn.v3","fields":[{"name":"ts_recv","type":["null",{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}],"default":null},{"name":"status_action","type":"string"},{"name":"status_reason","type":"string"},{"name":"trading_event","type":"string"},{"name":"is_trading","type":"string"},{"name":"is_quoting","type":"string"},{"name":"is_short_sell_restricted","type":"string"}]},{"type":"record","name":"InstrumentDefMsg","namespace":"databento.marketdata.normalized.dbn.v3","fields":[{"name":"ts_recv","type":["null",{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}],"default":null},{"name":"min_price_increment","type":["null",{"type":"bytes","logicalType":"decimal","precision":18,"scale":9}],"default":null},{"name":"display_factor","type":["null",{"type":"bytes","logicalType":"decimal","precision":18,"scale":9}],"default":null},{"name":"expiration","type":["null",{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}],"default":null},{"name":"activation","type":["null",{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}],"default":null},{"name":"high_limit_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":18,"scale":9}],"default":null},{"name":"low_limit_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":18,"scale":9}],"default":null},{"name":"max_price_variation","type":["null",{"type":"bytes","logicalType":"decimal","precision":18,"scale":9}],"default":null},{"name":"unit_of_measure_qty","type":["null",{"type":"bytes","logicalType":"decimal","precision":18,"scale":9}],"default":null},{"name":"min_price_increment_amount","type":["null",{"type":"bytes","logicalType":"decimal","precision":18,"scale":9}],"default":null},{"name":"price_ratio","type":["null",{"type":"bytes","logicalType":"decimal","precision":18,"scale":9}],"default":null},{"name":"strike_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":18,"scale":9}],"default":null},{"name":"raw_instrument_id","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}},{"name":"leg_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":18,"scale":9}],"default":null},{"name":"leg_delta","type":["null",{"type":"bytes","logicalType":"decimal","precision":18,"scale":9}],"default":null},{"name":"inst_attrib_value","type":"long"},{"name":"underlying_id","type":"long"},{"name":"market_depth_implied","type":"long"},{"name":"market_depth","type":"long"},{"name":"market_segment_id","type":"long"},{"name":"max_trade_vol","type":"long"},{"name":"min_lot_size","type":"long"},{"name":"min_lot_size_block","type":"long"},{"name":"min_lot_size_round_lot","type":"long"},{"name":"min_trade_vol","type":"long"},{"name":"contract_multiplier","type":"long"},{"name":"decay_quantity","type":"long"},{"name":"original_contract_size","type":"long"},{"name":"leg_instrument_id","type":"long"},{"name":"leg_ratio_price_numerator","type":"long"},{"name":"leg_ratio_price_denominator","type":"long"},{"name":"leg_ratio_qty_numerator","type":"long"},{"name":"leg_ratio_qty_denominator","type":"long"},{"name":"leg_underlying_id","type":"long"},{"name":"appl_id","type":"long"},{"name":"maturity_year","type":"long"},{"name":"decay_start_date","type":"long"},{"name":"channel","type":"long"},{"name":"leg_count","type":"long"},{"name":"leg_index","type":"long"},{"name":"currency","type":"string"},{"name":"settl_currency","type":"string"},{"name":"secsubtype","type":"string"},{"name":"raw_symbol","type":"string"},{"name":"group","type":"string"},{"name":"exchange","type":"string"},{"name":"asset","type":"string"},{"name":"cfi","type":"string"},{"name":"security_type","type":"string"},{"name":"unit_of_measure","type":"string"},{"name":"underlying","type":"string"},{"name":"strike_price_currency","type":"string"},{"name":"leg_raw_symbol","type":"string"},{"name":"instrument_class","type":"string"},{"name":"match_algorithm","type":"string"},{"name":"main_fraction","type":"long"},{"name":"price_display_format","type":"long"},{"name":"sub_fraction","type":"long"},{"name":"underlying_product","type":"long"},{"name":"security_update_action","type":"string"},{"name":"maturity_month","type":"long"},{"name":"maturity_day","type":"long"},{"name":"maturity_week","type":"long"},{"name":"user_defined_instrument","type":"string"},{"name":"contract_multiplier_unit","type":"long"},{"name":"flow_schedule_type","type":"long"},{"name":"tick_rule","type":"long"},{"name":"leg_instrument_class","type":"string"},{"name":"leg_side","type":"string"}]},{"type":"record","name":"ImbalanceMsg","namespace":"databento.marketdata.normalized.dbn.v3","fields":[{"name":"ts_recv","type":["null",{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}],"default":null},{"name":"ref_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":18,"scale":9}],"default":null},{"name":"auction_time","type":["null",{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}],"default":null},{"name":"cont_book_clr_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":18,"scale":9}],"default":null},{"name":"auct_interest_clr_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":18,"scale":9}],"default":null},{"name":"ssr_filling_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":18,"scale":9}],"default":null},{"name":"ind_match_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":18,"scale":9}],"default":null},{"name":"upper_collar","type":["null",{"type":"bytes","logicalType":"decimal","precision":18,"scale":9}],"default":null},{"name":"lower_collar","type":["null",{"type":"bytes","logicalType":"decimal","precision":18,"scale":9}],"default":null},{"name":"paired_qty","type":"long"},{"name":"total_imbalance_qty","type":"long"},{"name":"market_imbalance_qty","type":"long"},{"name":"unpaired_qty","type":"long"},{"name":"auction_type","type":"string"},{"name":"side","type":"string"},{"name":"auction_status","type":"long"},{"name":"freeze_status","type":"long"},{"name":"num_extensions","type":"long"},{"name":"unpaired_side","type":"string"},{"name":"significant_imbalance","type":"string"}]},{"type":"record","name":"ErrorMsg","namespace":"databento.marketdata.normalized.dbn.v3","fields":[{"name":"err","type":"string"},{"name":"error_code","type":"string"},{"name":"is_last","type":"long"}]},{"type":"record","name":"SymbolMappingMsg","namespace":"databento.marketdata.normalized.dbn.v3","fields":[{"name":"stype_in","type":["null","string"],"default":null},{"name":"stype_in_symbol","type":"string"},{"name":"stype_out","type":"string"},{"name":"stype_out_symbol","type":"string"},{"name":"start_ts","type":["null",{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}],"default":null},{"name":"end_ts","type":["null",{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}],"default":null}]},{"type":"record","name":"SystemMsg","namespace":"databento.marketdata.normalized.dbn.v3","fields":[{"name":"msg","type":"string"},{"name":"system_code","type":"string"}]},{"type":"record","name":"StatMsg","namespace":"databento.marketdata.normalized.dbn.v3","fields":[{"name":"ts_recv","type":["null",{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}],"default":null},{"name":"ts_ref","type":["null",{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}],"default":null},{"name":"price","type":["null",{"type":"bytes","logicalType":"decimal","precision":18,"scale":9}],"default":null},{"name":"quantity","type":["null","long"],"default":null},{"name":"sequence","type":"long"},{"name":"ts_in_delta","type":"long"},{"name":"stat_type","type":"string"},{"name":"channel","type":"long"},{"name":"update_action","type":"string"},{"name":"stat_flags","type":"long"}]},{"type":"record","name":"MboMsg","namespace":"databento.marketdata.normalized.dbn.v3","fields":[{"name":"order_id","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}},{"name":"price","type":["null",{"type":"bytes","logicalType":"decimal","precision":18,"scale":9}],"default":null},{"name":"size","type":"long"},{"name":"flags","type":"long"},{"name":"channel_id","type":"long"},{"name":"action","type":"string"},{"name":"side","type":"string"},{"name":"ts_recv","type":["null",{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}],"default":null},{"name":"ts_in_delta","type":"long"},{"name":"sequence","type":"long"}]},{"type":"record","name":"Cmbp1Msg","namespace":"databento.marketdata.normalized.dbn.v3","fields":[{"name":"price","type":["null",{"type":"bytes","logicalType":"decimal","precision":18,"scale":9}],"default":null},{"name":"size","type":"long"},{"name":"action","type":"string"},{"name":"side","type":"string"},{"name":"flags","type":"long"},{"name":"ts_recv","type":["null",{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}],"default":null},{"name":"ts_in_delta","type":"long"},{"name":"consolidated_bid_ask_pair","type":{"type":"record","name":"consolidated_bid_ask_pair","fields":[{"name":"bid_px","type":["null",{"type":"bytes","logicalType":"decimal","precision":18,"scale":9}],"default":null},{"name":"ask_px","type":["null",{"type":"bytes","logicalType":"decimal","precision":18,"scale":9}],"default":null},{"name":"bid_sz","type":"long"},{"name":"ask_sz","type":"long"},{"name":"bid_pb","type":"long"},{"name":"ask_pb","type":"long"}]}}]},{"type":"record","name":"CbboMsg","namespace":"databento.marketdata.normalized.dbn.v3","fields":[{"name":"price","type":["null",{"type":"bytes","logicalType":"decimal","precision":18,"scale":9}],"default":null},{"name":"size","type":"long"},{"name":"side","type":"string"},{"name":"flags","type":"long"},{"name":"ts_recv","type":["null",{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}],"default":null},{"name":"consolidated_bid_ask_pair","type":"consolidated_bid_ask_pair"}]},{"type":"record","name":"BboMsg","namespace":"databento.marketdata.normalized.dbn.v3","fields":[{"name":"price","type":["null",{"type":"bytes","logicalType":"decimal","precision":18,"scale":9}],"default":null},{"name":"size","type":"long"},{"name":"side","type":"string"},{"name":"flags","type":"long"},{"name":"ts_recv","type":["null",{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}],"default":null},{"name":"sequence","type":"long"},{"name":"bid_ask_pair","type":"bid_ask_pair"}]}])avro";
+inline constexpr std::string_view schema = R"avro([{"type":"record","name":"TradeMsg","namespace":"databento.marketdata.normalized.dbn.v3","fields":[{"name":"price","type":["null",{"type":"bytes","logicalType":"decimal","precision":19,"scale":9}],"default":null},{"name":"size","type":"long"},{"name":"action","type":"string"},{"name":"side","type":"string"},{"name":"flags","type":"long"},{"name":"depth","type":"long"},{"name":"ts_recv","type":["null",{"type":"long","logicalType":"timestamp-nanos"}],"default":null},{"name":"ts_in_delta","type":"long"},{"name":"sequence","type":"long"}]},{"type":"record","name":"Mbp1Msg","namespace":"databento.marketdata.normalized.dbn.v3","fields":[{"name":"price","type":["null",{"type":"bytes","logicalType":"decimal","precision":19,"scale":9}],"default":null},{"name":"size","type":"long"},{"name":"action","type":"string"},{"name":"side","type":"string"},{"name":"flags","type":"long"},{"name":"depth","type":"long"},{"name":"ts_recv","type":["null",{"type":"long","logicalType":"timestamp-nanos"}],"default":null},{"name":"ts_in_delta","type":"long"},{"name":"sequence","type":"long"},{"name":"bid_ask_pair","type":{"type":"record","name":"bid_ask_pair","fields":[{"name":"bid_px","type":["null",{"type":"bytes","logicalType":"decimal","precision":19,"scale":9}],"default":null},{"name":"ask_px","type":["null",{"type":"bytes","logicalType":"decimal","precision":19,"scale":9}],"default":null},{"name":"bid_sz","type":"long"},{"name":"ask_sz","type":"long"},{"name":"bid_ct","type":"long"},{"name":"ask_ct","type":"long"}]}}]},{"type":"record","name":"Mbp10Msg","namespace":"databento.marketdata.normalized.dbn.v3","fields":[{"name":"price","type":["null",{"type":"bytes","logicalType":"decimal","precision":19,"scale":9}],"default":null},{"name":"size","type":"long"},{"name":"action","type":"string"},{"name":"side","type":"string"},{"name":"flags","type":"long"},{"name":"depth","type":"long"},{"name":"ts_recv","type":["null",{"type":"long","logicalType":"timestamp-nanos"}],"default":null},{"name":"ts_in_delta","type":"long"},{"name":"sequence","type":"long"},{"name":"bid_ask_pair","type":{"type":"array","items":"bid_ask_pair"}}]},{"type":"record","name":"OhlcvMsg","namespace":"databento.marketdata.normalized.dbn.v3","fields":[{"name":"open","type":["null",{"type":"bytes","logicalType":"decimal","precision":19,"scale":9}],"default":null},{"name":"high","type":["null",{"type":"bytes","logicalType":"decimal","precision":19,"scale":9}],"default":null},{"name":"low","type":["null",{"type":"bytes","logicalType":"decimal","precision":19,"scale":9}],"default":null},{"name":"close","type":["null",{"type":"bytes","logicalType":"decimal","precision":19,"scale":9}],"default":null},{"name":"volume","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}}]},{"type":"record","name":"StatusMsg","namespace":"databento.marketdata.normalized.dbn.v3","fields":[{"name":"ts_recv","type":["null",{"type":"long","logicalType":"timestamp-nanos"}],"default":null},{"name":"status_action","type":"string"},{"name":"status_reason","type":"string"},{"name":"trading_event","type":"string"},{"name":"is_trading","type":"string"},{"name":"is_quoting","type":"string"},{"name":"is_short_sell_restricted","type":"string"}]},{"type":"record","name":"InstrumentDefMsg","namespace":"databento.marketdata.normalized.dbn.v3","fields":[{"name":"ts_recv","type":["null",{"type":"long","logicalType":"timestamp-nanos"}],"default":null},{"name":"min_price_increment","type":["null",{"type":"bytes","logicalType":"decimal","precision":19,"scale":9}],"default":null},{"name":"display_factor","type":["null",{"type":"bytes","logicalType":"decimal","precision":19,"scale":9}],"default":null},{"name":"expiration","type":["null",{"type":"long","logicalType":"timestamp-nanos"}],"default":null},{"name":"activation","type":["null",{"type":"long","logicalType":"timestamp-nanos"}],"default":null},{"name":"high_limit_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":19,"scale":9}],"default":null},{"name":"low_limit_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":19,"scale":9}],"default":null},{"name":"max_price_variation","type":["null",{"type":"bytes","logicalType":"decimal","precision":19,"scale":9}],"default":null},{"name":"unit_of_measure_qty","type":["null",{"type":"bytes","logicalType":"decimal","precision":19,"scale":9}],"default":null},{"name":"min_price_increment_amount","type":["null",{"type":"bytes","logicalType":"decimal","precision":19,"scale":9}],"default":null},{"name":"price_ratio","type":["null",{"type":"bytes","logicalType":"decimal","precision":19,"scale":9}],"default":null},{"name":"strike_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":19,"scale":9}],"default":null},{"name":"raw_instrument_id","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}},{"name":"leg_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":19,"scale":9}],"default":null},{"name":"leg_delta","type":["null",{"type":"bytes","logicalType":"decimal","precision":19,"scale":9}],"default":null},{"name":"inst_attrib_value","type":"long"},{"name":"underlying_id","type":"long"},{"name":"market_depth_implied","type":"long"},{"name":"market_depth","type":"long"},{"name":"market_segment_id","type":"long"},{"name":"max_trade_vol","type":"long"},{"name":"min_lot_size","type":"long"},{"name":"min_lot_size_block","type":"long"},{"name":"min_lot_size_round_lot","type":"long"},{"name":"min_trade_vol","type":"long"},{"name":"contract_multiplier","type":"long"},{"name":"decay_quantity","type":"long"},{"name":"original_contract_size","type":"long"},{"name":"leg_instrument_id","type":"long"},{"name":"leg_ratio_price_numerator","type":"long"},{"name":"leg_ratio_price_denominator","type":"long"},{"name":"leg_ratio_qty_numerator","type":"long"},{"name":"leg_ratio_qty_denominator","type":"long"},{"name":"leg_underlying_id","type":"long"},{"name":"appl_id","type":"long"},{"name":"maturity_year","type":"long"},{"name":"decay_start_date","type":"long"},{"name":"channel","type":"long"},{"name":"leg_count","type":"long"},{"name":"leg_index","type":"long"},{"name":"currency","type":"string"},{"name":"settl_currency","type":"string"},{"name":"secsubtype","type":"string"},{"name":"raw_symbol","type":"string"},{"name":"group","type":"string"},{"name":"exchange","type":"string"},{"name":"asset","type":"string"},{"name":"cfi","type":"string"},{"name":"security_type","type":"string"},{"name":"unit_of_measure","type":"string"},{"name":"underlying","type":"string"},{"name":"strike_price_currency","type":"string"},{"name":"leg_raw_symbol","type":"string"},{"name":"instrument_class","type":"string"},{"name":"match_algorithm","type":"string"},{"name":"main_fraction","type":"long"},{"name":"price_display_format","type":"long"},{"name":"sub_fraction","type":"long"},{"name":"underlying_product","type":"long"},{"name":"security_update_action","type":"string"},{"name":"maturity_month","type":"long"},{"name":"maturity_day","type":"long"},{"name":"maturity_week","type":"long"},{"name":"user_defined_instrument","type":"string"},{"name":"contract_multiplier_unit","type":"long"},{"name":"flow_schedule_type","type":"long"},{"name":"tick_rule","type":"long"},{"name":"leg_instrument_class","type":"string"},{"name":"leg_side","type":"string"}]},{"type":"record","name":"ImbalanceMsg","namespace":"databento.marketdata.normalized.dbn.v3","fields":[{"name":"ts_recv","type":["null",{"type":"long","logicalType":"timestamp-nanos"}],"default":null},{"name":"ref_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":19,"scale":9}],"default":null},{"name":"auction_time","type":["null",{"type":"long","logicalType":"timestamp-nanos"}],"default":null},{"name":"cont_book_clr_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":19,"scale":9}],"default":null},{"name":"auct_interest_clr_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":19,"scale":9}],"default":null},{"name":"ssr_filling_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":19,"scale":9}],"default":null},{"name":"ind_match_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":19,"scale":9}],"default":null},{"name":"upper_collar","type":["null",{"type":"bytes","logicalType":"decimal","precision":19,"scale":9}],"default":null},{"name":"lower_collar","type":["null",{"type":"bytes","logicalType":"decimal","precision":19,"scale":9}],"default":null},{"name":"paired_qty","type":"long"},{"name":"total_imbalance_qty","type":"long"},{"name":"market_imbalance_qty","type":"long"},{"name":"unpaired_qty","type":"long"},{"name":"auction_type","type":"string"},{"name":"side","type":"string"},{"name":"auction_status","type":"long"},{"name":"freeze_status","type":"long"},{"name":"num_extensions","type":"long"},{"name":"unpaired_side","type":"string"},{"name":"significant_imbalance","type":"string"}]},{"type":"record","name":"ErrorMsg","namespace":"databento.marketdata.normalized.dbn.v3","fields":[{"name":"err","type":"string"},{"name":"error_code","type":"string"},{"name":"is_last","type":"long"}]},{"type":"record","name":"SymbolMappingMsg","namespace":"databento.marketdata.normalized.dbn.v3","fields":[{"name":"stype_in","type":["null","string"],"default":null},{"name":"stype_in_symbol","type":"string"},{"name":"stype_out","type":"string"},{"name":"stype_out_symbol","type":"string"},{"name":"start_ts","type":["null",{"type":"long","logicalType":"timestamp-nanos"}],"default":null},{"name":"end_ts","type":["null",{"type":"long","logicalType":"timestamp-nanos"}],"default":null}]},{"type":"record","name":"SystemMsg","namespace":"databento.marketdata.normalized.dbn.v3","fields":[{"name":"msg","type":"string"},{"name":"system_code","type":"string"}]},{"type":"record","name":"StatMsg","namespace":"databento.marketdata.normalized.dbn.v3","fields":[{"name":"ts_recv","type":["null",{"type":"long","logicalType":"timestamp-nanos"}],"default":null},{"name":"ts_ref","type":["null",{"type":"long","logicalType":"timestamp-nanos"}],"default":null},{"name":"price","type":["null",{"type":"bytes","logicalType":"decimal","precision":19,"scale":9}],"default":null},{"name":"quantity","type":["null","long"],"default":null},{"name":"sequence","type":"long"},{"name":"ts_in_delta","type":"long"},{"name":"stat_type","type":"string"},{"name":"channel","type":"long"},{"name":"update_action","type":"string"},{"name":"stat_flags","type":"long"}]},{"type":"record","name":"MboMsg","namespace":"databento.marketdata.normalized.dbn.v3","fields":[{"name":"order_id","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}},{"name":"price","type":["null",{"type":"bytes","logicalType":"decimal","precision":19,"scale":9}],"default":null},{"name":"size","type":"long"},{"name":"flags","type":"long"},{"name":"channel_id","type":"long"},{"name":"action","type":"string"},{"name":"side","type":"string"},{"name":"ts_recv","type":["null",{"type":"long","logicalType":"timestamp-nanos"}],"default":null},{"name":"ts_in_delta","type":"long"},{"name":"sequence","type":"long"}]},{"type":"record","name":"Cmbp1Msg","namespace":"databento.marketdata.normalized.dbn.v3","fields":[{"name":"price","type":["null",{"type":"bytes","logicalType":"decimal","precision":19,"scale":9}],"default":null},{"name":"size","type":"long"},{"name":"action","type":"string"},{"name":"side","type":"string"},{"name":"flags","type":"long"},{"name":"ts_recv","type":["null",{"type":"long","logicalType":"timestamp-nanos"}],"default":null},{"name":"ts_in_delta","type":"long"},{"name":"consolidated_bid_ask_pair","type":{"type":"record","name":"consolidated_bid_ask_pair","fields":[{"name":"bid_px","type":["null",{"type":"bytes","logicalType":"decimal","precision":19,"scale":9}],"default":null},{"name":"ask_px","type":["null",{"type":"bytes","logicalType":"decimal","precision":19,"scale":9}],"default":null},{"name":"bid_sz","type":"long"},{"name":"ask_sz","type":"long"},{"name":"bid_pb","type":"long"},{"name":"ask_pb","type":"long"}]}}]},{"type":"record","name":"CbboMsg","namespace":"databento.marketdata.normalized.dbn.v3","fields":[{"name":"price","type":["null",{"type":"bytes","logicalType":"decimal","precision":19,"scale":9}],"default":null},{"name":"size","type":"long"},{"name":"side","type":"string"},{"name":"flags","type":"long"},{"name":"ts_recv","type":["null",{"type":"long","logicalType":"timestamp-nanos"}],"default":null},{"name":"consolidated_bid_ask_pair","type":"consolidated_bid_ask_pair"}]},{"type":"record","name":"BboMsg","namespace":"databento.marketdata.normalized.dbn.v3","fields":[{"name":"price","type":["null",{"type":"bytes","logicalType":"decimal","precision":19,"scale":9}],"default":null},{"name":"size","type":"long"},{"name":"side","type":"string"},{"name":"flags","type":"long"},{"name":"ts_recv","type":["null",{"type":"long","logicalType":"timestamp-nanos"}],"default":null},{"name":"sequence","type":"long"},{"name":"bid_ask_pair","type":"bid_ask_pair"}]}])avro";
 
 // How a record is read back: its branch names its message, and every value it holds is read past.
 struct Reader {
@@ -32,7 +35,7 @@ struct Reader {
                 decoder.pass(::omi::avro::native::Kind::Text);
                 decoder.pass(::omi::avro::native::Kind::Integer);
                 decoder.pass(::omi::avro::native::Kind::Integer);
-                if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Decimal); }
+                if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Integer); }
                 decoder.pass(::omi::avro::native::Kind::Integer);
                 decoder.pass(::omi::avro::native::Kind::Integer);
                 return "TradeMsg";
@@ -44,7 +47,7 @@ struct Reader {
                 decoder.pass(::omi::avro::native::Kind::Text);
                 decoder.pass(::omi::avro::native::Kind::Integer);
                 decoder.pass(::omi::avro::native::Kind::Integer);
-                if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Decimal); }
+                if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Integer); }
                 decoder.pass(::omi::avro::native::Kind::Integer);
                 decoder.pass(::omi::avro::native::Kind::Integer);
                 if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Decimal); }
@@ -62,7 +65,7 @@ struct Reader {
                 decoder.pass(::omi::avro::native::Kind::Text);
                 decoder.pass(::omi::avro::native::Kind::Integer);
                 decoder.pass(::omi::avro::native::Kind::Integer);
-                if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Decimal); }
+                if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Integer); }
                 decoder.pass(::omi::avro::native::Kind::Integer);
                 decoder.pass(::omi::avro::native::Kind::Integer);
                 for (auto count = decoder.block(); count != 0; count = decoder.block()) {
@@ -86,7 +89,7 @@ struct Reader {
                 return "OhlcvMsg";
             }
             case 4: {
-                if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Decimal); }
+                if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Integer); }
                 decoder.pass(::omi::avro::native::Kind::Text);
                 decoder.pass(::omi::avro::native::Kind::Text);
                 decoder.pass(::omi::avro::native::Kind::Text);
@@ -96,11 +99,11 @@ struct Reader {
                 return "StatusMsg";
             }
             case 5: {
+                if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Integer); }
                 if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Decimal); }
                 if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Decimal); }
-                if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Decimal); }
-                if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Decimal); }
-                if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Decimal); }
+                if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Integer); }
+                if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Integer); }
                 if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Decimal); }
                 if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Decimal); }
                 if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Decimal); }
@@ -168,9 +171,9 @@ struct Reader {
                 return "InstrumentDefMsg";
             }
             case 6: {
+                if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Integer); }
                 if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Decimal); }
-                if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Decimal); }
-                if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Decimal); }
+                if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Integer); }
                 if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Decimal); }
                 if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Decimal); }
                 if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Decimal); }
@@ -201,8 +204,8 @@ struct Reader {
                 decoder.pass(::omi::avro::native::Kind::Text);
                 decoder.pass(::omi::avro::native::Kind::Text);
                 decoder.pass(::omi::avro::native::Kind::Text);
-                if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Decimal); }
-                if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Decimal); }
+                if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Integer); }
+                if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Integer); }
                 return "SymbolMappingMsg";
             }
             case 9: {
@@ -211,8 +214,8 @@ struct Reader {
                 return "SystemMsg";
             }
             case 10: {
-                if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Decimal); }
-                if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Decimal); }
+                if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Integer); }
+                if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Integer); }
                 if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Decimal); }
                 if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Integer); }
                 decoder.pass(::omi::avro::native::Kind::Integer);
@@ -231,7 +234,7 @@ struct Reader {
                 decoder.pass(::omi::avro::native::Kind::Integer);
                 decoder.pass(::omi::avro::native::Kind::Text);
                 decoder.pass(::omi::avro::native::Kind::Text);
-                if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Decimal); }
+                if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Integer); }
                 decoder.pass(::omi::avro::native::Kind::Integer);
                 decoder.pass(::omi::avro::native::Kind::Integer);
                 return "MboMsg";
@@ -242,7 +245,7 @@ struct Reader {
                 decoder.pass(::omi::avro::native::Kind::Text);
                 decoder.pass(::omi::avro::native::Kind::Text);
                 decoder.pass(::omi::avro::native::Kind::Integer);
-                if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Decimal); }
+                if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Integer); }
                 decoder.pass(::omi::avro::native::Kind::Integer);
                 if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Decimal); }
                 if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Decimal); }
@@ -257,7 +260,7 @@ struct Reader {
                 decoder.pass(::omi::avro::native::Kind::Integer);
                 decoder.pass(::omi::avro::native::Kind::Text);
                 decoder.pass(::omi::avro::native::Kind::Integer);
-                if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Decimal); }
+                if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Integer); }
                 if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Decimal); }
                 if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Decimal); }
                 decoder.pass(::omi::avro::native::Kind::Integer);
@@ -271,7 +274,7 @@ struct Reader {
                 decoder.pass(::omi::avro::native::Kind::Integer);
                 decoder.pass(::omi::avro::native::Kind::Text);
                 decoder.pass(::omi::avro::native::Kind::Integer);
-                if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Decimal); }
+                if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Integer); }
                 decoder.pass(::omi::avro::native::Kind::Integer);
                 if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Decimal); }
                 if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Decimal); }
@@ -293,7 +296,33 @@ struct Reader {
 template <typename Message>
 inline constexpr bool writes = true;
 
-inline void write(::omi::avro::native::Record& record, const dbn_normalized::trade_msg& message) {
+// The times written null because no type of the format holds them, counted by column: an unsigned
+// count past the largest signed one, a time of day of a day or more, a date that names no day.
+struct Times {
+    std::array<std::uint64_t, 17> unrepresentable{};
+
+    void report(std::FILE* out) const {
+        if (unrepresentable[0] > 0) { std::fprintf(out, "TradeMsg.ts_recv: %llu values written null, not representable as an instant in nanoseconds\n", static_cast<unsigned long long>(unrepresentable[0])); }
+        if (unrepresentable[1] > 0) { std::fprintf(out, "Mbp1Msg.ts_recv: %llu values written null, not representable as an instant in nanoseconds\n", static_cast<unsigned long long>(unrepresentable[1])); }
+        if (unrepresentable[2] > 0) { std::fprintf(out, "Mbp10Msg.ts_recv: %llu values written null, not representable as an instant in nanoseconds\n", static_cast<unsigned long long>(unrepresentable[2])); }
+        if (unrepresentable[3] > 0) { std::fprintf(out, "StatusMsg.ts_recv: %llu values written null, not representable as an instant in nanoseconds\n", static_cast<unsigned long long>(unrepresentable[3])); }
+        if (unrepresentable[4] > 0) { std::fprintf(out, "InstrumentDefMsg.ts_recv: %llu values written null, not representable as an instant in nanoseconds\n", static_cast<unsigned long long>(unrepresentable[4])); }
+        if (unrepresentable[5] > 0) { std::fprintf(out, "InstrumentDefMsg.expiration: %llu values written null, not representable as an instant in nanoseconds\n", static_cast<unsigned long long>(unrepresentable[5])); }
+        if (unrepresentable[6] > 0) { std::fprintf(out, "InstrumentDefMsg.activation: %llu values written null, not representable as an instant in nanoseconds\n", static_cast<unsigned long long>(unrepresentable[6])); }
+        if (unrepresentable[7] > 0) { std::fprintf(out, "ImbalanceMsg.ts_recv: %llu values written null, not representable as an instant in nanoseconds\n", static_cast<unsigned long long>(unrepresentable[7])); }
+        if (unrepresentable[8] > 0) { std::fprintf(out, "ImbalanceMsg.auction_time: %llu values written null, not representable as an instant in nanoseconds\n", static_cast<unsigned long long>(unrepresentable[8])); }
+        if (unrepresentable[9] > 0) { std::fprintf(out, "SymbolMappingMsg.start_ts: %llu values written null, not representable as an instant in nanoseconds\n", static_cast<unsigned long long>(unrepresentable[9])); }
+        if (unrepresentable[10] > 0) { std::fprintf(out, "SymbolMappingMsg.end_ts: %llu values written null, not representable as an instant in nanoseconds\n", static_cast<unsigned long long>(unrepresentable[10])); }
+        if (unrepresentable[11] > 0) { std::fprintf(out, "StatMsg.ts_recv: %llu values written null, not representable as an instant in nanoseconds\n", static_cast<unsigned long long>(unrepresentable[11])); }
+        if (unrepresentable[12] > 0) { std::fprintf(out, "StatMsg.ts_ref: %llu values written null, not representable as an instant in nanoseconds\n", static_cast<unsigned long long>(unrepresentable[12])); }
+        if (unrepresentable[13] > 0) { std::fprintf(out, "MboMsg.ts_recv: %llu values written null, not representable as an instant in nanoseconds\n", static_cast<unsigned long long>(unrepresentable[13])); }
+        if (unrepresentable[14] > 0) { std::fprintf(out, "Cmbp1Msg.ts_recv: %llu values written null, not representable as an instant in nanoseconds\n", static_cast<unsigned long long>(unrepresentable[14])); }
+        if (unrepresentable[15] > 0) { std::fprintf(out, "CbboMsg.ts_recv: %llu values written null, not representable as an instant in nanoseconds\n", static_cast<unsigned long long>(unrepresentable[15])); }
+        if (unrepresentable[16] > 0) { std::fprintf(out, "BboMsg.ts_recv: %llu values written null, not representable as an instant in nanoseconds\n", static_cast<unsigned long long>(unrepresentable[16])); }
+    }
+};
+
+inline void write(::omi::avro::native::Record& record, const dbn_normalized::trade_msg& message, Times& times) {
     auto root = record.value().branch(0);
     if (const auto value = message.fields.price.get(); value.has_value()) { root.field(0).some().decimal(::omi::avro::native::whole(value.value())); } else { root.field(0).none(); }
     root.field(1).integer(static_cast<std::int64_t>(message.fields.size.get().value()));
@@ -301,12 +330,12 @@ inline void write(::omi::avro::native::Record& record, const dbn_normalized::tra
     root.field(3).text(dbn_normalized::side::to_string(message.fields.side.get().value()));
     root.field(4).integer(static_cast<std::int64_t>(message.fields.flags.get().value()));
     root.field(5).integer(static_cast<std::int64_t>(message.fields.depth.get().value()));
-    if (const auto value = message.fields.ts_recv.get(); value.has_value()) { root.field(6).some().decimal(::omi::avro::native::whole(value.value())); } else { root.field(6).none(); }
+    if (const auto value = message.fields.ts_recv.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { root.field(6).some().integer(static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[0]; root.field(6).none(); } } else { root.field(6).none(); }
     root.field(7).integer(static_cast<std::int64_t>(message.fields.ts_in_delta.get().value()));
     root.field(8).integer(static_cast<std::int64_t>(message.fields.sequence.get().value()));
 }
 
-inline void write(::omi::avro::native::Record& record, const dbn_normalized::mbp_1_msg& message) {
+inline void write(::omi::avro::native::Record& record, const dbn_normalized::mbp_1_msg& message, Times& times) {
     auto root = record.value().branch(1);
     if (const auto value = message.fields.price.get(); value.has_value()) { root.field(0).some().decimal(::omi::avro::native::whole(value.value())); } else { root.field(0).none(); }
     root.field(1).integer(static_cast<std::int64_t>(message.fields.size.get().value()));
@@ -314,7 +343,7 @@ inline void write(::omi::avro::native::Record& record, const dbn_normalized::mbp
     root.field(3).text(dbn_normalized::side::to_string(message.fields.side.get().value()));
     root.field(4).integer(static_cast<std::int64_t>(message.fields.flags.get().value()));
     root.field(5).integer(static_cast<std::int64_t>(message.fields.depth.get().value()));
-    if (const auto value = message.fields.ts_recv.get(); value.has_value()) { root.field(6).some().decimal(::omi::avro::native::whole(value.value())); } else { root.field(6).none(); }
+    if (const auto value = message.fields.ts_recv.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { root.field(6).some().integer(static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[1]; root.field(6).none(); } } else { root.field(6).none(); }
     root.field(7).integer(static_cast<std::int64_t>(message.fields.ts_in_delta.get().value()));
     root.field(8).integer(static_cast<std::int64_t>(message.fields.sequence.get().value()));
     if (const auto value = message.fields.bid_ask_pair.bid_px.get(); value.has_value()) { root.field(9).field(0).some().decimal(::omi::avro::native::whole(value.value())); } else { root.field(9).field(0).none(); }
@@ -325,7 +354,7 @@ inline void write(::omi::avro::native::Record& record, const dbn_normalized::mbp
     root.field(9).field(5).integer(static_cast<std::int64_t>(message.fields.bid_ask_pair.ask_ct.get().value()));
 }
 
-inline void write(::omi::avro::native::Record& record, const dbn_normalized::mbp_10_msg& message) {
+inline void write(::omi::avro::native::Record& record, const dbn_normalized::mbp_10_msg& message, Times& times) {
     auto root = record.value().branch(2);
     if (const auto value = message.fields.price.get(); value.has_value()) { root.field(0).some().decimal(::omi::avro::native::whole(value.value())); } else { root.field(0).none(); }
     root.field(1).integer(static_cast<std::int64_t>(message.fields.size.get().value()));
@@ -333,7 +362,7 @@ inline void write(::omi::avro::native::Record& record, const dbn_normalized::mbp
     root.field(3).text(dbn_normalized::side::to_string(message.fields.side.get().value()));
     root.field(4).integer(static_cast<std::int64_t>(message.fields.flags.get().value()));
     root.field(5).integer(static_cast<std::int64_t>(message.fields.depth.get().value()));
-    if (const auto value = message.fields.ts_recv.get(); value.has_value()) { root.field(6).some().decimal(::omi::avro::native::whole(value.value())); } else { root.field(6).none(); }
+    if (const auto value = message.fields.ts_recv.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { root.field(6).some().integer(static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[2]; root.field(6).none(); } } else { root.field(6).none(); }
     root.field(7).integer(static_cast<std::int64_t>(message.fields.ts_in_delta.get().value()));
     root.field(8).integer(static_cast<std::int64_t>(message.fields.sequence.get().value()));
     {
@@ -351,7 +380,7 @@ inline void write(::omi::avro::native::Record& record, const dbn_normalized::mbp
     }
 }
 
-inline void write(::omi::avro::native::Record& record, const dbn_normalized::ohlcv_msg& message) {
+inline void write(::omi::avro::native::Record& record, const dbn_normalized::ohlcv_msg& message, Times&) {
     auto root = record.value().branch(3);
     if (const auto value = message.fields.open.get(); value.has_value()) { root.field(0).some().decimal(::omi::avro::native::whole(value.value())); } else { root.field(0).none(); }
     if (const auto value = message.fields.high.get(); value.has_value()) { root.field(1).some().decimal(::omi::avro::native::whole(value.value())); } else { root.field(1).none(); }
@@ -360,9 +389,9 @@ inline void write(::omi::avro::native::Record& record, const dbn_normalized::ohl
     root.field(4).decimal(::omi::avro::native::whole(message.fields.volume.get().value()));
 }
 
-inline void write(::omi::avro::native::Record& record, const dbn_normalized::status_msg& message) {
+inline void write(::omi::avro::native::Record& record, const dbn_normalized::status_msg& message, Times& times) {
     auto root = record.value().branch(4);
-    if (const auto value = message.fields.ts_recv.get(); value.has_value()) { root.field(0).some().decimal(::omi::avro::native::whole(value.value())); } else { root.field(0).none(); }
+    if (const auto value = message.fields.ts_recv.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { root.field(0).some().integer(static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[3]; root.field(0).none(); } } else { root.field(0).none(); }
     root.field(1).text(dbn_normalized::status_action::to_string(message.fields.status_action.get().value()));
     root.field(2).text(dbn_normalized::status_reason::to_string(message.fields.status_reason.get().value()));
     root.field(3).text(dbn_normalized::trading_event::to_string(message.fields.trading_event.get().value()));
@@ -371,13 +400,13 @@ inline void write(::omi::avro::native::Record& record, const dbn_normalized::sta
     root.field(6).text(dbn_normalized::is_short_sell_restricted::to_string(message.fields.is_short_sell_restricted.get().value()));
 }
 
-inline void write(::omi::avro::native::Record& record, const dbn_normalized::instrument_def_msg& message) {
+inline void write(::omi::avro::native::Record& record, const dbn_normalized::instrument_def_msg& message, Times& times) {
     auto root = record.value().branch(5);
-    if (const auto value = message.fields.ts_recv.get(); value.has_value()) { root.field(0).some().decimal(::omi::avro::native::whole(value.value())); } else { root.field(0).none(); }
+    if (const auto value = message.fields.ts_recv.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { root.field(0).some().integer(static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[4]; root.field(0).none(); } } else { root.field(0).none(); }
     if (const auto value = message.fields.min_price_increment.get(); value.has_value()) { root.field(1).some().decimal(::omi::avro::native::whole(value.value())); } else { root.field(1).none(); }
     if (const auto value = message.fields.display_factor.get(); value.has_value()) { root.field(2).some().decimal(::omi::avro::native::whole(value.value())); } else { root.field(2).none(); }
-    if (const auto value = message.fields.expiration.get(); value.has_value()) { root.field(3).some().decimal(::omi::avro::native::whole(value.value())); } else { root.field(3).none(); }
-    if (const auto value = message.fields.activation.get(); value.has_value()) { root.field(4).some().decimal(::omi::avro::native::whole(value.value())); } else { root.field(4).none(); }
+    if (const auto value = message.fields.expiration.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { root.field(3).some().integer(static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[5]; root.field(3).none(); } } else { root.field(3).none(); }
+    if (const auto value = message.fields.activation.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { root.field(4).some().integer(static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[6]; root.field(4).none(); } } else { root.field(4).none(); }
     if (const auto value = message.fields.high_limit_price.get(); value.has_value()) { root.field(5).some().decimal(::omi::avro::native::whole(value.value())); } else { root.field(5).none(); }
     if (const auto value = message.fields.low_limit_price.get(); value.has_value()) { root.field(6).some().decimal(::omi::avro::native::whole(value.value())); } else { root.field(6).none(); }
     if (const auto value = message.fields.max_price_variation.get(); value.has_value()) { root.field(7).some().decimal(::omi::avro::native::whole(value.value())); } else { root.field(7).none(); }
@@ -444,11 +473,11 @@ inline void write(::omi::avro::native::Record& record, const dbn_normalized::ins
     root.field(68).text(dbn_normalized::leg_side::to_string(message.fields.leg_side.get().value()));
 }
 
-inline void write(::omi::avro::native::Record& record, const dbn_normalized::imbalance_msg& message) {
+inline void write(::omi::avro::native::Record& record, const dbn_normalized::imbalance_msg& message, Times& times) {
     auto root = record.value().branch(6);
-    if (const auto value = message.fields.ts_recv.get(); value.has_value()) { root.field(0).some().decimal(::omi::avro::native::whole(value.value())); } else { root.field(0).none(); }
+    if (const auto value = message.fields.ts_recv.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { root.field(0).some().integer(static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[7]; root.field(0).none(); } } else { root.field(0).none(); }
     if (const auto value = message.fields.ref_price.get(); value.has_value()) { root.field(1).some().decimal(::omi::avro::native::whole(value.value())); } else { root.field(1).none(); }
-    if (const auto value = message.fields.auction_time.get(); value.has_value()) { root.field(2).some().decimal(::omi::avro::native::whole(value.value())); } else { root.field(2).none(); }
+    if (const auto value = message.fields.auction_time.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { root.field(2).some().integer(static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[8]; root.field(2).none(); } } else { root.field(2).none(); }
     if (const auto value = message.fields.cont_book_clr_price.get(); value.has_value()) { root.field(3).some().decimal(::omi::avro::native::whole(value.value())); } else { root.field(3).none(); }
     if (const auto value = message.fields.auct_interest_clr_price.get(); value.has_value()) { root.field(4).some().decimal(::omi::avro::native::whole(value.value())); } else { root.field(4).none(); }
     if (const auto value = message.fields.ssr_filling_price.get(); value.has_value()) { root.field(5).some().decimal(::omi::avro::native::whole(value.value())); } else { root.field(5).none(); }
@@ -468,33 +497,33 @@ inline void write(::omi::avro::native::Record& record, const dbn_normalized::imb
     root.field(19).text(message.fields.significant_imbalance.get().value());
 }
 
-inline void write(::omi::avro::native::Record& record, const dbn_normalized::error_msg& message) {
+inline void write(::omi::avro::native::Record& record, const dbn_normalized::error_msg& message, Times&) {
     auto root = record.value().branch(7);
     root.field(0).text(message.fields.err.get_trimmed().value());
     root.field(1).text(dbn_normalized::error_code::to_string(message.fields.error_code.get().value()));
     root.field(2).integer(static_cast<std::int64_t>(message.fields.is_last.get().value()));
 }
 
-inline void write(::omi::avro::native::Record& record, const dbn_normalized::symbol_mapping_msg& message) {
+inline void write(::omi::avro::native::Record& record, const dbn_normalized::symbol_mapping_msg& message, Times& times) {
     auto root = record.value().branch(8);
     if (const auto value = message.fields.stype_in.get(); value.has_value()) { root.field(0).some().text(dbn_normalized::stype_in::to_string(value.value())); } else { root.field(0).none(); }
     root.field(1).text(message.fields.stype_in_symbol.get_trimmed().value());
     root.field(2).text(dbn_normalized::stype_out::to_string(message.fields.stype_out.get().value()));
     root.field(3).text(message.fields.stype_out_symbol.get_trimmed().value());
-    if (const auto value = message.fields.start_ts.get(); value.has_value()) { root.field(4).some().decimal(::omi::avro::native::whole(value.value())); } else { root.field(4).none(); }
-    if (const auto value = message.fields.end_ts.get(); value.has_value()) { root.field(5).some().decimal(::omi::avro::native::whole(value.value())); } else { root.field(5).none(); }
+    if (const auto value = message.fields.start_ts.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { root.field(4).some().integer(static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[9]; root.field(4).none(); } } else { root.field(4).none(); }
+    if (const auto value = message.fields.end_ts.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { root.field(5).some().integer(static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[10]; root.field(5).none(); } } else { root.field(5).none(); }
 }
 
-inline void write(::omi::avro::native::Record& record, const dbn_normalized::system_msg& message) {
+inline void write(::omi::avro::native::Record& record, const dbn_normalized::system_msg& message, Times&) {
     auto root = record.value().branch(9);
     root.field(0).text(message.fields.msg.get_trimmed().value());
     root.field(1).text(dbn_normalized::system_code::to_string(message.fields.system_code.get().value()));
 }
 
-inline void write(::omi::avro::native::Record& record, const dbn_normalized::stat_msg& message) {
+inline void write(::omi::avro::native::Record& record, const dbn_normalized::stat_msg& message, Times& times) {
     auto root = record.value().branch(10);
-    if (const auto value = message.fields.ts_recv.get(); value.has_value()) { root.field(0).some().decimal(::omi::avro::native::whole(value.value())); } else { root.field(0).none(); }
-    if (const auto value = message.fields.ts_ref.get(); value.has_value()) { root.field(1).some().decimal(::omi::avro::native::whole(value.value())); } else { root.field(1).none(); }
+    if (const auto value = message.fields.ts_recv.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { root.field(0).some().integer(static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[11]; root.field(0).none(); } } else { root.field(0).none(); }
+    if (const auto value = message.fields.ts_ref.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { root.field(1).some().integer(static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[12]; root.field(1).none(); } } else { root.field(1).none(); }
     if (const auto value = message.fields.price.get(); value.has_value()) { root.field(2).some().decimal(::omi::avro::native::whole(value.value())); } else { root.field(2).none(); }
     if (const auto value = message.fields.quantity.get(); value.has_value()) { root.field(3).some().integer(static_cast<std::int64_t>(value.value())); } else { root.field(3).none(); }
     root.field(4).integer(static_cast<std::int64_t>(message.fields.sequence.get().value()));
@@ -505,7 +534,7 @@ inline void write(::omi::avro::native::Record& record, const dbn_normalized::sta
     root.field(9).integer(static_cast<std::int64_t>(message.fields.stat_flags.get().value()));
 }
 
-inline void write(::omi::avro::native::Record& record, const dbn_normalized::mbo_msg& message) {
+inline void write(::omi::avro::native::Record& record, const dbn_normalized::mbo_msg& message, Times& times) {
     auto root = record.value().branch(11);
     root.field(0).decimal(::omi::avro::native::whole(message.fields.order_id.get().value()));
     if (const auto value = message.fields.price.get(); value.has_value()) { root.field(1).some().decimal(::omi::avro::native::whole(value.value())); } else { root.field(1).none(); }
@@ -514,19 +543,19 @@ inline void write(::omi::avro::native::Record& record, const dbn_normalized::mbo
     root.field(4).integer(static_cast<std::int64_t>(message.fields.channel_id.get().value()));
     root.field(5).text(dbn_normalized::action::to_string(message.fields.action.get().value()));
     root.field(6).text(dbn_normalized::side::to_string(message.fields.side.get().value()));
-    if (const auto value = message.fields.ts_recv.get(); value.has_value()) { root.field(7).some().decimal(::omi::avro::native::whole(value.value())); } else { root.field(7).none(); }
+    if (const auto value = message.fields.ts_recv.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { root.field(7).some().integer(static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[13]; root.field(7).none(); } } else { root.field(7).none(); }
     root.field(8).integer(static_cast<std::int64_t>(message.fields.ts_in_delta.get().value()));
     root.field(9).integer(static_cast<std::int64_t>(message.fields.sequence.get().value()));
 }
 
-inline void write(::omi::avro::native::Record& record, const dbn_normalized::cmbp_1_msg& message) {
+inline void write(::omi::avro::native::Record& record, const dbn_normalized::cmbp_1_msg& message, Times& times) {
     auto root = record.value().branch(12);
     if (const auto value = message.fields.price.get(); value.has_value()) { root.field(0).some().decimal(::omi::avro::native::whole(value.value())); } else { root.field(0).none(); }
     root.field(1).integer(static_cast<std::int64_t>(message.fields.size.get().value()));
     root.field(2).text(dbn_normalized::action::to_string(message.fields.action.get().value()));
     root.field(3).text(dbn_normalized::side::to_string(message.fields.side.get().value()));
     root.field(4).integer(static_cast<std::int64_t>(message.fields.flags.get().value()));
-    if (const auto value = message.fields.ts_recv.get(); value.has_value()) { root.field(5).some().decimal(::omi::avro::native::whole(value.value())); } else { root.field(5).none(); }
+    if (const auto value = message.fields.ts_recv.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { root.field(5).some().integer(static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[14]; root.field(5).none(); } } else { root.field(5).none(); }
     root.field(6).integer(static_cast<std::int64_t>(message.fields.ts_in_delta.get().value()));
     if (const auto value = message.fields.consolidated_bid_ask_pair.bid_px.get(); value.has_value()) { root.field(7).field(0).some().decimal(::omi::avro::native::whole(value.value())); } else { root.field(7).field(0).none(); }
     if (const auto value = message.fields.consolidated_bid_ask_pair.ask_px.get(); value.has_value()) { root.field(7).field(1).some().decimal(::omi::avro::native::whole(value.value())); } else { root.field(7).field(1).none(); }
@@ -536,13 +565,13 @@ inline void write(::omi::avro::native::Record& record, const dbn_normalized::cmb
     root.field(7).field(5).integer(static_cast<std::int64_t>(message.fields.consolidated_bid_ask_pair.ask_pb.get().value()));
 }
 
-inline void write(::omi::avro::native::Record& record, const dbn_normalized::cbbo_msg& message) {
+inline void write(::omi::avro::native::Record& record, const dbn_normalized::cbbo_msg& message, Times& times) {
     auto root = record.value().branch(13);
     if (const auto value = message.fields.price.get(); value.has_value()) { root.field(0).some().decimal(::omi::avro::native::whole(value.value())); } else { root.field(0).none(); }
     root.field(1).integer(static_cast<std::int64_t>(message.fields.size.get().value()));
     root.field(2).text(dbn_normalized::side::to_string(message.fields.side.get().value()));
     root.field(3).integer(static_cast<std::int64_t>(message.fields.flags.get().value()));
-    if (const auto value = message.fields.ts_recv.get(); value.has_value()) { root.field(4).some().decimal(::omi::avro::native::whole(value.value())); } else { root.field(4).none(); }
+    if (const auto value = message.fields.ts_recv.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { root.field(4).some().integer(static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[15]; root.field(4).none(); } } else { root.field(4).none(); }
     if (const auto value = message.fields.consolidated_bid_ask_pair.bid_px.get(); value.has_value()) { root.field(5).field(0).some().decimal(::omi::avro::native::whole(value.value())); } else { root.field(5).field(0).none(); }
     if (const auto value = message.fields.consolidated_bid_ask_pair.ask_px.get(); value.has_value()) { root.field(5).field(1).some().decimal(::omi::avro::native::whole(value.value())); } else { root.field(5).field(1).none(); }
     root.field(5).field(2).integer(static_cast<std::int64_t>(message.fields.consolidated_bid_ask_pair.bid_sz.get().value()));
@@ -551,13 +580,13 @@ inline void write(::omi::avro::native::Record& record, const dbn_normalized::cbb
     root.field(5).field(5).integer(static_cast<std::int64_t>(message.fields.consolidated_bid_ask_pair.ask_pb.get().value()));
 }
 
-inline void write(::omi::avro::native::Record& record, const dbn_normalized::bbo_msg& message) {
+inline void write(::omi::avro::native::Record& record, const dbn_normalized::bbo_msg& message, Times& times) {
     auto root = record.value().branch(14);
     if (const auto value = message.fields.price.get(); value.has_value()) { root.field(0).some().decimal(::omi::avro::native::whole(value.value())); } else { root.field(0).none(); }
     root.field(1).integer(static_cast<std::int64_t>(message.fields.size.get().value()));
     root.field(2).text(dbn_normalized::side::to_string(message.fields.side.get().value()));
     root.field(3).integer(static_cast<std::int64_t>(message.fields.flags.get().value()));
-    if (const auto value = message.fields.ts_recv.get(); value.has_value()) { root.field(4).some().decimal(::omi::avro::native::whole(value.value())); } else { root.field(4).none(); }
+    if (const auto value = message.fields.ts_recv.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { root.field(4).some().integer(static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[16]; root.field(4).none(); } } else { root.field(4).none(); }
     root.field(5).integer(static_cast<std::int64_t>(message.fields.sequence.get().value()));
     if (const auto value = message.fields.bid_ask_pair.bid_px.get(); value.has_value()) { root.field(6).field(0).some().decimal(::omi::avro::native::whole(value.value())); } else { root.field(6).field(0).none(); }
     if (const auto value = message.fields.bid_ask_pair.ask_px.get(); value.has_value()) { root.field(6).field(1).some().decimal(::omi::avro::native::whole(value.value())); } else { root.field(6).field(1).none(); }

@@ -9,12 +9,13 @@
 #include "TradingStatusMessage.hpp"
 #include "OperationalHaltStatusMessage.hpp"
 #include "ShortSalePriceTestStatusMessage.hpp"
-#include "SecurityEventMessage.hpp"
 #include "QuoteUpdateMessage.hpp"
 #include "TradeReportMessage.hpp"
 #include "OfficialPriceMessage.hpp"
 #include "TradeBreakMessage.hpp"
 #include "AuctionInformationMessage.hpp"
+#include "../structs/IextpHeader.hpp"
+#include "../structs/MessageHeader.hpp"
 
 namespace iex::iexequities::tops::iextp::v1_64 {
 
@@ -85,14 +86,6 @@ inline std::ostream& operator<<(std::ostream& os, const short_sale_price_test_st
     return os;
 }
 
-inline std::ostream& operator<<(std::ostream& os, const security_event_message& msg) {
-    os << "security_event=\"" << iextp_tops::security_event::to_string(msg.fields.security_event.get().value()) << '"'
-       << ",timestamp=" << msg.fields.timestamp.get().value()
-       << ",symbol=\"" << msg.fields.symbol.get_trimmed().value() << '"'
-       ;
-    return os;
-}
-
 inline std::ostream& operator<<(std::ostream& os, const quote_update_message& msg) {
     os << "quote_update_flags=" << static_cast<unsigned>(msg.fields.quote_update_flags.get().value())
        << ",timestamp=" << msg.fields.timestamp.get().value()
@@ -145,7 +138,7 @@ inline std::ostream& operator<<(std::ostream& os, const auction_information_mess
        << ",indicative_clearing_price=" << msg.fields.indicative_clearing_price.get().value()
        << ",imbalance_shares=" << msg.fields.imbalance_shares.get().value()
        << ",imbalance_side=\"" << iextp_tops::imbalance_side::to_string(msg.fields.imbalance_side.get().value()) << '"'
-       << ",extension_number=\"" << msg.fields.extension_number.get().value() << '"'
+       << ",extension_number=" << static_cast<unsigned>(msg.fields.extension_number.get().value())
        << ",scheduled_auction_time=" << msg.fields.scheduled_auction_time.get().value()
        << ",auction_book_clearing_price=" << msg.fields.auction_book_clearing_price.get().value()
        << ",collar_reference_price=" << msg.fields.collar_reference_price.get().value()

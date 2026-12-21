@@ -12,6 +12,8 @@
 #include "CrossTradeMessage.hpp"
 #include "IpoQuotingPeriodUpdateMessage.hpp"
 #include "DirectListingWithCapitalRaisePriceDiscoveryMessage.hpp"
+#include "../structs/PacketHeader.hpp"
+#include "../structs/MessageHeader.hpp"
 
 namespace nasdaq::nsmequities::noiview::itch::v3_0_2026 {
 

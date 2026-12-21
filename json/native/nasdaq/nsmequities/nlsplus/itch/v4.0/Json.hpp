@@ -5,8 +5,13 @@
 
 #pragma once
 
+#include <array>
+#include <cstdint>
+#include <cstdio>
+
 #include "cpp/advanced/nasdaq/nsmequities/nlsplus/itch/v4.0/messages/Definitions.hpp"
 #include "json/native/Writer.hpp"
+#include "json/native/Times.hpp"
 
 namespace nasdaq::nsmequities::nlsplus::itch::v4_0::json::native {
 
@@ -17,29 +22,41 @@ namespace itch_nlsplus = ::nasdaq::nsmequities::nlsplus::itch::v4_0;
 template <typename Message>
 inline constexpr bool writes = true;
 
-inline void write(omi::json::native::Writer& writer, const itch_nlsplus::system_event_message& message) {
+// The times written null because no type of the format holds them, counted by column: an unsigned
+// count past the largest signed one, a time of day of a day or more, a date that names no day.
+struct Times {
+    std::array<std::uint64_t, 3> unrepresentable{};
+
+    void report(std::FILE* out) const {
+        if (unrepresentable[0] > 0) { std::fprintf(out, "timestamp: %llu values written null, not representable as a time of day in nanoseconds\n", static_cast<unsigned long long>(unrepresentable[0])); }
+        if (unrepresentable[1] > 0) { std::fprintf(out, "client_timestamp: %llu values written null, not representable as a time of day in nanoseconds\n", static_cast<unsigned long long>(unrepresentable[1])); }
+        if (unrepresentable[2] > 0) { std::fprintf(out, "ipo_quotation_release_time: %llu values written null, not representable as a time of day in seconds\n", static_cast<unsigned long long>(unrepresentable[2])); }
+    }
+};
+
+inline void write(omi::json::native::Writer& writer, const itch_nlsplus::system_event_message& message, Times& times) {
     writer.start_object();
     writer.key("message");
     writer.string("SystemEventMessage");
     writer.key("tracking_number");
     writer.unsigned_integer(static_cast<std::uint64_t>(message.fields.tracking_number.get().value()));
     writer.key("timestamp");
-    writer.unsigned_integer(static_cast<std::uint64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { char shown[omi::times::text_size]; if (const auto size = omi::times::time_of_day_text(shown, *time, 1000000000LL, 9); size > 0) { writer.string(std::string_view{ shown, size }); } else { ++times.unrepresentable[0]; writer.null(); } } else { ++times.unrepresentable[0]; writer.null(); } } else { writer.null(); }
     writer.key("event_code");
     writer.string(itch_nlsplus::event_code::to_string(message.fields.event_code.get().value()));
     writer.end_object();
 }
 
-inline void write(omi::json::native::Writer& writer, const itch_nlsplus::trade_report_message& message) {
+inline void write(omi::json::native::Writer& writer, const itch_nlsplus::trade_report_message& message, Times& times) {
     writer.start_object();
     writer.key("message");
     writer.string("TradeReportMessage");
     writer.key("tracking_number");
     writer.unsigned_integer(static_cast<std::uint64_t>(message.fields.tracking_number.get().value()));
     writer.key("timestamp");
-    writer.unsigned_integer(static_cast<std::uint64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { char shown[omi::times::text_size]; if (const auto size = omi::times::time_of_day_text(shown, *time, 1000000000LL, 9); size > 0) { writer.string(std::string_view{ shown, size }); } else { ++times.unrepresentable[0]; writer.null(); } } else { ++times.unrepresentable[0]; writer.null(); } } else { writer.null(); }
     writer.key("client_timestamp");
-    writer.unsigned_integer(static_cast<std::uint64_t>(message.fields.client_timestamp.get().value()));
+    if (const auto value = message.fields.client_timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { char shown[omi::times::text_size]; if (const auto size = omi::times::time_of_day_text(shown, *time, 1000000000LL, 9); size > 0) { writer.string(std::string_view{ shown, size }); } else { ++times.unrepresentable[1]; writer.null(); } } else { ++times.unrepresentable[1]; writer.null(); } } else { writer.null(); }
     writer.key("originating_market_center_identifier");
     writer.string(itch_nlsplus::originating_market_center_identifier::to_string(message.fields.originating_market_center_identifier.get().value()));
     writer.key("issue_symbol");
@@ -59,16 +76,16 @@ inline void write(omi::json::native::Writer& writer, const itch_nlsplus::trade_r
     writer.end_object();
 }
 
-inline void write(omi::json::native::Writer& writer, const itch_nlsplus::trade_cancel_error_message& message) {
+inline void write(omi::json::native::Writer& writer, const itch_nlsplus::trade_cancel_error_message& message, Times& times) {
     writer.start_object();
     writer.key("message");
     writer.string("TradeCancelErrorMessage");
     writer.key("tracking_number");
     writer.unsigned_integer(static_cast<std::uint64_t>(message.fields.tracking_number.get().value()));
     writer.key("timestamp");
-    writer.unsigned_integer(static_cast<std::uint64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { char shown[omi::times::text_size]; if (const auto size = omi::times::time_of_day_text(shown, *time, 1000000000LL, 9); size > 0) { writer.string(std::string_view{ shown, size }); } else { ++times.unrepresentable[0]; writer.null(); } } else { ++times.unrepresentable[0]; writer.null(); } } else { writer.null(); }
     writer.key("client_timestamp");
-    writer.unsigned_integer(static_cast<std::uint64_t>(message.fields.client_timestamp.get().value()));
+    if (const auto value = message.fields.client_timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { char shown[omi::times::text_size]; if (const auto size = omi::times::time_of_day_text(shown, *time, 1000000000LL, 9); size > 0) { writer.string(std::string_view{ shown, size }); } else { ++times.unrepresentable[1]; writer.null(); } } else { ++times.unrepresentable[1]; writer.null(); } } else { writer.null(); }
     writer.key("originating_market_center_identifier");
     writer.string(itch_nlsplus::originating_market_center_identifier::to_string(message.fields.originating_market_center_identifier.get().value()));
     writer.key("issue_symbol");
@@ -88,16 +105,16 @@ inline void write(omi::json::native::Writer& writer, const itch_nlsplus::trade_c
     writer.end_object();
 }
 
-inline void write(omi::json::native::Writer& writer, const itch_nlsplus::trade_correction_message& message) {
+inline void write(omi::json::native::Writer& writer, const itch_nlsplus::trade_correction_message& message, Times& times) {
     writer.start_object();
     writer.key("message");
     writer.string("TradeCorrectionMessage");
     writer.key("tracking_number");
     writer.unsigned_integer(static_cast<std::uint64_t>(message.fields.tracking_number.get().value()));
     writer.key("timestamp");
-    writer.unsigned_integer(static_cast<std::uint64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { char shown[omi::times::text_size]; if (const auto size = omi::times::time_of_day_text(shown, *time, 1000000000LL, 9); size > 0) { writer.string(std::string_view{ shown, size }); } else { ++times.unrepresentable[0]; writer.null(); } } else { ++times.unrepresentable[0]; writer.null(); } } else { writer.null(); }
     writer.key("client_timestamp");
-    writer.unsigned_integer(static_cast<std::uint64_t>(message.fields.client_timestamp.get().value()));
+    if (const auto value = message.fields.client_timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { char shown[omi::times::text_size]; if (const auto size = omi::times::time_of_day_text(shown, *time, 1000000000LL, 9); size > 0) { writer.string(std::string_view{ shown, size }); } else { ++times.unrepresentable[1]; writer.null(); } } else { ++times.unrepresentable[1]; writer.null(); } } else { writer.null(); }
     writer.key("originating_market_center_identifier");
     writer.string(itch_nlsplus::originating_market_center_identifier::to_string(message.fields.originating_market_center_identifier.get().value()));
     writer.key("issue_symbol");
@@ -125,14 +142,14 @@ inline void write(omi::json::native::Writer& writer, const itch_nlsplus::trade_c
     writer.end_object();
 }
 
-inline void write(omi::json::native::Writer& writer, const itch_nlsplus::stock_trading_action_message& message) {
+inline void write(omi::json::native::Writer& writer, const itch_nlsplus::stock_trading_action_message& message, Times& times) {
     writer.start_object();
     writer.key("message");
     writer.string("StockTradingActionMessage");
     writer.key("tracking_number");
     writer.unsigned_integer(static_cast<std::uint64_t>(message.fields.tracking_number.get().value()));
     writer.key("timestamp");
-    writer.unsigned_integer(static_cast<std::uint64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { char shown[omi::times::text_size]; if (const auto size = omi::times::time_of_day_text(shown, *time, 1000000000LL, 9); size > 0) { writer.string(std::string_view{ shown, size }); } else { ++times.unrepresentable[0]; writer.null(); } } else { ++times.unrepresentable[0]; writer.null(); } } else { writer.null(); }
     writer.key("issue_symbol");
     writer.string(message.fields.issue_symbol.get_trimmed().value());
     writer.key("security_class");
@@ -144,14 +161,14 @@ inline void write(omi::json::native::Writer& writer, const itch_nlsplus::stock_t
     writer.end_object();
 }
 
-inline void write(omi::json::native::Writer& writer, const itch_nlsplus::reg_sho_short_sale_price_test_restricted_indicator_message& message) {
+inline void write(omi::json::native::Writer& writer, const itch_nlsplus::reg_sho_short_sale_price_test_restricted_indicator_message& message, Times& times) {
     writer.start_object();
     writer.key("message");
     writer.string("RegShoShortSalePriceTestRestrictedIndicatorMessage");
     writer.key("tracking_number");
     writer.unsigned_integer(static_cast<std::uint64_t>(message.fields.tracking_number.get().value()));
     writer.key("timestamp");
-    writer.unsigned_integer(static_cast<std::uint64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { char shown[omi::times::text_size]; if (const auto size = omi::times::time_of_day_text(shown, *time, 1000000000LL, 9); size > 0) { writer.string(std::string_view{ shown, size }); } else { ++times.unrepresentable[0]; writer.null(); } } else { ++times.unrepresentable[0]; writer.null(); } } else { writer.null(); }
     writer.key("issue_symbol");
     writer.string(message.fields.issue_symbol.get_trimmed().value());
     writer.key("reg_sho_action");
@@ -159,14 +176,14 @@ inline void write(omi::json::native::Writer& writer, const itch_nlsplus::reg_sho
     writer.end_object();
 }
 
-inline void write(omi::json::native::Writer& writer, const itch_nlsplus::stock_directory_message& message) {
+inline void write(omi::json::native::Writer& writer, const itch_nlsplus::stock_directory_message& message, Times& times) {
     writer.start_object();
     writer.key("message");
     writer.string("StockDirectoryMessage");
     writer.key("tracking_number");
     writer.unsigned_integer(static_cast<std::uint64_t>(message.fields.tracking_number.get().value()));
     writer.key("timestamp");
-    writer.unsigned_integer(static_cast<std::uint64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { char shown[omi::times::text_size]; if (const auto size = omi::times::time_of_day_text(shown, *time, 1000000000LL, 9); size > 0) { writer.string(std::string_view{ shown, size }); } else { ++times.unrepresentable[0]; writer.null(); } } else { ++times.unrepresentable[0]; writer.null(); } } else { writer.null(); }
     writer.key("stock");
     writer.string(message.fields.stock.get_trimmed().value());
     writer.key("market_category");
@@ -200,14 +217,14 @@ inline void write(omi::json::native::Writer& writer, const itch_nlsplus::stock_d
     writer.end_object();
 }
 
-inline void write(omi::json::native::Writer& writer, const itch_nlsplus::adjusted_closing_price_message& message) {
+inline void write(omi::json::native::Writer& writer, const itch_nlsplus::adjusted_closing_price_message& message, Times& times) {
     writer.start_object();
     writer.key("message");
     writer.string("AdjustedClosingPriceMessage");
     writer.key("tracking_number");
     writer.unsigned_integer(static_cast<std::uint64_t>(message.fields.tracking_number.get().value()));
     writer.key("timestamp");
-    writer.unsigned_integer(static_cast<std::uint64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { char shown[omi::times::text_size]; if (const auto size = omi::times::time_of_day_text(shown, *time, 1000000000LL, 9); size > 0) { writer.string(std::string_view{ shown, size }); } else { ++times.unrepresentable[0]; writer.null(); } } else { ++times.unrepresentable[0]; writer.null(); } } else { writer.null(); }
     writer.key("issue_symbol");
     writer.string(message.fields.issue_symbol.get_trimmed().value());
     writer.key("security_class");
@@ -217,14 +234,14 @@ inline void write(omi::json::native::Writer& writer, const itch_nlsplus::adjuste
     writer.end_object();
 }
 
-inline void write(omi::json::native::Writer& writer, const itch_nlsplus::end_of_day_trade_summary_message& message) {
+inline void write(omi::json::native::Writer& writer, const itch_nlsplus::end_of_day_trade_summary_message& message, Times& times) {
     writer.start_object();
     writer.key("message");
     writer.string("EndOfDayTradeSummaryMessage");
     writer.key("tracking_number");
     writer.unsigned_integer(static_cast<std::uint64_t>(message.fields.tracking_number.get().value()));
     writer.key("timestamp");
-    writer.unsigned_integer(static_cast<std::uint64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { char shown[omi::times::text_size]; if (const auto size = omi::times::time_of_day_text(shown, *time, 1000000000LL, 9); size > 0) { writer.string(std::string_view{ shown, size }); } else { ++times.unrepresentable[0]; writer.null(); } } else { ++times.unrepresentable[0]; writer.null(); } } else { writer.null(); }
     writer.key("issue_symbol");
     writer.string(message.fields.issue_symbol.get_trimmed().value());
     writer.key("security_class");
@@ -242,14 +259,14 @@ inline void write(omi::json::native::Writer& writer, const itch_nlsplus::end_of_
     writer.end_object();
 }
 
-inline void write(omi::json::native::Writer& writer, const itch_nlsplus::ipo_information_message& message) {
+inline void write(omi::json::native::Writer& writer, const itch_nlsplus::ipo_information_message& message, Times& times) {
     writer.start_object();
     writer.key("message");
     writer.string("IpoInformationMessage");
     writer.key("tracking_number");
     writer.unsigned_integer(static_cast<std::uint64_t>(message.fields.tracking_number.get().value()));
     writer.key("timestamp");
-    writer.unsigned_integer(static_cast<std::uint64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { char shown[omi::times::text_size]; if (const auto size = omi::times::time_of_day_text(shown, *time, 1000000000LL, 9); size > 0) { writer.string(std::string_view{ shown, size }); } else { ++times.unrepresentable[0]; writer.null(); } } else { ++times.unrepresentable[0]; writer.null(); } } else { writer.null(); }
     writer.key("issue_symbol");
     writer.string(message.fields.issue_symbol.get_trimmed().value());
     writer.key("security_class");
@@ -261,14 +278,14 @@ inline void write(omi::json::native::Writer& writer, const itch_nlsplus::ipo_inf
     writer.end_object();
 }
 
-inline void write(omi::json::native::Writer& writer, const itch_nlsplus::mwcb_decline_level_message& message) {
+inline void write(omi::json::native::Writer& writer, const itch_nlsplus::mwcb_decline_level_message& message, Times& times) {
     writer.start_object();
     writer.key("message");
     writer.string("MwcbDeclineLevelMessage");
     writer.key("tracking_number");
     writer.unsigned_integer(static_cast<std::uint64_t>(message.fields.tracking_number.get().value()));
     writer.key("timestamp");
-    writer.unsigned_integer(static_cast<std::uint64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { char shown[omi::times::text_size]; if (const auto size = omi::times::time_of_day_text(shown, *time, 1000000000LL, 9); size > 0) { writer.string(std::string_view{ shown, size }); } else { ++times.unrepresentable[0]; writer.null(); } } else { ++times.unrepresentable[0]; writer.null(); } } else { writer.null(); }
     writer.key("level_1");
     writer.unsigned_decimal(static_cast<std::uint64_t>(message.fields.level_1.get().value()), itch_nlsplus::level_1::exponent);
     writer.key("level_2");
@@ -278,31 +295,31 @@ inline void write(omi::json::native::Writer& writer, const itch_nlsplus::mwcb_de
     writer.end_object();
 }
 
-inline void write(omi::json::native::Writer& writer, const itch_nlsplus::mwcb_status_message& message) {
+inline void write(omi::json::native::Writer& writer, const itch_nlsplus::mwcb_status_message& message, Times& times) {
     writer.start_object();
     writer.key("message");
     writer.string("MwcbStatusMessage");
     writer.key("tracking_number");
     writer.unsigned_integer(static_cast<std::uint64_t>(message.fields.tracking_number.get().value()));
     writer.key("timestamp");
-    writer.unsigned_integer(static_cast<std::uint64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { char shown[omi::times::text_size]; if (const auto size = omi::times::time_of_day_text(shown, *time, 1000000000LL, 9); size > 0) { writer.string(std::string_view{ shown, size }); } else { ++times.unrepresentable[0]; writer.null(); } } else { ++times.unrepresentable[0]; writer.null(); } } else { writer.null(); }
     writer.key("breached_level");
     writer.string(itch_nlsplus::breached_level::to_string(message.fields.breached_level.get().value()));
     writer.end_object();
 }
 
-inline void write(omi::json::native::Writer& writer, const itch_nlsplus::ipo_quoting_period_update_message& message) {
+inline void write(omi::json::native::Writer& writer, const itch_nlsplus::ipo_quoting_period_update_message& message, Times& times) {
     writer.start_object();
     writer.key("message");
     writer.string("IpoQuotingPeriodUpdateMessage");
     writer.key("tracking_number");
     writer.unsigned_integer(static_cast<std::uint64_t>(message.fields.tracking_number.get().value()));
     writer.key("timestamp");
-    writer.unsigned_integer(static_cast<std::uint64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { char shown[omi::times::text_size]; if (const auto size = omi::times::time_of_day_text(shown, *time, 1000000000LL, 9); size > 0) { writer.string(std::string_view{ shown, size }); } else { ++times.unrepresentable[0]; writer.null(); } } else { ++times.unrepresentable[0]; writer.null(); } } else { writer.null(); }
     writer.key("stock");
     writer.string(message.fields.stock.get_trimmed().value());
     writer.key("ipo_quotation_release_time");
-    writer.unsigned_integer(static_cast<std::uint64_t>(message.fields.ipo_quotation_release_time.get().value()));
+    if (const auto value = message.fields.ipo_quotation_release_time.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400LL); time.has_value()) { char shown[omi::times::text_size]; if (const auto size = omi::times::time_of_day_text(shown, *time, 1LL, 0); size > 0) { writer.string(std::string_view{ shown, size }); } else { ++times.unrepresentable[2]; writer.null(); } } else { ++times.unrepresentable[2]; writer.null(); } } else { writer.null(); }
     writer.key("ipo_quotation_release_qualifier");
     writer.string(itch_nlsplus::ipo_quotation_release_qualifier::to_string(message.fields.ipo_quotation_release_qualifier.get().value()));
     writer.key("ipo_price");
@@ -310,14 +327,14 @@ inline void write(omi::json::native::Writer& writer, const itch_nlsplus::ipo_quo
     writer.end_object();
 }
 
-inline void write(omi::json::native::Writer& writer, const itch_nlsplus::operational_halt_message& message) {
+inline void write(omi::json::native::Writer& writer, const itch_nlsplus::operational_halt_message& message, Times& times) {
     writer.start_object();
     writer.key("message");
     writer.string("OperationalHaltMessage");
     writer.key("tracking_number");
     writer.unsigned_integer(static_cast<std::uint64_t>(message.fields.tracking_number.get().value()));
     writer.key("timestamp");
-    writer.unsigned_integer(static_cast<std::uint64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { char shown[omi::times::text_size]; if (const auto size = omi::times::time_of_day_text(shown, *time, 1000000000LL, 9); size > 0) { writer.string(std::string_view{ shown, size }); } else { ++times.unrepresentable[0]; writer.null(); } } else { ++times.unrepresentable[0]; writer.null(); } } else { writer.null(); }
     writer.key("stock");
     writer.string(message.fields.stock.get_trimmed().value());
     writer.key("market_code");

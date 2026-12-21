@@ -5,12 +5,14 @@
 
 #pragma once
 
+#include <array>
 #include <charconv>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <string>
 #include <string_view>
+#include <type_traits>
 
 namespace omi::json::native {
 
@@ -48,6 +50,23 @@ class Writer {
         string(std::string_view{ &value, 1 });
     }
 
+    // Raw data - a signature, a digest, an opaque identifier, which is no number and no text - as a
+    // string of hexadecimal: two lowercase digits a byte, in the order the bytes crossed the wire.
+    template <std::size_t Size>
+    void hex(const std::array<std::uint8_t, Size>& value) {
+        constexpr char digits[] = "0123456789abcdef";
+
+        separate();
+        out_.push_back('"');
+
+        for (const std::uint8_t byte : value) {
+            out_.push_back(digits[byte >> 4]);
+            out_.push_back(digits[byte & 0x0f]);
+        }
+
+        out_.push_back('"');
+    }
+
     void unsigned_integer(std::uint64_t value) {
         separate();
         digits(value);
@@ -77,6 +96,78 @@ class Writer {
     void unsigned_decimal(std::uint64_t mantissa, int exponent) {
         separate();
         placed(mantissa, exponent);
+    }
+
+    // A decimal composite: the mantissa, and the exponent the wire carries beside it - a power of ten, or
+    // a count of places after the point - written exactly at the scale the model allows it, as the
+    // Parquet and Avro tables rescale it. A part the wire left null, a value finer than that scale, or
+    // one wider than its precision, writes null. An exponent outside minimum..maximum, the range the
+    // model states for it, is not rescaled at all: it writes null and the value is added to outside, for
+    // the program's report. A zero mantissa is zero whatever its exponent, and is written as zero.
+    template <typename Mantissa, typename Exponent>
+    void composite(const Mantissa& mantissa, const Exponent& exponent, bool places, long long minimum, long long maximum,
+                   int scale, int precision, std::uint64_t& outside) {
+        if (!mantissa.has_value() || !exponent.has_value()) {
+            null();
+            return;
+        }
+
+        // a zero mantissa is exactly zero whatever its exponent: it is written as zero at the column's scale,
+        // before the range is asked, so it is never counted as out of range
+        if (mantissa.value() == 0) {
+            separate();
+            placed(std::string_view{ "0" }, -scale);
+            return;
+        }
+
+        if (static_cast<long long>(exponent.value()) < minimum || static_cast<long long>(exponent.value()) > maximum) {
+            ++outside;
+            null();
+            return;
+        }
+
+        const int power = places ? -static_cast<int>(exponent.value()) : static_cast<int>(exponent.value());
+        const int shift = scale + power;
+
+        if (shift < 0 || shift > precision) {
+            null();
+            return;
+        }
+
+        using Value = std::remove_cvref_t<decltype(mantissa.value())>;
+
+        const Value value = mantissa.value();
+        bool negative = false;
+        std::uint64_t magnitude = static_cast<std::uint64_t>(value);
+
+        if constexpr (std::is_signed_v<Value>) {
+            // the magnitude of the most negative value does not fit its own type, so it is taken unsigned
+            negative = value < 0;
+            magnitude = negative ? static_cast<std::uint64_t>(-(value + 1)) + 1 : static_cast<std::uint64_t>(value);
+        }
+
+        // rescaling appends the shift's zeros to the digits, so the value fits its precision when the
+        // digits and the zeros do; nothing is multiplied, so nothing can overflow
+        char buffer[24];
+        const auto result = std::to_chars(buffer, buffer + sizeof buffer, magnitude);
+        std::string number{ buffer, result.ptr };
+
+        if (magnitude != 0) {
+            number.append(static_cast<std::size_t>(shift), '0');
+        }
+
+        if (magnitude != 0 && number.size() > static_cast<std::size_t>(precision)) {
+            null();
+            return;
+        }
+
+        separate();
+
+        if (negative) {
+            out_.push_back('-');
+        }
+
+        placed(number, -scale);
     }
 
     // JSON has no infinity or not-a-number, so a value that is neither finite writes null
@@ -124,8 +215,12 @@ class Writer {
     void placed(std::uint64_t magnitude, int exponent) {
         char buffer[24];
         const auto result = std::to_chars(buffer, buffer + sizeof buffer, magnitude);
-        const std::string_view number{ buffer, static_cast<std::size_t>(result.ptr - buffer) };
 
+        placed(std::string_view{ buffer, static_cast<std::size_t>(result.ptr - buffer) }, exponent);
+    }
+
+    // Digits with the decimal point placed by the exponent
+    void placed(std::string_view number, int exponent) {
         if (exponent >= 0) {
             out_ += number;
             out_.append(static_cast<std::size_t>(exponent), '0');

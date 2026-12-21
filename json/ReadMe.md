@@ -6,6 +6,6 @@ Each directory below holds one way of writing `json`, with a ReadMe showing how 
 
 | Format | Description | Protocols | Generated Lines |
 | --- | --- | ---: | ---: |
-| [native json](native) | Writers that turn every message into a flat JSON object without a JSON library. It needs nothing beyond the compiler. | 25 | 10,762 |
-| [rapid json](rapid) | Writers that turn every message into the same object through RapidJSON. It needs `rapidjson-dev` (on Ubuntu). | 25 | 11,179 |
+| [native json](native) | Writers that turn every message into a flat JSON object without a JSON library. It needs nothing beyond the compiler. | 25 | 11,571 |
+| [rapid json](rapid) | Writers that turn every message into the same object through RapidJSON. It needs `rapidjson-dev` (on Ubuntu). | 25 | 11,987 |
 

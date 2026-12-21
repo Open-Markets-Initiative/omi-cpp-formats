@@ -8,6 +8,8 @@
 #include "StockDirectory.hpp"
 #include "StockTradingAction.hpp"
 #include "NoisMessage.hpp"
+#include "../structs/PacketHeader.hpp"
+#include "../structs/MessageHeader.hpp"
 
 namespace nasdaq::nsmequities::nois::itch::v2_2 {
 

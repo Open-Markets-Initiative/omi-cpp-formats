@@ -5,8 +5,13 @@
 
 #pragma once
 
+#include <array>
+#include <cstdint>
+#include <cstdio>
+
 #include "cpp/advanced/databento/marketdata/normalized/dbn/v1/messages/Definitions.hpp"
 #include "parquet/wide/Table.hpp"
+#include "parquet/wide/Times.hpp"
 
 namespace databento::marketdata::normalized::dbn::v1::parquet::wide {
 
@@ -21,85 +26,85 @@ inline constexpr bool writes = true;
 inline std::shared_ptr<arrow::Schema> schema() {
     return arrow::schema({
         arrow::field("message", arrow::utf8()),
-        arrow::field("price", arrow::decimal128(18, 9)),
-        arrow::field("size", arrow::uint64()),
+        arrow::field("price", arrow::decimal128(19, 9)),
+        arrow::field("size", arrow::uint32()),
         arrow::field("action", arrow::utf8()),
         arrow::field("side", arrow::utf8()),
-        arrow::field("flags", arrow::uint64()),
-        arrow::field("depth", arrow::uint64()),
-        arrow::field("ts_recv", arrow::uint64()),
-        arrow::field("ts_in_delta", arrow::int64()),
-        arrow::field("sequence", arrow::uint64()),
-        arrow::field("bid_ask_pair.bid_px", arrow::decimal128(18, 9)),
-        arrow::field("bid_ask_pair.ask_px", arrow::decimal128(18, 9)),
-        arrow::field("bid_ask_pair.bid_sz", arrow::uint64()),
-        arrow::field("bid_ask_pair.ask_sz", arrow::uint64()),
-        arrow::field("bid_ask_pair.bid_ct", arrow::uint64()),
-        arrow::field("bid_ask_pair.ask_ct", arrow::uint64()),
-        arrow::field("bid_ask_pair[0].bid_px", arrow::decimal128(18, 9)),
-        arrow::field("bid_ask_pair[1].bid_px", arrow::decimal128(18, 9)),
-        arrow::field("bid_ask_pair[2].bid_px", arrow::decimal128(18, 9)),
-        arrow::field("bid_ask_pair[3].bid_px", arrow::decimal128(18, 9)),
-        arrow::field("bid_ask_pair[4].bid_px", arrow::decimal128(18, 9)),
-        arrow::field("bid_ask_pair[5].bid_px", arrow::decimal128(18, 9)),
-        arrow::field("bid_ask_pair[6].bid_px", arrow::decimal128(18, 9)),
-        arrow::field("bid_ask_pair[7].bid_px", arrow::decimal128(18, 9)),
-        arrow::field("bid_ask_pair[8].bid_px", arrow::decimal128(18, 9)),
-        arrow::field("bid_ask_pair[9].bid_px", arrow::decimal128(18, 9)),
-        arrow::field("bid_ask_pair[0].ask_px", arrow::decimal128(18, 9)),
-        arrow::field("bid_ask_pair[1].ask_px", arrow::decimal128(18, 9)),
-        arrow::field("bid_ask_pair[2].ask_px", arrow::decimal128(18, 9)),
-        arrow::field("bid_ask_pair[3].ask_px", arrow::decimal128(18, 9)),
-        arrow::field("bid_ask_pair[4].ask_px", arrow::decimal128(18, 9)),
-        arrow::field("bid_ask_pair[5].ask_px", arrow::decimal128(18, 9)),
-        arrow::field("bid_ask_pair[6].ask_px", arrow::decimal128(18, 9)),
-        arrow::field("bid_ask_pair[7].ask_px", arrow::decimal128(18, 9)),
-        arrow::field("bid_ask_pair[8].ask_px", arrow::decimal128(18, 9)),
-        arrow::field("bid_ask_pair[9].ask_px", arrow::decimal128(18, 9)),
-        arrow::field("bid_ask_pair[0].bid_sz", arrow::uint64()),
-        arrow::field("bid_ask_pair[1].bid_sz", arrow::uint64()),
-        arrow::field("bid_ask_pair[2].bid_sz", arrow::uint64()),
-        arrow::field("bid_ask_pair[3].bid_sz", arrow::uint64()),
-        arrow::field("bid_ask_pair[4].bid_sz", arrow::uint64()),
-        arrow::field("bid_ask_pair[5].bid_sz", arrow::uint64()),
-        arrow::field("bid_ask_pair[6].bid_sz", arrow::uint64()),
-        arrow::field("bid_ask_pair[7].bid_sz", arrow::uint64()),
-        arrow::field("bid_ask_pair[8].bid_sz", arrow::uint64()),
-        arrow::field("bid_ask_pair[9].bid_sz", arrow::uint64()),
-        arrow::field("bid_ask_pair[0].ask_sz", arrow::uint64()),
-        arrow::field("bid_ask_pair[1].ask_sz", arrow::uint64()),
-        arrow::field("bid_ask_pair[2].ask_sz", arrow::uint64()),
-        arrow::field("bid_ask_pair[3].ask_sz", arrow::uint64()),
-        arrow::field("bid_ask_pair[4].ask_sz", arrow::uint64()),
-        arrow::field("bid_ask_pair[5].ask_sz", arrow::uint64()),
-        arrow::field("bid_ask_pair[6].ask_sz", arrow::uint64()),
-        arrow::field("bid_ask_pair[7].ask_sz", arrow::uint64()),
-        arrow::field("bid_ask_pair[8].ask_sz", arrow::uint64()),
-        arrow::field("bid_ask_pair[9].ask_sz", arrow::uint64()),
-        arrow::field("bid_ask_pair[0].bid_ct", arrow::uint64()),
-        arrow::field("bid_ask_pair[1].bid_ct", arrow::uint64()),
-        arrow::field("bid_ask_pair[2].bid_ct", arrow::uint64()),
-        arrow::field("bid_ask_pair[3].bid_ct", arrow::uint64()),
-        arrow::field("bid_ask_pair[4].bid_ct", arrow::uint64()),
-        arrow::field("bid_ask_pair[5].bid_ct", arrow::uint64()),
-        arrow::field("bid_ask_pair[6].bid_ct", arrow::uint64()),
-        arrow::field("bid_ask_pair[7].bid_ct", arrow::uint64()),
-        arrow::field("bid_ask_pair[8].bid_ct", arrow::uint64()),
-        arrow::field("bid_ask_pair[9].bid_ct", arrow::uint64()),
-        arrow::field("bid_ask_pair[0].ask_ct", arrow::uint64()),
-        arrow::field("bid_ask_pair[1].ask_ct", arrow::uint64()),
-        arrow::field("bid_ask_pair[2].ask_ct", arrow::uint64()),
-        arrow::field("bid_ask_pair[3].ask_ct", arrow::uint64()),
-        arrow::field("bid_ask_pair[4].ask_ct", arrow::uint64()),
-        arrow::field("bid_ask_pair[5].ask_ct", arrow::uint64()),
-        arrow::field("bid_ask_pair[6].ask_ct", arrow::uint64()),
-        arrow::field("bid_ask_pair[7].ask_ct", arrow::uint64()),
-        arrow::field("bid_ask_pair[8].ask_ct", arrow::uint64()),
-        arrow::field("bid_ask_pair[9].ask_ct", arrow::uint64()),
-        arrow::field("open", arrow::decimal128(18, 9)),
-        arrow::field("high", arrow::decimal128(18, 9)),
-        arrow::field("low", arrow::decimal128(18, 9)),
-        arrow::field("close", arrow::decimal128(18, 9)),
+        arrow::field("flags", arrow::uint8()),
+        arrow::field("depth", arrow::uint8()),
+        arrow::field("ts_recv", arrow::timestamp(arrow::TimeUnit::NANO, "UTC")),
+        arrow::field("ts_in_delta", arrow::int32()),
+        arrow::field("sequence", arrow::uint32()),
+        arrow::field("bid_ask_pair.bid_px", arrow::decimal128(19, 9)),
+        arrow::field("bid_ask_pair.ask_px", arrow::decimal128(19, 9)),
+        arrow::field("bid_ask_pair.bid_sz", arrow::uint32()),
+        arrow::field("bid_ask_pair.ask_sz", arrow::uint32()),
+        arrow::field("bid_ask_pair.bid_ct", arrow::uint32()),
+        arrow::field("bid_ask_pair.ask_ct", arrow::uint32()),
+        arrow::field("bid_ask_pair[0].bid_px", arrow::decimal128(19, 9)),
+        arrow::field("bid_ask_pair[1].bid_px", arrow::decimal128(19, 9)),
+        arrow::field("bid_ask_pair[2].bid_px", arrow::decimal128(19, 9)),
+        arrow::field("bid_ask_pair[3].bid_px", arrow::decimal128(19, 9)),
+        arrow::field("bid_ask_pair[4].bid_px", arrow::decimal128(19, 9)),
+        arrow::field("bid_ask_pair[5].bid_px", arrow::decimal128(19, 9)),
+        arrow::field("bid_ask_pair[6].bid_px", arrow::decimal128(19, 9)),
+        arrow::field("bid_ask_pair[7].bid_px", arrow::decimal128(19, 9)),
+        arrow::field("bid_ask_pair[8].bid_px", arrow::decimal128(19, 9)),
+        arrow::field("bid_ask_pair[9].bid_px", arrow::decimal128(19, 9)),
+        arrow::field("bid_ask_pair[0].ask_px", arrow::decimal128(19, 9)),
+        arrow::field("bid_ask_pair[1].ask_px", arrow::decimal128(19, 9)),
+        arrow::field("bid_ask_pair[2].ask_px", arrow::decimal128(19, 9)),
+        arrow::field("bid_ask_pair[3].ask_px", arrow::decimal128(19, 9)),
+        arrow::field("bid_ask_pair[4].ask_px", arrow::decimal128(19, 9)),
+        arrow::field("bid_ask_pair[5].ask_px", arrow::decimal128(19, 9)),
+        arrow::field("bid_ask_pair[6].ask_px", arrow::decimal128(19, 9)),
+        arrow::field("bid_ask_pair[7].ask_px", arrow::decimal128(19, 9)),
+        arrow::field("bid_ask_pair[8].ask_px", arrow::decimal128(19, 9)),
+        arrow::field("bid_ask_pair[9].ask_px", arrow::decimal128(19, 9)),
+        arrow::field("bid_ask_pair[0].bid_sz", arrow::uint32()),
+        arrow::field("bid_ask_pair[1].bid_sz", arrow::uint32()),
+        arrow::field("bid_ask_pair[2].bid_sz", arrow::uint32()),
+        arrow::field("bid_ask_pair[3].bid_sz", arrow::uint32()),
+        arrow::field("bid_ask_pair[4].bid_sz", arrow::uint32()),
+        arrow::field("bid_ask_pair[5].bid_sz", arrow::uint32()),
+        arrow::field("bid_ask_pair[6].bid_sz", arrow::uint32()),
+        arrow::field("bid_ask_pair[7].bid_sz", arrow::uint32()),
+        arrow::field("bid_ask_pair[8].bid_sz", arrow::uint32()),
+        arrow::field("bid_ask_pair[9].bid_sz", arrow::uint32()),
+        arrow::field("bid_ask_pair[0].ask_sz", arrow::uint32()),
+        arrow::field("bid_ask_pair[1].ask_sz", arrow::uint32()),
+        arrow::field("bid_ask_pair[2].ask_sz", arrow::uint32()),
+        arrow::field("bid_ask_pair[3].ask_sz", arrow::uint32()),
+        arrow::field("bid_ask_pair[4].ask_sz", arrow::uint32()),
+        arrow::field("bid_ask_pair[5].ask_sz", arrow::uint32()),
+        arrow::field("bid_ask_pair[6].ask_sz", arrow::uint32()),
+        arrow::field("bid_ask_pair[7].ask_sz", arrow::uint32()),
+        arrow::field("bid_ask_pair[8].ask_sz", arrow::uint32()),
+        arrow::field("bid_ask_pair[9].ask_sz", arrow::uint32()),
+        arrow::field("bid_ask_pair[0].bid_ct", arrow::uint32()),
+        arrow::field("bid_ask_pair[1].bid_ct", arrow::uint32()),
+        arrow::field("bid_ask_pair[2].bid_ct", arrow::uint32()),
+        arrow::field("bid_ask_pair[3].bid_ct", arrow::uint32()),
+        arrow::field("bid_ask_pair[4].bid_ct", arrow::uint32()),
+        arrow::field("bid_ask_pair[5].bid_ct", arrow::uint32()),
+        arrow::field("bid_ask_pair[6].bid_ct", arrow::uint32()),
+        arrow::field("bid_ask_pair[7].bid_ct", arrow::uint32()),
+        arrow::field("bid_ask_pair[8].bid_ct", arrow::uint32()),
+        arrow::field("bid_ask_pair[9].bid_ct", arrow::uint32()),
+        arrow::field("bid_ask_pair[0].ask_ct", arrow::uint32()),
+        arrow::field("bid_ask_pair[1].ask_ct", arrow::uint32()),
+        arrow::field("bid_ask_pair[2].ask_ct", arrow::uint32()),
+        arrow::field("bid_ask_pair[3].ask_ct", arrow::uint32()),
+        arrow::field("bid_ask_pair[4].ask_ct", arrow::uint32()),
+        arrow::field("bid_ask_pair[5].ask_ct", arrow::uint32()),
+        arrow::field("bid_ask_pair[6].ask_ct", arrow::uint32()),
+        arrow::field("bid_ask_pair[7].ask_ct", arrow::uint32()),
+        arrow::field("bid_ask_pair[8].ask_ct", arrow::uint32()),
+        arrow::field("bid_ask_pair[9].ask_ct", arrow::uint32()),
+        arrow::field("open", arrow::decimal128(19, 9)),
+        arrow::field("high", arrow::decimal128(19, 9)),
+        arrow::field("low", arrow::decimal128(19, 9)),
+        arrow::field("close", arrow::decimal128(19, 9)),
         arrow::field("volume", arrow::uint64()),
         arrow::field("status_action", arrow::utf8()),
         arrow::field("status_reason", arrow::utf8()),
@@ -107,36 +112,36 @@ inline std::shared_ptr<arrow::Schema> schema() {
         arrow::field("is_trading", arrow::utf8()),
         arrow::field("is_quoting", arrow::utf8()),
         arrow::field("is_short_sell_restricted", arrow::utf8()),
-        arrow::field("min_price_increment", arrow::decimal128(18, 9)),
-        arrow::field("display_factor", arrow::decimal128(18, 9)),
-        arrow::field("expiration", arrow::uint64()),
-        arrow::field("activation", arrow::uint64()),
-        arrow::field("high_limit_price", arrow::decimal128(18, 9)),
-        arrow::field("low_limit_price", arrow::decimal128(18, 9)),
-        arrow::field("max_price_variation", arrow::decimal128(18, 9)),
-        arrow::field("trading_reference_price", arrow::decimal128(18, 9)),
-        arrow::field("unit_of_measure_qty", arrow::decimal128(18, 9)),
-        arrow::field("min_price_increment_amount", arrow::decimal128(18, 9)),
-        arrow::field("price_ratio", arrow::decimal128(18, 9)),
-        arrow::field("inst_attrib_value", arrow::int64()),
-        arrow::field("underlying_id", arrow::uint64()),
-        arrow::field("raw_instrument_id", arrow::uint64()),
-        arrow::field("market_depth_implied", arrow::int64()),
-        arrow::field("market_depth", arrow::int64()),
-        arrow::field("market_segment_id", arrow::uint64()),
-        arrow::field("max_trade_vol", arrow::uint64()),
-        arrow::field("min_lot_size", arrow::int64()),
-        arrow::field("min_lot_size_block", arrow::int64()),
-        arrow::field("min_lot_size_round_lot", arrow::int64()),
-        arrow::field("min_trade_vol", arrow::uint64()),
-        arrow::field("contract_multiplier", arrow::int64()),
-        arrow::field("decay_quantity", arrow::int64()),
-        arrow::field("original_contract_size", arrow::int64()),
-        arrow::field("trading_reference_date", arrow::uint64()),
-        arrow::field("appl_id", arrow::int64()),
-        arrow::field("maturity_year", arrow::uint64()),
-        arrow::field("decay_start_date", arrow::uint64()),
-        arrow::field("channel", arrow::uint64()),
+        arrow::field("min_price_increment", arrow::decimal128(19, 9)),
+        arrow::field("display_factor", arrow::decimal128(19, 9)),
+        arrow::field("expiration", arrow::timestamp(arrow::TimeUnit::NANO, "UTC")),
+        arrow::field("activation", arrow::timestamp(arrow::TimeUnit::NANO, "UTC")),
+        arrow::field("high_limit_price", arrow::decimal128(19, 9)),
+        arrow::field("low_limit_price", arrow::decimal128(19, 9)),
+        arrow::field("max_price_variation", arrow::decimal128(19, 9)),
+        arrow::field("trading_reference_price", arrow::decimal128(19, 9)),
+        arrow::field("unit_of_measure_qty", arrow::decimal128(19, 9)),
+        arrow::field("min_price_increment_amount", arrow::decimal128(19, 9)),
+        arrow::field("price_ratio", arrow::decimal128(19, 9)),
+        arrow::field("inst_attrib_value", arrow::int32()),
+        arrow::field("underlying_id", arrow::uint32()),
+        arrow::field("raw_instrument_id", arrow::uint32()),
+        arrow::field("market_depth_implied", arrow::int32()),
+        arrow::field("market_depth", arrow::int32()),
+        arrow::field("market_segment_id", arrow::uint32()),
+        arrow::field("max_trade_vol", arrow::uint32()),
+        arrow::field("min_lot_size", arrow::int32()),
+        arrow::field("min_lot_size_block", arrow::int32()),
+        arrow::field("min_lot_size_round_lot", arrow::int32()),
+        arrow::field("min_trade_vol", arrow::uint32()),
+        arrow::field("contract_multiplier", arrow::int32()),
+        arrow::field("decay_quantity", arrow::int32()),
+        arrow::field("original_contract_size", arrow::int32()),
+        arrow::field("trading_reference_date", arrow::date32()),
+        arrow::field("appl_id", arrow::int16()),
+        arrow::field("maturity_year", arrow::uint16()),
+        arrow::field("decay_start_date", arrow::uint16()),
+        arrow::field("channel", arrow::uint16()),
         arrow::field("currency", arrow::utf8()),
         arrow::field("settl_currency", arrow::utf8()),
         arrow::field("secsubtype", arrow::utf8()),
@@ -150,61 +155,78 @@ inline std::shared_ptr<arrow::Schema> schema() {
         arrow::field("underlying", arrow::utf8()),
         arrow::field("strike_price_currency", arrow::utf8()),
         arrow::field("instrument_class", arrow::utf8()),
-        arrow::field("strike_price", arrow::decimal128(18, 9)),
+        arrow::field("strike_price", arrow::decimal128(19, 9)),
         arrow::field("match_algorithm", arrow::utf8()),
-        arrow::field("md_security_trading_status", arrow::uint64()),
-        arrow::field("main_fraction", arrow::uint64()),
-        arrow::field("price_display_format", arrow::uint64()),
-        arrow::field("settl_price_type", arrow::uint64()),
-        arrow::field("sub_fraction", arrow::uint64()),
-        arrow::field("underlying_product", arrow::uint64()),
+        arrow::field("md_security_trading_status", arrow::uint8()),
+        arrow::field("main_fraction", arrow::uint8()),
+        arrow::field("price_display_format", arrow::uint8()),
+        arrow::field("settl_price_type", arrow::uint8()),
+        arrow::field("sub_fraction", arrow::uint8()),
+        arrow::field("underlying_product", arrow::uint8()),
         arrow::field("security_update_action", arrow::utf8()),
-        arrow::field("maturity_month", arrow::uint64()),
-        arrow::field("maturity_day", arrow::uint64()),
-        arrow::field("maturity_week", arrow::uint64()),
+        arrow::field("maturity_month", arrow::uint8()),
+        arrow::field("maturity_day", arrow::uint8()),
+        arrow::field("maturity_week", arrow::uint8()),
         arrow::field("user_defined_instrument", arrow::utf8()),
-        arrow::field("contract_multiplier_unit", arrow::int64()),
-        arrow::field("flow_schedule_type", arrow::int64()),
-        arrow::field("tick_rule", arrow::uint64()),
-        arrow::field("ref_price", arrow::decimal128(18, 9)),
-        arrow::field("auction_time", arrow::uint64()),
-        arrow::field("cont_book_clr_price", arrow::decimal128(18, 9)),
-        arrow::field("auct_interest_clr_price", arrow::decimal128(18, 9)),
-        arrow::field("ssr_filling_price", arrow::decimal128(18, 9)),
-        arrow::field("ind_match_price", arrow::decimal128(18, 9)),
-        arrow::field("upper_collar", arrow::decimal128(18, 9)),
-        arrow::field("lower_collar", arrow::decimal128(18, 9)),
-        arrow::field("paired_qty", arrow::uint64()),
-        arrow::field("total_imbalance_qty", arrow::uint64()),
-        arrow::field("market_imbalance_qty", arrow::uint64()),
-        arrow::field("unpaired_qty", arrow::uint64()),
+        arrow::field("contract_multiplier_unit", arrow::int8()),
+        arrow::field("flow_schedule_type", arrow::int8()),
+        arrow::field("tick_rule", arrow::uint8()),
+        arrow::field("ref_price", arrow::decimal128(19, 9)),
+        arrow::field("auction_time", arrow::timestamp(arrow::TimeUnit::NANO, "UTC")),
+        arrow::field("cont_book_clr_price", arrow::decimal128(19, 9)),
+        arrow::field("auct_interest_clr_price", arrow::decimal128(19, 9)),
+        arrow::field("ssr_filling_price", arrow::decimal128(19, 9)),
+        arrow::field("ind_match_price", arrow::decimal128(19, 9)),
+        arrow::field("upper_collar", arrow::decimal128(19, 9)),
+        arrow::field("lower_collar", arrow::decimal128(19, 9)),
+        arrow::field("paired_qty", arrow::uint32()),
+        arrow::field("total_imbalance_qty", arrow::uint32()),
+        arrow::field("market_imbalance_qty", arrow::uint32()),
+        arrow::field("unpaired_qty", arrow::uint32()),
         arrow::field("auction_type", arrow::utf8()),
-        arrow::field("auction_status", arrow::uint64()),
-        arrow::field("freeze_status", arrow::uint64()),
-        arrow::field("num_extensions", arrow::uint64()),
+        arrow::field("auction_status", arrow::uint8()),
+        arrow::field("freeze_status", arrow::uint8()),
+        arrow::field("num_extensions", arrow::uint8()),
         arrow::field("unpaired_side", arrow::utf8()),
         arrow::field("significant_imbalance", arrow::utf8()),
         arrow::field("err", arrow::utf8()),
         arrow::field("stype_in_symbol", arrow::utf8()),
         arrow::field("stype_out_symbol", arrow::utf8()),
-        arrow::field("start_ts", arrow::uint64()),
-        arrow::field("end_ts", arrow::uint64()),
+        arrow::field("start_ts", arrow::timestamp(arrow::TimeUnit::NANO, "UTC")),
+        arrow::field("end_ts", arrow::timestamp(arrow::TimeUnit::NANO, "UTC")),
         arrow::field("msg", arrow::utf8()),
-        arrow::field("ts_ref", arrow::uint64()),
-        arrow::field("quantity", arrow::int64()),
+        arrow::field("ts_ref", arrow::timestamp(arrow::TimeUnit::NANO, "UTC")),
+        arrow::field("quantity", arrow::int32()),
         arrow::field("stat_type", arrow::utf8()),
         arrow::field("update_action", arrow::utf8()),
-        arrow::field("stat_flags", arrow::uint64()),
+        arrow::field("stat_flags", arrow::uint8()),
         arrow::field("order_id", arrow::uint64()),
-        arrow::field("channel_id", arrow::uint64()),
-        arrow::field("consolidated_bid_ask_pair.bid_px", arrow::decimal128(18, 9)),
-        arrow::field("consolidated_bid_ask_pair.ask_px", arrow::decimal128(18, 9)),
-        arrow::field("consolidated_bid_ask_pair.bid_sz", arrow::uint64()),
-        arrow::field("consolidated_bid_ask_pair.ask_sz", arrow::uint64()),
-        arrow::field("consolidated_bid_ask_pair.bid_pb", arrow::uint64()),
-        arrow::field("consolidated_bid_ask_pair.ask_pb", arrow::uint64()),
+        arrow::field("channel_id", arrow::uint8()),
+        arrow::field("consolidated_bid_ask_pair.bid_px", arrow::decimal128(19, 9)),
+        arrow::field("consolidated_bid_ask_pair.ask_px", arrow::decimal128(19, 9)),
+        arrow::field("consolidated_bid_ask_pair.bid_sz", arrow::uint32()),
+        arrow::field("consolidated_bid_ask_pair.ask_sz", arrow::uint32()),
+        arrow::field("consolidated_bid_ask_pair.bid_pb", arrow::uint16()),
+        arrow::field("consolidated_bid_ask_pair.ask_pb", arrow::uint16()),
     });
 }
+
+// The times written null because no type of the format holds them, counted by column: an unsigned
+// count past the largest signed one, a time of day of a day or more, a date that names no day.
+struct Times {
+    std::array<std::uint64_t, 8> unrepresentable{};
+
+    void report(std::FILE* out) const {
+        if (unrepresentable[0] > 0) { std::fprintf(out, "ts_recv: %llu values written null, not representable as an instant in nanoseconds\n", static_cast<unsigned long long>(unrepresentable[0])); }
+        if (unrepresentable[1] > 0) { std::fprintf(out, "expiration: %llu values written null, not representable as an instant in nanoseconds\n", static_cast<unsigned long long>(unrepresentable[1])); }
+        if (unrepresentable[2] > 0) { std::fprintf(out, "activation: %llu values written null, not representable as an instant in nanoseconds\n", static_cast<unsigned long long>(unrepresentable[2])); }
+        if (unrepresentable[3] > 0) { std::fprintf(out, "trading_reference_date: %llu values written null, not representable as a date\n", static_cast<unsigned long long>(unrepresentable[3])); }
+        if (unrepresentable[4] > 0) { std::fprintf(out, "auction_time: %llu values written null, not representable as an instant in nanoseconds\n", static_cast<unsigned long long>(unrepresentable[4])); }
+        if (unrepresentable[5] > 0) { std::fprintf(out, "start_ts: %llu values written null, not representable as an instant in nanoseconds\n", static_cast<unsigned long long>(unrepresentable[5])); }
+        if (unrepresentable[6] > 0) { std::fprintf(out, "end_ts: %llu values written null, not representable as an instant in nanoseconds\n", static_cast<unsigned long long>(unrepresentable[6])); }
+        if (unrepresentable[7] > 0) { std::fprintf(out, "ts_ref: %llu values written null, not representable as an instant in nanoseconds\n", static_cast<unsigned long long>(unrepresentable[7])); }
+    }
+};
 
 // One table of every message read, written out as Parquet when it is finished.
 class Table {
@@ -220,7 +242,7 @@ class Table {
         column_3_.append(dbn_normalized::side::to_string(message.fields.side.get().value()));
         column_4_.append(message.fields.flags.get().value());
         column_5_.append(message.fields.depth.get().value());
-        if (const auto value = message.fields.ts_recv.get(); value.has_value()) { column_6_.append(*value); } else { column_6_.null(); }
+        if (const auto value = message.fields.ts_recv.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { column_6_.append(*time); } else { ++times_.unrepresentable[0]; column_6_.null(); } } else { column_6_.null(); }
         column_7_.append(message.fields.ts_in_delta.get().value());
         column_8_.append(message.fields.sequence.get().value());
         column_9_.null();
@@ -407,7 +429,7 @@ class Table {
         column_3_.append(dbn_normalized::side::to_string(message.fields.side.get().value()));
         column_4_.append(message.fields.flags.get().value());
         column_5_.append(message.fields.depth.get().value());
-        if (const auto value = message.fields.ts_recv.get(); value.has_value()) { column_6_.append(*value); } else { column_6_.null(); }
+        if (const auto value = message.fields.ts_recv.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { column_6_.append(*time); } else { ++times_.unrepresentable[0]; column_6_.null(); } } else { column_6_.null(); }
         column_7_.append(message.fields.ts_in_delta.get().value());
         column_8_.append(message.fields.sequence.get().value());
         if (const auto value = message.fields.bid_ask_pair.bid_px.get(); value.has_value()) { column_9_.append(*value); } else { column_9_.null(); }
@@ -594,7 +616,7 @@ class Table {
         column_3_.append(dbn_normalized::side::to_string(message.fields.side.get().value()));
         column_4_.append(message.fields.flags.get().value());
         column_5_.append(message.fields.depth.get().value());
-        if (const auto value = message.fields.ts_recv.get(); value.has_value()) { column_6_.append(*value); } else { column_6_.null(); }
+        if (const auto value = message.fields.ts_recv.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { column_6_.append(*time); } else { ++times_.unrepresentable[0]; column_6_.null(); } } else { column_6_.null(); }
         column_7_.append(message.fields.ts_in_delta.get().value());
         column_8_.append(message.fields.sequence.get().value());
         if (const auto value = message.fields.bid_ask_pair[0].bid_px.get(); value.has_value()) { column_15_.append(*value); } else { column_15_.null(); }
@@ -962,7 +984,7 @@ class Table {
 
     void append(const dbn_normalized::status_msg& message) {
         message_.append("StatusMsg");
-        if (const auto value = message.fields.ts_recv.get(); value.has_value()) { column_6_.append(*value); } else { column_6_.null(); }
+        if (const auto value = message.fields.ts_recv.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { column_6_.append(*time); } else { ++times_.unrepresentable[0]; column_6_.null(); } } else { column_6_.null(); }
         column_80_.append(dbn_normalized::status_action::to_string(message.fields.status_action.get().value()));
         column_81_.append(dbn_normalized::status_reason::to_string(message.fields.status_reason.get().value()));
         column_82_.append(dbn_normalized::trading_event::to_string(message.fields.trading_event.get().value()));
@@ -1149,11 +1171,11 @@ class Table {
 
     void append(const dbn_normalized::instrument_def_msg& message) {
         message_.append("InstrumentDefMsg");
-        if (const auto value = message.fields.ts_recv.get(); value.has_value()) { column_6_.append(*value); } else { column_6_.null(); }
+        if (const auto value = message.fields.ts_recv.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { column_6_.append(*time); } else { ++times_.unrepresentable[0]; column_6_.null(); } } else { column_6_.null(); }
         if (const auto value = message.fields.min_price_increment.get(); value.has_value()) { column_86_.append(*value); } else { column_86_.null(); }
         if (const auto value = message.fields.display_factor.get(); value.has_value()) { column_87_.append(*value); } else { column_87_.null(); }
-        if (const auto value = message.fields.expiration.get(); value.has_value()) { column_88_.append(*value); } else { column_88_.null(); }
-        if (const auto value = message.fields.activation.get(); value.has_value()) { column_89_.append(*value); } else { column_89_.null(); }
+        if (const auto value = message.fields.expiration.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { column_88_.append(*time); } else { ++times_.unrepresentable[1]; column_88_.null(); } } else { column_88_.null(); }
+        if (const auto value = message.fields.activation.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { column_89_.append(*time); } else { ++times_.unrepresentable[2]; column_89_.null(); } } else { column_89_.null(); }
         if (const auto value = message.fields.high_limit_price.get(); value.has_value()) { column_90_.append(*value); } else { column_90_.null(); }
         if (const auto value = message.fields.low_limit_price.get(); value.has_value()) { column_91_.append(*value); } else { column_91_.null(); }
         if (const auto value = message.fields.max_price_variation.get(); value.has_value()) { column_92_.append(*value); } else { column_92_.null(); }
@@ -1175,7 +1197,7 @@ class Table {
         column_108_.append(message.fields.contract_multiplier.get().value());
         column_109_.append(message.fields.decay_quantity.get().value());
         column_110_.append(message.fields.original_contract_size.get().value());
-        column_111_.append(message.fields.trading_reference_date.get().value());
+        if (const auto value = message.fields.trading_reference_date.get(); value.has_value()) { if (const auto time = omi::times::date_count(value.value()); time.has_value()) { column_111_.append(*time); } else { ++times_.unrepresentable[3]; column_111_.null(); } } else { column_111_.null(); }
         column_112_.append(message.fields.appl_id.get().value());
         column_113_.append(message.fields.maturity_year.get().value());
         column_114_.append(message.fields.decay_start_date.get().value());
@@ -1336,9 +1358,9 @@ class Table {
 
     void append(const dbn_normalized::imbalance_msg& message) {
         message_.append("ImbalanceMsg");
-        if (const auto value = message.fields.ts_recv.get(); value.has_value()) { column_6_.append(*value); } else { column_6_.null(); }
+        if (const auto value = message.fields.ts_recv.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { column_6_.append(*time); } else { ++times_.unrepresentable[0]; column_6_.null(); } } else { column_6_.null(); }
         if (const auto value = message.fields.ref_price.get(); value.has_value()) { column_145_.append(*value); } else { column_145_.null(); }
-        if (const auto value = message.fields.auction_time.get(); value.has_value()) { column_146_.append(*value); } else { column_146_.null(); }
+        if (const auto value = message.fields.auction_time.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { column_146_.append(*time); } else { ++times_.unrepresentable[4]; column_146_.null(); } } else { column_146_.null(); }
         if (const auto value = message.fields.cont_book_clr_price.get(); value.has_value()) { column_147_.append(*value); } else { column_147_.null(); }
         if (const auto value = message.fields.auct_interest_clr_price.get(); value.has_value()) { column_148_.append(*value); } else { column_148_.null(); }
         if (const auto value = message.fields.ssr_filling_price.get(); value.has_value()) { column_149_.append(*value); } else { column_149_.null(); }
@@ -1712,8 +1734,8 @@ class Table {
         message_.append("SymbolMappingMsg");
         column_164_.append(message.fields.stype_in_symbol.get_trimmed().value());
         column_165_.append(message.fields.stype_out_symbol.get_trimmed().value());
-        if (const auto value = message.fields.start_ts.get(); value.has_value()) { column_166_.append(*value); } else { column_166_.null(); }
-        if (const auto value = message.fields.end_ts.get(); value.has_value()) { column_167_.append(*value); } else { column_167_.null(); }
+        if (const auto value = message.fields.start_ts.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { column_166_.append(*time); } else { ++times_.unrepresentable[5]; column_166_.null(); } } else { column_166_.null(); }
+        if (const auto value = message.fields.end_ts.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { column_167_.append(*time); } else { ++times_.unrepresentable[6]; column_167_.null(); } } else { column_167_.null(); }
         column_0_.null();
         column_1_.null();
         column_2_.null();
@@ -2084,8 +2106,8 @@ class Table {
 
     void append(const dbn_normalized::stat_msg& message) {
         message_.append("StatMsg");
-        if (const auto value = message.fields.ts_recv.get(); value.has_value()) { column_6_.append(*value); } else { column_6_.null(); }
-        if (const auto value = message.fields.ts_ref.get(); value.has_value()) { column_169_.append(*value); } else { column_169_.null(); }
+        if (const auto value = message.fields.ts_recv.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { column_6_.append(*time); } else { ++times_.unrepresentable[0]; column_6_.null(); } } else { column_6_.null(); }
+        if (const auto value = message.fields.ts_ref.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { column_169_.append(*time); } else { ++times_.unrepresentable[7]; column_169_.null(); } } else { column_169_.null(); }
         if (const auto value = message.fields.price.get(); value.has_value()) { column_0_.append(*value); } else { column_0_.null(); }
         if (const auto value = message.fields.quantity.get(); value.has_value()) { column_170_.append(*value); } else { column_170_.null(); }
         column_8_.append(message.fields.sequence.get().value());
@@ -2278,7 +2300,7 @@ class Table {
         column_175_.append(message.fields.channel_id.get().value());
         column_2_.append(dbn_normalized::action::to_string(message.fields.action.get().value()));
         column_3_.append(dbn_normalized::side::to_string(message.fields.side.get().value()));
-        if (const auto value = message.fields.ts_recv.get(); value.has_value()) { column_6_.append(*value); } else { column_6_.null(); }
+        if (const auto value = message.fields.ts_recv.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { column_6_.append(*time); } else { ++times_.unrepresentable[0]; column_6_.null(); } } else { column_6_.null(); }
         column_7_.append(message.fields.ts_in_delta.get().value());
         column_8_.append(message.fields.sequence.get().value());
         column_5_.null();
@@ -2463,7 +2485,7 @@ class Table {
         column_2_.append(dbn_normalized::action::to_string(message.fields.action.get().value()));
         column_3_.append(dbn_normalized::side::to_string(message.fields.side.get().value()));
         column_4_.append(message.fields.flags.get().value());
-        if (const auto value = message.fields.ts_recv.get(); value.has_value()) { column_6_.append(*value); } else { column_6_.null(); }
+        if (const auto value = message.fields.ts_recv.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { column_6_.append(*time); } else { ++times_.unrepresentable[0]; column_6_.null(); } } else { column_6_.null(); }
         column_7_.append(message.fields.ts_in_delta.get().value());
         if (const auto value = message.fields.consolidated_bid_ask_pair.bid_px.get(); value.has_value()) { column_176_.append(*value); } else { column_176_.null(); }
         if (const auto value = message.fields.consolidated_bid_ask_pair.ask_px.get(); value.has_value()) { column_177_.append(*value); } else { column_177_.null(); }
@@ -2649,7 +2671,7 @@ class Table {
         column_1_.append(message.fields.size.get().value());
         column_3_.append(dbn_normalized::side::to_string(message.fields.side.get().value()));
         column_4_.append(message.fields.flags.get().value());
-        if (const auto value = message.fields.ts_recv.get(); value.has_value()) { column_6_.append(*value); } else { column_6_.null(); }
+        if (const auto value = message.fields.ts_recv.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { column_6_.append(*time); } else { ++times_.unrepresentable[0]; column_6_.null(); } } else { column_6_.null(); }
         if (const auto value = message.fields.consolidated_bid_ask_pair.bid_px.get(); value.has_value()) { column_176_.append(*value); } else { column_176_.null(); }
         if (const auto value = message.fields.consolidated_bid_ask_pair.ask_px.get(); value.has_value()) { column_177_.append(*value); } else { column_177_.null(); }
         column_178_.append(message.fields.consolidated_bid_ask_pair.bid_sz.get().value());
@@ -2836,7 +2858,7 @@ class Table {
         column_1_.append(message.fields.size.get().value());
         column_3_.append(dbn_normalized::side::to_string(message.fields.side.get().value()));
         column_4_.append(message.fields.flags.get().value());
-        if (const auto value = message.fields.ts_recv.get(); value.has_value()) { column_6_.append(*value); } else { column_6_.null(); }
+        if (const auto value = message.fields.ts_recv.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { column_6_.append(*time); } else { ++times_.unrepresentable[0]; column_6_.null(); } } else { column_6_.null(); }
         column_8_.append(message.fields.sequence.get().value());
         if (const auto value = message.fields.bid_ask_pair.bid_px.get(); value.has_value()) { column_9_.append(*value); } else { column_9_.null(); }
         if (const auto value = message.fields.bid_ask_pair.ask_px.get(); value.has_value()) { column_10_.append(*value); } else { column_10_.null(); }
@@ -3208,89 +3230,93 @@ class Table {
 
     std::int64_t rows() const { return rows_; }
 
+    // The times written null so far because no Arrow type holds them
+    const Times& times() const { return times_; }
+
   private:
     std::shared_ptr<arrow::Schema> schema_;
     std::int64_t rows_ = 0;
+    Times times_{};
     omi::parquet::wide::Text message_{  };
-    omi::parquet::wide::Decimal column_0_{ arrow::decimal128(18, 9) };   // price
-    omi::parquet::wide::Unsigned column_1_{  };   // size
+    omi::parquet::wide::Decimal column_0_{ arrow::decimal128(19, 9) };   // price
+    omi::parquet::wide::Unsigned32 column_1_{  };   // size
     omi::parquet::wide::Text column_2_{  };   // action
     omi::parquet::wide::Text column_3_{  };   // side
-    omi::parquet::wide::Unsigned column_4_{  };   // flags
-    omi::parquet::wide::Unsigned column_5_{  };   // depth
-    omi::parquet::wide::Unsigned column_6_{  };   // ts_recv
-    omi::parquet::wide::Signed column_7_{  };   // ts_in_delta
-    omi::parquet::wide::Unsigned column_8_{  };   // sequence
-    omi::parquet::wide::Decimal column_9_{ arrow::decimal128(18, 9) };   // bid_ask_pair.bid_px
-    omi::parquet::wide::Decimal column_10_{ arrow::decimal128(18, 9) };   // bid_ask_pair.ask_px
-    omi::parquet::wide::Unsigned column_11_{  };   // bid_ask_pair.bid_sz
-    omi::parquet::wide::Unsigned column_12_{  };   // bid_ask_pair.ask_sz
-    omi::parquet::wide::Unsigned column_13_{  };   // bid_ask_pair.bid_ct
-    omi::parquet::wide::Unsigned column_14_{  };   // bid_ask_pair.ask_ct
-    omi::parquet::wide::Decimal column_15_{ arrow::decimal128(18, 9) };   // bid_ask_pair[0].bid_px
-    omi::parquet::wide::Decimal column_16_{ arrow::decimal128(18, 9) };   // bid_ask_pair[1].bid_px
-    omi::parquet::wide::Decimal column_17_{ arrow::decimal128(18, 9) };   // bid_ask_pair[2].bid_px
-    omi::parquet::wide::Decimal column_18_{ arrow::decimal128(18, 9) };   // bid_ask_pair[3].bid_px
-    omi::parquet::wide::Decimal column_19_{ arrow::decimal128(18, 9) };   // bid_ask_pair[4].bid_px
-    omi::parquet::wide::Decimal column_20_{ arrow::decimal128(18, 9) };   // bid_ask_pair[5].bid_px
-    omi::parquet::wide::Decimal column_21_{ arrow::decimal128(18, 9) };   // bid_ask_pair[6].bid_px
-    omi::parquet::wide::Decimal column_22_{ arrow::decimal128(18, 9) };   // bid_ask_pair[7].bid_px
-    omi::parquet::wide::Decimal column_23_{ arrow::decimal128(18, 9) };   // bid_ask_pair[8].bid_px
-    omi::parquet::wide::Decimal column_24_{ arrow::decimal128(18, 9) };   // bid_ask_pair[9].bid_px
-    omi::parquet::wide::Decimal column_25_{ arrow::decimal128(18, 9) };   // bid_ask_pair[0].ask_px
-    omi::parquet::wide::Decimal column_26_{ arrow::decimal128(18, 9) };   // bid_ask_pair[1].ask_px
-    omi::parquet::wide::Decimal column_27_{ arrow::decimal128(18, 9) };   // bid_ask_pair[2].ask_px
-    omi::parquet::wide::Decimal column_28_{ arrow::decimal128(18, 9) };   // bid_ask_pair[3].ask_px
-    omi::parquet::wide::Decimal column_29_{ arrow::decimal128(18, 9) };   // bid_ask_pair[4].ask_px
-    omi::parquet::wide::Decimal column_30_{ arrow::decimal128(18, 9) };   // bid_ask_pair[5].ask_px
-    omi::parquet::wide::Decimal column_31_{ arrow::decimal128(18, 9) };   // bid_ask_pair[6].ask_px
-    omi::parquet::wide::Decimal column_32_{ arrow::decimal128(18, 9) };   // bid_ask_pair[7].ask_px
-    omi::parquet::wide::Decimal column_33_{ arrow::decimal128(18, 9) };   // bid_ask_pair[8].ask_px
-    omi::parquet::wide::Decimal column_34_{ arrow::decimal128(18, 9) };   // bid_ask_pair[9].ask_px
-    omi::parquet::wide::Unsigned column_35_{  };   // bid_ask_pair[0].bid_sz
-    omi::parquet::wide::Unsigned column_36_{  };   // bid_ask_pair[1].bid_sz
-    omi::parquet::wide::Unsigned column_37_{  };   // bid_ask_pair[2].bid_sz
-    omi::parquet::wide::Unsigned column_38_{  };   // bid_ask_pair[3].bid_sz
-    omi::parquet::wide::Unsigned column_39_{  };   // bid_ask_pair[4].bid_sz
-    omi::parquet::wide::Unsigned column_40_{  };   // bid_ask_pair[5].bid_sz
-    omi::parquet::wide::Unsigned column_41_{  };   // bid_ask_pair[6].bid_sz
-    omi::parquet::wide::Unsigned column_42_{  };   // bid_ask_pair[7].bid_sz
-    omi::parquet::wide::Unsigned column_43_{  };   // bid_ask_pair[8].bid_sz
-    omi::parquet::wide::Unsigned column_44_{  };   // bid_ask_pair[9].bid_sz
-    omi::parquet::wide::Unsigned column_45_{  };   // bid_ask_pair[0].ask_sz
-    omi::parquet::wide::Unsigned column_46_{  };   // bid_ask_pair[1].ask_sz
-    omi::parquet::wide::Unsigned column_47_{  };   // bid_ask_pair[2].ask_sz
-    omi::parquet::wide::Unsigned column_48_{  };   // bid_ask_pair[3].ask_sz
-    omi::parquet::wide::Unsigned column_49_{  };   // bid_ask_pair[4].ask_sz
-    omi::parquet::wide::Unsigned column_50_{  };   // bid_ask_pair[5].ask_sz
-    omi::parquet::wide::Unsigned column_51_{  };   // bid_ask_pair[6].ask_sz
-    omi::parquet::wide::Unsigned column_52_{  };   // bid_ask_pair[7].ask_sz
-    omi::parquet::wide::Unsigned column_53_{  };   // bid_ask_pair[8].ask_sz
-    omi::parquet::wide::Unsigned column_54_{  };   // bid_ask_pair[9].ask_sz
-    omi::parquet::wide::Unsigned column_55_{  };   // bid_ask_pair[0].bid_ct
-    omi::parquet::wide::Unsigned column_56_{  };   // bid_ask_pair[1].bid_ct
-    omi::parquet::wide::Unsigned column_57_{  };   // bid_ask_pair[2].bid_ct
-    omi::parquet::wide::Unsigned column_58_{  };   // bid_ask_pair[3].bid_ct
-    omi::parquet::wide::Unsigned column_59_{  };   // bid_ask_pair[4].bid_ct
-    omi::parquet::wide::Unsigned column_60_{  };   // bid_ask_pair[5].bid_ct
-    omi::parquet::wide::Unsigned column_61_{  };   // bid_ask_pair[6].bid_ct
-    omi::parquet::wide::Unsigned column_62_{  };   // bid_ask_pair[7].bid_ct
-    omi::parquet::wide::Unsigned column_63_{  };   // bid_ask_pair[8].bid_ct
-    omi::parquet::wide::Unsigned column_64_{  };   // bid_ask_pair[9].bid_ct
-    omi::parquet::wide::Unsigned column_65_{  };   // bid_ask_pair[0].ask_ct
-    omi::parquet::wide::Unsigned column_66_{  };   // bid_ask_pair[1].ask_ct
-    omi::parquet::wide::Unsigned column_67_{  };   // bid_ask_pair[2].ask_ct
-    omi::parquet::wide::Unsigned column_68_{  };   // bid_ask_pair[3].ask_ct
-    omi::parquet::wide::Unsigned column_69_{  };   // bid_ask_pair[4].ask_ct
-    omi::parquet::wide::Unsigned column_70_{  };   // bid_ask_pair[5].ask_ct
-    omi::parquet::wide::Unsigned column_71_{  };   // bid_ask_pair[6].ask_ct
-    omi::parquet::wide::Unsigned column_72_{  };   // bid_ask_pair[7].ask_ct
-    omi::parquet::wide::Unsigned column_73_{  };   // bid_ask_pair[8].ask_ct
-    omi::parquet::wide::Unsigned column_74_{  };   // bid_ask_pair[9].ask_ct
-    omi::parquet::wide::Decimal column_75_{ arrow::decimal128(18, 9) };   // open
-    omi::parquet::wide::Decimal column_76_{ arrow::decimal128(18, 9) };   // high
-    omi::parquet::wide::Decimal column_77_{ arrow::decimal128(18, 9) };   // low
-    omi::parquet::wide::Decimal column_78_{ arrow::decimal128(18, 9) };   // close
+    omi::parquet::wide::Unsigned8 column_4_{  };   // flags
+    omi::parquet::wide::Unsigned8 column_5_{  };   // depth
+    omi::parquet::wide::Timestamp column_6_{ arrow::timestamp(arrow::TimeUnit::NANO, "UTC") };   // ts_recv
+    omi::parquet::wide::Signed32 column_7_{  };   // ts_in_delta
+    omi::parquet::wide::Unsigned32 column_8_{  };   // sequence
+    omi::parquet::wide::Decimal column_9_{ arrow::decimal128(19, 9) };   // bid_ask_pair.bid_px
+    omi::parquet::wide::Decimal column_10_{ arrow::decimal128(19, 9) };   // bid_ask_pair.ask_px
+    omi::parquet::wide::Unsigned32 column_11_{  };   // bid_ask_pair.bid_sz
+    omi::parquet::wide::Unsigned32 column_12_{  };   // bid_ask_pair.ask_sz
+    omi::parquet::wide::Unsigned32 column_13_{  };   // bid_ask_pair.bid_ct
+    omi::parquet::wide::Unsigned32 column_14_{  };   // bid_ask_pair.ask_ct
+    omi::parquet::wide::Decimal column_15_{ arrow::decimal128(19, 9) };   // bid_ask_pair[0].bid_px
+    omi::parquet::wide::Decimal column_16_{ arrow::decimal128(19, 9) };   // bid_ask_pair[1].bid_px
+    omi::parquet::wide::Decimal column_17_{ arrow::decimal128(19, 9) };   // bid_ask_pair[2].bid_px
+    omi::parquet::wide::Decimal column_18_{ arrow::decimal128(19, 9) };   // bid_ask_pair[3].bid_px
+    omi::parquet::wide::Decimal column_19_{ arrow::decimal128(19, 9) };   // bid_ask_pair[4].bid_px
+    omi::parquet::wide::Decimal column_20_{ arrow::decimal128(19, 9) };   // bid_ask_pair[5].bid_px
+    omi::parquet::wide::Decimal column_21_{ arrow::decimal128(19, 9) };   // bid_ask_pair[6].bid_px
+    omi::parquet::wide::Decimal column_22_{ arrow::decimal128(19, 9) };   // bid_ask_pair[7].bid_px
+    omi::parquet::wide::Decimal column_23_{ arrow::decimal128(19, 9) };   // bid_ask_pair[8].bid_px
+    omi::parquet::wide::Decimal column_24_{ arrow::decimal128(19, 9) };   // bid_ask_pair[9].bid_px
+    omi::parquet::wide::Decimal column_25_{ arrow::decimal128(19, 9) };   // bid_ask_pair[0].ask_px
+    omi::parquet::wide::Decimal column_26_{ arrow::decimal128(19, 9) };   // bid_ask_pair[1].ask_px
+    omi::parquet::wide::Decimal column_27_{ arrow::decimal128(19, 9) };   // bid_ask_pair[2].ask_px
+    omi::parquet::wide::Decimal column_28_{ arrow::decimal128(19, 9) };   // bid_ask_pair[3].ask_px
+    omi::parquet::wide::Decimal column_29_{ arrow::decimal128(19, 9) };   // bid_ask_pair[4].ask_px
+    omi::parquet::wide::Decimal column_30_{ arrow::decimal128(19, 9) };   // bid_ask_pair[5].ask_px
+    omi::parquet::wide::Decimal column_31_{ arrow::decimal128(19, 9) };   // bid_ask_pair[6].ask_px
+    omi::parquet::wide::Decimal column_32_{ arrow::decimal128(19, 9) };   // bid_ask_pair[7].ask_px
+    omi::parquet::wide::Decimal column_33_{ arrow::decimal128(19, 9) };   // bid_ask_pair[8].ask_px
+    omi::parquet::wide::Decimal column_34_{ arrow::decimal128(19, 9) };   // bid_ask_pair[9].ask_px
+    omi::parquet::wide::Unsigned32 column_35_{  };   // bid_ask_pair[0].bid_sz
+    omi::parquet::wide::Unsigned32 column_36_{  };   // bid_ask_pair[1].bid_sz
+    omi::parquet::wide::Unsigned32 column_37_{  };   // bid_ask_pair[2].bid_sz
+    omi::parquet::wide::Unsigned32 column_38_{  };   // bid_ask_pair[3].bid_sz
+    omi::parquet::wide::Unsigned32 column_39_{  };   // bid_ask_pair[4].bid_sz
+    omi::parquet::wide::Unsigned32 column_40_{  };   // bid_ask_pair[5].bid_sz
+    omi::parquet::wide::Unsigned32 column_41_{  };   // bid_ask_pair[6].bid_sz
+    omi::parquet::wide::Unsigned32 column_42_{  };   // bid_ask_pair[7].bid_sz
+    omi::parquet::wide::Unsigned32 column_43_{  };   // bid_ask_pair[8].bid_sz
+    omi::parquet::wide::Unsigned32 column_44_{  };   // bid_ask_pair[9].bid_sz
+    omi::parquet::wide::Unsigned32 column_45_{  };   // bid_ask_pair[0].ask_sz
+    omi::parquet::wide::Unsigned32 column_46_{  };   // bid_ask_pair[1].ask_sz
+    omi::parquet::wide::Unsigned32 column_47_{  };   // bid_ask_pair[2].ask_sz
+    omi::parquet::wide::Unsigned32 column_48_{  };   // bid_ask_pair[3].ask_sz
+    omi::parquet::wide::Unsigned32 column_49_{  };   // bid_ask_pair[4].ask_sz
+    omi::parquet::wide::Unsigned32 column_50_{  };   // bid_ask_pair[5].ask_sz
+    omi::parquet::wide::Unsigned32 column_51_{  };   // bid_ask_pair[6].ask_sz
+    omi::parquet::wide::Unsigned32 column_52_{  };   // bid_ask_pair[7].ask_sz
+    omi::parquet::wide::Unsigned32 column_53_{  };   // bid_ask_pair[8].ask_sz
+    omi::parquet::wide::Unsigned32 column_54_{  };   // bid_ask_pair[9].ask_sz
+    omi::parquet::wide::Unsigned32 column_55_{  };   // bid_ask_pair[0].bid_ct
+    omi::parquet::wide::Unsigned32 column_56_{  };   // bid_ask_pair[1].bid_ct
+    omi::parquet::wide::Unsigned32 column_57_{  };   // bid_ask_pair[2].bid_ct
+    omi::parquet::wide::Unsigned32 column_58_{  };   // bid_ask_pair[3].bid_ct
+    omi::parquet::wide::Unsigned32 column_59_{  };   // bid_ask_pair[4].bid_ct
+    omi::parquet::wide::Unsigned32 column_60_{  };   // bid_ask_pair[5].bid_ct
+    omi::parquet::wide::Unsigned32 column_61_{  };   // bid_ask_pair[6].bid_ct
+    omi::parquet::wide::Unsigned32 column_62_{  };   // bid_ask_pair[7].bid_ct
+    omi::parquet::wide::Unsigned32 column_63_{  };   // bid_ask_pair[8].bid_ct
+    omi::parquet::wide::Unsigned32 column_64_{  };   // bid_ask_pair[9].bid_ct
+    omi::parquet::wide::Unsigned32 column_65_{  };   // bid_ask_pair[0].ask_ct
+    omi::parquet::wide::Unsigned32 column_66_{  };   // bid_ask_pair[1].ask_ct
+    omi::parquet::wide::Unsigned32 column_67_{  };   // bid_ask_pair[2].ask_ct
+    omi::parquet::wide::Unsigned32 column_68_{  };   // bid_ask_pair[3].ask_ct
+    omi::parquet::wide::Unsigned32 column_69_{  };   // bid_ask_pair[4].ask_ct
+    omi::parquet::wide::Unsigned32 column_70_{  };   // bid_ask_pair[5].ask_ct
+    omi::parquet::wide::Unsigned32 column_71_{  };   // bid_ask_pair[6].ask_ct
+    omi::parquet::wide::Unsigned32 column_72_{  };   // bid_ask_pair[7].ask_ct
+    omi::parquet::wide::Unsigned32 column_73_{  };   // bid_ask_pair[8].ask_ct
+    omi::parquet::wide::Unsigned32 column_74_{  };   // bid_ask_pair[9].ask_ct
+    omi::parquet::wide::Decimal column_75_{ arrow::decimal128(19, 9) };   // open
+    omi::parquet::wide::Decimal column_76_{ arrow::decimal128(19, 9) };   // high
+    omi::parquet::wide::Decimal column_77_{ arrow::decimal128(19, 9) };   // low
+    omi::parquet::wide::Decimal column_78_{ arrow::decimal128(19, 9) };   // close
     omi::parquet::wide::Unsigned column_79_{  };   // volume
     omi::parquet::wide::Text column_80_{  };   // status_action
     omi::parquet::wide::Text column_81_{  };   // status_reason
@@ -3298,36 +3324,36 @@ class Table {
     omi::parquet::wide::Text column_83_{  };   // is_trading
     omi::parquet::wide::Text column_84_{  };   // is_quoting
     omi::parquet::wide::Text column_85_{  };   // is_short_sell_restricted
-    omi::parquet::wide::Decimal column_86_{ arrow::decimal128(18, 9) };   // min_price_increment
-    omi::parquet::wide::Decimal column_87_{ arrow::decimal128(18, 9) };   // display_factor
-    omi::parquet::wide::Unsigned column_88_{  };   // expiration
-    omi::parquet::wide::Unsigned column_89_{  };   // activation
-    omi::parquet::wide::Decimal column_90_{ arrow::decimal128(18, 9) };   // high_limit_price
-    omi::parquet::wide::Decimal column_91_{ arrow::decimal128(18, 9) };   // low_limit_price
-    omi::parquet::wide::Decimal column_92_{ arrow::decimal128(18, 9) };   // max_price_variation
-    omi::parquet::wide::Decimal column_93_{ arrow::decimal128(18, 9) };   // trading_reference_price
-    omi::parquet::wide::Decimal column_94_{ arrow::decimal128(18, 9) };   // unit_of_measure_qty
-    omi::parquet::wide::Decimal column_95_{ arrow::decimal128(18, 9) };   // min_price_increment_amount
-    omi::parquet::wide::Decimal column_96_{ arrow::decimal128(18, 9) };   // price_ratio
-    omi::parquet::wide::Signed column_97_{  };   // inst_attrib_value
-    omi::parquet::wide::Unsigned column_98_{  };   // underlying_id
-    omi::parquet::wide::Unsigned column_99_{  };   // raw_instrument_id
-    omi::parquet::wide::Signed column_100_{  };   // market_depth_implied
-    omi::parquet::wide::Signed column_101_{  };   // market_depth
-    omi::parquet::wide::Unsigned column_102_{  };   // market_segment_id
-    omi::parquet::wide::Unsigned column_103_{  };   // max_trade_vol
-    omi::parquet::wide::Signed column_104_{  };   // min_lot_size
-    omi::parquet::wide::Signed column_105_{  };   // min_lot_size_block
-    omi::parquet::wide::Signed column_106_{  };   // min_lot_size_round_lot
-    omi::parquet::wide::Unsigned column_107_{  };   // min_trade_vol
-    omi::parquet::wide::Signed column_108_{  };   // contract_multiplier
-    omi::parquet::wide::Signed column_109_{  };   // decay_quantity
-    omi::parquet::wide::Signed column_110_{  };   // original_contract_size
-    omi::parquet::wide::Unsigned column_111_{  };   // trading_reference_date
-    omi::parquet::wide::Signed column_112_{  };   // appl_id
-    omi::parquet::wide::Unsigned column_113_{  };   // maturity_year
-    omi::parquet::wide::Unsigned column_114_{  };   // decay_start_date
-    omi::parquet::wide::Unsigned column_115_{  };   // channel
+    omi::parquet::wide::Decimal column_86_{ arrow::decimal128(19, 9) };   // min_price_increment
+    omi::parquet::wide::Decimal column_87_{ arrow::decimal128(19, 9) };   // display_factor
+    omi::parquet::wide::Timestamp column_88_{ arrow::timestamp(arrow::TimeUnit::NANO, "UTC") };   // expiration
+    omi::parquet::wide::Timestamp column_89_{ arrow::timestamp(arrow::TimeUnit::NANO, "UTC") };   // activation
+    omi::parquet::wide::Decimal column_90_{ arrow::decimal128(19, 9) };   // high_limit_price
+    omi::parquet::wide::Decimal column_91_{ arrow::decimal128(19, 9) };   // low_limit_price
+    omi::parquet::wide::Decimal column_92_{ arrow::decimal128(19, 9) };   // max_price_variation
+    omi::parquet::wide::Decimal column_93_{ arrow::decimal128(19, 9) };   // trading_reference_price
+    omi::parquet::wide::Decimal column_94_{ arrow::decimal128(19, 9) };   // unit_of_measure_qty
+    omi::parquet::wide::Decimal column_95_{ arrow::decimal128(19, 9) };   // min_price_increment_amount
+    omi::parquet::wide::Decimal column_96_{ arrow::decimal128(19, 9) };   // price_ratio
+    omi::parquet::wide::Signed32 column_97_{  };   // inst_attrib_value
+    omi::parquet::wide::Unsigned32 column_98_{  };   // underlying_id
+    omi::parquet::wide::Unsigned32 column_99_{  };   // raw_instrument_id
+    omi::parquet::wide::Signed32 column_100_{  };   // market_depth_implied
+    omi::parquet::wide::Signed32 column_101_{  };   // market_depth
+    omi::parquet::wide::Unsigned32 column_102_{  };   // market_segment_id
+    omi::parquet::wide::Unsigned32 column_103_{  };   // max_trade_vol
+    omi::parquet::wide::Signed32 column_104_{  };   // min_lot_size
+    omi::parquet::wide::Signed32 column_105_{  };   // min_lot_size_block
+    omi::parquet::wide::Signed32 column_106_{  };   // min_lot_size_round_lot
+    omi::parquet::wide::Unsigned32 column_107_{  };   // min_trade_vol
+    omi::parquet::wide::Signed32 column_108_{  };   // contract_multiplier
+    omi::parquet::wide::Signed32 column_109_{  };   // decay_quantity
+    omi::parquet::wide::Signed32 column_110_{  };   // original_contract_size
+    omi::parquet::wide::Date column_111_{  };   // trading_reference_date
+    omi::parquet::wide::Signed16 column_112_{  };   // appl_id
+    omi::parquet::wide::Unsigned16 column_113_{  };   // maturity_year
+    omi::parquet::wide::Unsigned16 column_114_{  };   // decay_start_date
+    omi::parquet::wide::Unsigned16 column_115_{  };   // channel
     omi::parquet::wide::Text column_116_{  };   // currency
     omi::parquet::wide::Text column_117_{  };   // settl_currency
     omi::parquet::wide::Text column_118_{  };   // secsubtype
@@ -3341,59 +3367,59 @@ class Table {
     omi::parquet::wide::Text column_126_{  };   // underlying
     omi::parquet::wide::Text column_127_{  };   // strike_price_currency
     omi::parquet::wide::Text column_128_{  };   // instrument_class
-    omi::parquet::wide::Decimal column_129_{ arrow::decimal128(18, 9) };   // strike_price
+    omi::parquet::wide::Decimal column_129_{ arrow::decimal128(19, 9) };   // strike_price
     omi::parquet::wide::Text column_130_{  };   // match_algorithm
-    omi::parquet::wide::Unsigned column_131_{  };   // md_security_trading_status
-    omi::parquet::wide::Unsigned column_132_{  };   // main_fraction
-    omi::parquet::wide::Unsigned column_133_{  };   // price_display_format
-    omi::parquet::wide::Unsigned column_134_{  };   // settl_price_type
-    omi::parquet::wide::Unsigned column_135_{  };   // sub_fraction
-    omi::parquet::wide::Unsigned column_136_{  };   // underlying_product
+    omi::parquet::wide::Unsigned8 column_131_{  };   // md_security_trading_status
+    omi::parquet::wide::Unsigned8 column_132_{  };   // main_fraction
+    omi::parquet::wide::Unsigned8 column_133_{  };   // price_display_format
+    omi::parquet::wide::Unsigned8 column_134_{  };   // settl_price_type
+    omi::parquet::wide::Unsigned8 column_135_{  };   // sub_fraction
+    omi::parquet::wide::Unsigned8 column_136_{  };   // underlying_product
     omi::parquet::wide::Text column_137_{  };   // security_update_action
-    omi::parquet::wide::Unsigned column_138_{  };   // maturity_month
-    omi::parquet::wide::Unsigned column_139_{  };   // maturity_day
-    omi::parquet::wide::Unsigned column_140_{  };   // maturity_week
+    omi::parquet::wide::Unsigned8 column_138_{  };   // maturity_month
+    omi::parquet::wide::Unsigned8 column_139_{  };   // maturity_day
+    omi::parquet::wide::Unsigned8 column_140_{  };   // maturity_week
     omi::parquet::wide::Text column_141_{  };   // user_defined_instrument
-    omi::parquet::wide::Signed column_142_{  };   // contract_multiplier_unit
-    omi::parquet::wide::Signed column_143_{  };   // flow_schedule_type
-    omi::parquet::wide::Unsigned column_144_{  };   // tick_rule
-    omi::parquet::wide::Decimal column_145_{ arrow::decimal128(18, 9) };   // ref_price
-    omi::parquet::wide::Unsigned column_146_{  };   // auction_time
-    omi::parquet::wide::Decimal column_147_{ arrow::decimal128(18, 9) };   // cont_book_clr_price
-    omi::parquet::wide::Decimal column_148_{ arrow::decimal128(18, 9) };   // auct_interest_clr_price
-    omi::parquet::wide::Decimal column_149_{ arrow::decimal128(18, 9) };   // ssr_filling_price
-    omi::parquet::wide::Decimal column_150_{ arrow::decimal128(18, 9) };   // ind_match_price
-    omi::parquet::wide::Decimal column_151_{ arrow::decimal128(18, 9) };   // upper_collar
-    omi::parquet::wide::Decimal column_152_{ arrow::decimal128(18, 9) };   // lower_collar
-    omi::parquet::wide::Unsigned column_153_{  };   // paired_qty
-    omi::parquet::wide::Unsigned column_154_{  };   // total_imbalance_qty
-    omi::parquet::wide::Unsigned column_155_{  };   // market_imbalance_qty
-    omi::parquet::wide::Unsigned column_156_{  };   // unpaired_qty
+    omi::parquet::wide::Signed8 column_142_{  };   // contract_multiplier_unit
+    omi::parquet::wide::Signed8 column_143_{  };   // flow_schedule_type
+    omi::parquet::wide::Unsigned8 column_144_{  };   // tick_rule
+    omi::parquet::wide::Decimal column_145_{ arrow::decimal128(19, 9) };   // ref_price
+    omi::parquet::wide::Timestamp column_146_{ arrow::timestamp(arrow::TimeUnit::NANO, "UTC") };   // auction_time
+    omi::parquet::wide::Decimal column_147_{ arrow::decimal128(19, 9) };   // cont_book_clr_price
+    omi::parquet::wide::Decimal column_148_{ arrow::decimal128(19, 9) };   // auct_interest_clr_price
+    omi::parquet::wide::Decimal column_149_{ arrow::decimal128(19, 9) };   // ssr_filling_price
+    omi::parquet::wide::Decimal column_150_{ arrow::decimal128(19, 9) };   // ind_match_price
+    omi::parquet::wide::Decimal column_151_{ arrow::decimal128(19, 9) };   // upper_collar
+    omi::parquet::wide::Decimal column_152_{ arrow::decimal128(19, 9) };   // lower_collar
+    omi::parquet::wide::Unsigned32 column_153_{  };   // paired_qty
+    omi::parquet::wide::Unsigned32 column_154_{  };   // total_imbalance_qty
+    omi::parquet::wide::Unsigned32 column_155_{  };   // market_imbalance_qty
+    omi::parquet::wide::Unsigned32 column_156_{  };   // unpaired_qty
     omi::parquet::wide::Text column_157_{  };   // auction_type
-    omi::parquet::wide::Unsigned column_158_{  };   // auction_status
-    omi::parquet::wide::Unsigned column_159_{  };   // freeze_status
-    omi::parquet::wide::Unsigned column_160_{  };   // num_extensions
+    omi::parquet::wide::Unsigned8 column_158_{  };   // auction_status
+    omi::parquet::wide::Unsigned8 column_159_{  };   // freeze_status
+    omi::parquet::wide::Unsigned8 column_160_{  };   // num_extensions
     omi::parquet::wide::Text column_161_{  };   // unpaired_side
     omi::parquet::wide::Text column_162_{  };   // significant_imbalance
     omi::parquet::wide::Text column_163_{  };   // err
     omi::parquet::wide::Text column_164_{  };   // stype_in_symbol
     omi::parquet::wide::Text column_165_{  };   // stype_out_symbol
-    omi::parquet::wide::Unsigned column_166_{  };   // start_ts
-    omi::parquet::wide::Unsigned column_167_{  };   // end_ts
+    omi::parquet::wide::Timestamp column_166_{ arrow::timestamp(arrow::TimeUnit::NANO, "UTC") };   // start_ts
+    omi::parquet::wide::Timestamp column_167_{ arrow::timestamp(arrow::TimeUnit::NANO, "UTC") };   // end_ts
     omi::parquet::wide::Text column_168_{  };   // msg
-    omi::parquet::wide::Unsigned column_169_{  };   // ts_ref
-    omi::parquet::wide::Signed column_170_{  };   // quantity
+    omi::parquet::wide::Timestamp column_169_{ arrow::timestamp(arrow::TimeUnit::NANO, "UTC") };   // ts_ref
+    omi::parquet::wide::Signed32 column_170_{  };   // quantity
     omi::parquet::wide::Text column_171_{  };   // stat_type
     omi::parquet::wide::Text column_172_{  };   // update_action
-    omi::parquet::wide::Unsigned column_173_{  };   // stat_flags
+    omi::parquet::wide::Unsigned8 column_173_{  };   // stat_flags
     omi::parquet::wide::Unsigned column_174_{  };   // order_id
-    omi::parquet::wide::Unsigned column_175_{  };   // channel_id
-    omi::parquet::wide::Decimal column_176_{ arrow::decimal128(18, 9) };   // consolidated_bid_ask_pair.bid_px
-    omi::parquet::wide::Decimal column_177_{ arrow::decimal128(18, 9) };   // consolidated_bid_ask_pair.ask_px
-    omi::parquet::wide::Unsigned column_178_{  };   // consolidated_bid_ask_pair.bid_sz
-    omi::parquet::wide::Unsigned column_179_{  };   // consolidated_bid_ask_pair.ask_sz
-    omi::parquet::wide::Unsigned column_180_{  };   // consolidated_bid_ask_pair.bid_pb
-    omi::parquet::wide::Unsigned column_181_{  };   // consolidated_bid_ask_pair.ask_pb
+    omi::parquet::wide::Unsigned8 column_175_{  };   // channel_id
+    omi::parquet::wide::Decimal column_176_{ arrow::decimal128(19, 9) };   // consolidated_bid_ask_pair.bid_px
+    omi::parquet::wide::Decimal column_177_{ arrow::decimal128(19, 9) };   // consolidated_bid_ask_pair.ask_px
+    omi::parquet::wide::Unsigned32 column_178_{  };   // consolidated_bid_ask_pair.bid_sz
+    omi::parquet::wide::Unsigned32 column_179_{  };   // consolidated_bid_ask_pair.ask_sz
+    omi::parquet::wide::Unsigned16 column_180_{  };   // consolidated_bid_ask_pair.bid_pb
+    omi::parquet::wide::Unsigned16 column_181_{  };   // consolidated_bid_ask_pair.ask_pb
 };
 
 }

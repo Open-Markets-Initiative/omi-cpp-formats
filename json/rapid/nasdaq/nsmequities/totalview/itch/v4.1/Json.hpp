@@ -5,8 +5,13 @@
 
 #pragma once
 
+#include <array>
+#include <cstdint>
+#include <cstdio>
+
 #include "cpp/advanced/nasdaq/nsmequities/totalview/itch/v4.1/messages/Definitions.hpp"
 #include "json/rapid/Values.hpp"
+#include "json/rapid/Times.hpp"
 
 namespace nasdaq::nsmequities::totalview::itch::v4_1::json::rapid {
 
@@ -17,8 +22,18 @@ namespace itch_totalview = ::nasdaq::nsmequities::totalview::itch::v4_1;
 template <typename Message>
 inline constexpr bool writes = true;
 
+// The times written null because no type of the format holds them, counted by column: an unsigned
+// count past the largest signed one, a time of day of a day or more, a date that names no day.
+struct Times {
+    std::array<std::uint64_t, 1> unrepresentable{};
+
+    void report(std::FILE* out) const {
+        if (unrepresentable[0] > 0) { std::fprintf(out, "second: %llu values written null, not representable as a time of day in seconds\n", static_cast<unsigned long long>(unrepresentable[0])); }
+    }
+};
+
 template <typename Writer>
-void write(Writer& writer, const itch_totalview::debug_packet&) {
+void write(Writer& writer, const itch_totalview::debug_packet&, Times&) {
     writer.StartObject();
     writer.Key("message");
     writer.String("DebugPacket");
@@ -26,7 +41,7 @@ void write(Writer& writer, const itch_totalview::debug_packet&) {
 }
 
 template <typename Writer>
-void write(Writer& writer, const itch_totalview::login_request_packet& message) {
+void write(Writer& writer, const itch_totalview::login_request_packet& message, Times&) {
     writer.StartObject();
     writer.Key("message");
     writer.String("LoginRequestPacket");
@@ -42,7 +57,7 @@ void write(Writer& writer, const itch_totalview::login_request_packet& message) 
 }
 
 template <typename Writer>
-void write(Writer& writer, const itch_totalview::unsequenced_data_packet& message) {
+void write(Writer& writer, const itch_totalview::unsequenced_data_packet& message, Times&) {
     writer.StartObject();
     writer.Key("message");
     writer.String("UnsequencedDataPacket");
@@ -52,7 +67,7 @@ void write(Writer& writer, const itch_totalview::unsequenced_data_packet& messag
 }
 
 template <typename Writer>
-void write(Writer& writer, const itch_totalview::login_accepted_packet& message) {
+void write(Writer& writer, const itch_totalview::login_accepted_packet& message, Times&) {
     writer.StartObject();
     writer.Key("message");
     writer.String("LoginAcceptedPacket");
@@ -64,7 +79,7 @@ void write(Writer& writer, const itch_totalview::login_accepted_packet& message)
 }
 
 template <typename Writer>
-void write(Writer& writer, const itch_totalview::login_rejected_packet& message) {
+void write(Writer& writer, const itch_totalview::login_rejected_packet& message, Times&) {
     writer.StartObject();
     writer.Key("message");
     writer.String("LoginRejectedPacket");
@@ -74,7 +89,7 @@ void write(Writer& writer, const itch_totalview::login_rejected_packet& message)
 }
 
 template <typename Writer>
-void write(Writer& writer, const itch_totalview::sequenced_data_packet& message) {
+void write(Writer& writer, const itch_totalview::sequenced_data_packet& message, Times&) {
     writer.StartObject();
     writer.Key("message");
     writer.String("SequencedDataPacket");
@@ -84,17 +99,17 @@ void write(Writer& writer, const itch_totalview::sequenced_data_packet& message)
 }
 
 template <typename Writer>
-void write(Writer& writer, const itch_totalview::timestamp_message& message) {
+void write(Writer& writer, const itch_totalview::timestamp_message& message, Times& times) {
     writer.StartObject();
     writer.Key("message");
     writer.String("TimestampMessage");
     writer.Key("second");
-    writer.Uint64(static_cast<std::uint64_t>(message.fields.second.get().value()));
+    if (const auto value = message.fields.second.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400LL); time.has_value()) { char shown[omi::times::text_size]; if (const auto size = omi::times::time_of_day_text(shown, *time, 1LL, 0); size > 0) { omi::json::rapid::text(writer, std::string_view{ shown, size }); } else { ++times.unrepresentable[0]; writer.Null(); } } else { ++times.unrepresentable[0]; writer.Null(); } } else { writer.Null(); }
     writer.EndObject();
 }
 
 template <typename Writer>
-void write(Writer& writer, const itch_totalview::system_event_message& message) {
+void write(Writer& writer, const itch_totalview::system_event_message& message, Times&) {
     writer.StartObject();
     writer.Key("message");
     writer.String("SystemEventMessage");
@@ -106,7 +121,7 @@ void write(Writer& writer, const itch_totalview::system_event_message& message) 
 }
 
 template <typename Writer>
-void write(Writer& writer, const itch_totalview::stock_directory_message& message) {
+void write(Writer& writer, const itch_totalview::stock_directory_message& message, Times&) {
     writer.StartObject();
     writer.Key("message");
     writer.String("StockDirectoryMessage");
@@ -126,7 +141,7 @@ void write(Writer& writer, const itch_totalview::stock_directory_message& messag
 }
 
 template <typename Writer>
-void write(Writer& writer, const itch_totalview::stock_trading_action_message& message) {
+void write(Writer& writer, const itch_totalview::stock_trading_action_message& message, Times&) {
     writer.StartObject();
     writer.Key("message");
     writer.String("StockTradingActionMessage");
@@ -142,7 +157,7 @@ void write(Writer& writer, const itch_totalview::stock_trading_action_message& m
 }
 
 template <typename Writer>
-void write(Writer& writer, const itch_totalview::reg_sho_short_sale_price_test_restricted_indicator_message& message) {
+void write(Writer& writer, const itch_totalview::reg_sho_short_sale_price_test_restricted_indicator_message& message, Times&) {
     writer.StartObject();
     writer.Key("message");
     writer.String("RegShoShortSalePriceTestRestrictedIndicatorMessage");
@@ -156,7 +171,7 @@ void write(Writer& writer, const itch_totalview::reg_sho_short_sale_price_test_r
 }
 
 template <typename Writer>
-void write(Writer& writer, const itch_totalview::market_participant_position_message& message) {
+void write(Writer& writer, const itch_totalview::market_participant_position_message& message, Times&) {
     writer.StartObject();
     writer.Key("message");
     writer.String("MarketParticipantPositionMessage");
@@ -176,7 +191,7 @@ void write(Writer& writer, const itch_totalview::market_participant_position_mes
 }
 
 template <typename Writer>
-void write(Writer& writer, const itch_totalview::add_order_message& message) {
+void write(Writer& writer, const itch_totalview::add_order_message& message, Times&) {
     writer.StartObject();
     writer.Key("message");
     writer.String("AddOrderMessage");
@@ -196,7 +211,7 @@ void write(Writer& writer, const itch_totalview::add_order_message& message) {
 }
 
 template <typename Writer>
-void write(Writer& writer, const itch_totalview::add_order_with_mpid_message& message) {
+void write(Writer& writer, const itch_totalview::add_order_with_mpid_message& message, Times&) {
     writer.StartObject();
     writer.Key("message");
     writer.String("AddOrderWithMpidMessage");
@@ -218,7 +233,7 @@ void write(Writer& writer, const itch_totalview::add_order_with_mpid_message& me
 }
 
 template <typename Writer>
-void write(Writer& writer, const itch_totalview::order_executed_message& message) {
+void write(Writer& writer, const itch_totalview::order_executed_message& message, Times&) {
     writer.StartObject();
     writer.Key("message");
     writer.String("OrderExecutedMessage");
@@ -234,7 +249,7 @@ void write(Writer& writer, const itch_totalview::order_executed_message& message
 }
 
 template <typename Writer>
-void write(Writer& writer, const itch_totalview::order_executed_with_price_message& message) {
+void write(Writer& writer, const itch_totalview::order_executed_with_price_message& message, Times&) {
     writer.StartObject();
     writer.Key("message");
     writer.String("OrderExecutedWithPriceMessage");
@@ -254,7 +269,7 @@ void write(Writer& writer, const itch_totalview::order_executed_with_price_messa
 }
 
 template <typename Writer>
-void write(Writer& writer, const itch_totalview::order_cancel_message& message) {
+void write(Writer& writer, const itch_totalview::order_cancel_message& message, Times&) {
     writer.StartObject();
     writer.Key("message");
     writer.String("OrderCancelMessage");
@@ -268,7 +283,7 @@ void write(Writer& writer, const itch_totalview::order_cancel_message& message) 
 }
 
 template <typename Writer>
-void write(Writer& writer, const itch_totalview::order_delete_message& message) {
+void write(Writer& writer, const itch_totalview::order_delete_message& message, Times&) {
     writer.StartObject();
     writer.Key("message");
     writer.String("OrderDeleteMessage");
@@ -280,7 +295,7 @@ void write(Writer& writer, const itch_totalview::order_delete_message& message) 
 }
 
 template <typename Writer>
-void write(Writer& writer, const itch_totalview::order_replace_message& message) {
+void write(Writer& writer, const itch_totalview::order_replace_message& message, Times&) {
     writer.StartObject();
     writer.Key("message");
     writer.String("OrderReplaceMessage");
@@ -298,7 +313,7 @@ void write(Writer& writer, const itch_totalview::order_replace_message& message)
 }
 
 template <typename Writer>
-void write(Writer& writer, const itch_totalview::trade_message& message) {
+void write(Writer& writer, const itch_totalview::trade_message& message, Times&) {
     writer.StartObject();
     writer.Key("message");
     writer.String("TradeMessage");
@@ -320,7 +335,7 @@ void write(Writer& writer, const itch_totalview::trade_message& message) {
 }
 
 template <typename Writer>
-void write(Writer& writer, const itch_totalview::cross_trade_message& message) {
+void write(Writer& writer, const itch_totalview::cross_trade_message& message, Times&) {
     writer.StartObject();
     writer.Key("message");
     writer.String("CrossTradeMessage");
@@ -340,7 +355,7 @@ void write(Writer& writer, const itch_totalview::cross_trade_message& message) {
 }
 
 template <typename Writer>
-void write(Writer& writer, const itch_totalview::broken_trade_message& message) {
+void write(Writer& writer, const itch_totalview::broken_trade_message& message, Times&) {
     writer.StartObject();
     writer.Key("message");
     writer.String("BrokenTradeMessage");
@@ -352,7 +367,7 @@ void write(Writer& writer, const itch_totalview::broken_trade_message& message) 
 }
 
 template <typename Writer>
-void write(Writer& writer, const itch_totalview::net_order_imbalance_indicator_message& message) {
+void write(Writer& writer, const itch_totalview::net_order_imbalance_indicator_message& message, Times&) {
     writer.StartObject();
     writer.Key("message");
     writer.String("NetOrderImbalanceIndicatorMessage");
@@ -380,7 +395,7 @@ void write(Writer& writer, const itch_totalview::net_order_imbalance_indicator_m
 }
 
 template <typename Writer>
-void write(Writer& writer, const itch_totalview::retail_price_improvement_indicator_message& message) {
+void write(Writer& writer, const itch_totalview::retail_price_improvement_indicator_message& message, Times&) {
     writer.StartObject();
     writer.Key("message");
     writer.String("RetailPriceImprovementIndicatorMessage");

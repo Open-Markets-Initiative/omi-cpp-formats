@@ -6,21 +6,24 @@
 #pragma once
 
 #include <array>
+#include <cstdint>
+#include <cstdio>
 #include <string>
 #include <string_view>
 
 #include "cpp/advanced/iex/iexequities/deepplus/iextp/v1.05/messages/Definitions.hpp"
 #include "avro/wide/native/Writer.hpp"
+#include "avro/wide/native/Times.hpp"
 
 namespace iex::iexequities::deepplus::iextp::v1_05::avro::wide::native {
 
 namespace iextp_deepplus = ::iex::iexequities::deepplus::iextp::v1_05;
 
 // The record every message of this protocol is written as, the message's name first.
-inline constexpr std::string_view schema = R"avro({"type":"record","name":"iextp_deepplus","namespace":"iex.iexequities.deepplus.iextp.v1_05","fields":[{"name":"message","type":"string"},{"name":"system_event","type":["null","string"],"default":null},{"name":"timestamp","type":["null","long"],"default":null},{"name":"security_directory_flags","type":["null","long"],"default":null},{"name":"symbol","type":["null","string"],"default":null},{"name":"round_lot_size","type":["null","long"],"default":null},{"name":"adjusted_poc_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":18,"scale":4}],"default":null},{"name":"luld_tier","type":["null","string"],"default":null},{"name":"trading_status","type":["null","string"],"default":null},{"name":"reason","type":["null","string"],"default":null},{"name":"retail_liquidity_indicator","type":["null","string"],"default":null},{"name":"operational_halt_status","type":["null","string"],"default":null},{"name":"short_sale_price_test_status","type":["null","string"],"default":null},{"name":"detail","type":["null","string"],"default":null},{"name":"security_event","type":["null","string"],"default":null},{"name":"side","type":["null","string"],"default":null},{"name":"order_id","type":["null",{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}],"default":null},{"name":"size","type":["null","long"],"default":null},{"name":"price","type":["null",{"type":"bytes","logicalType":"decimal","precision":18,"scale":4}],"default":null},{"name":"modify_flags","type":["null","long"],"default":null},{"name":"order_id_reference","type":["null",{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}],"default":null},{"name":"sale_condition_flags","type":["null","long"],"default":null},{"name":"trade_id","type":["null",{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}],"default":null}]})avro";
+inline constexpr std::string_view schema = R"avro({"type":"record","name":"iextp_deepplus","namespace":"iex.iexequities.deepplus.iextp.v1_05","fields":[{"name":"message","type":"string"},{"name":"system_event","type":["null","string"],"default":null},{"name":"timestamp","type":["null",{"type":"long","logicalType":"timestamp-nanos"}],"default":null},{"name":"security_directory_flags","type":["null","long"],"default":null},{"name":"symbol","type":["null","string"],"default":null},{"name":"round_lot_size","type":["null","long"],"default":null},{"name":"adjusted_poc_price","type":["null",{"type":"bytes","logicalType":"decimal","precision":19,"scale":4}],"default":null},{"name":"luld_tier","type":["null","string"],"default":null},{"name":"trading_status","type":["null","string"],"default":null},{"name":"reason","type":["null","string"],"default":null},{"name":"retail_liquidity_indicator","type":["null","string"],"default":null},{"name":"operational_halt_status","type":["null","string"],"default":null},{"name":"short_sale_price_test_status","type":["null","string"],"default":null},{"name":"detail","type":["null","string"],"default":null},{"name":"security_event","type":["null","string"],"default":null},{"name":"side","type":["null","string"],"default":null},{"name":"order_id","type":["null","long"],"default":null},{"name":"size","type":["null","long"],"default":null},{"name":"price","type":["null",{"type":"bytes","logicalType":"decimal","precision":19,"scale":4}],"default":null},{"name":"modify_flags","type":["null","long"],"default":null},{"name":"order_id_reference","type":["null","long"],"default":null},{"name":"sale_condition_flags","type":["null","long"],"default":null},{"name":"trade_id","type":["null","long"],"default":null}]})avro";
 
 // What each field after the message's name holds, in schema order, as a reader skips it.
-inline constexpr std::array<::omi::avro::native::Kind, 22> kinds{ ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Integer, ::omi::avro::native::Kind::Integer, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Integer, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Integer, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Integer, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Integer, ::omi::avro::native::Kind::Decimal };
+inline constexpr std::array<::omi::avro::native::Kind, 22> kinds{ ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Integer, ::omi::avro::native::Kind::Integer, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Integer, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Text, ::omi::avro::native::Kind::Integer, ::omi::avro::native::Kind::Integer, ::omi::avro::native::Kind::Decimal, ::omi::avro::native::Kind::Integer, ::omi::avro::native::Kind::Integer, ::omi::avro::native::Kind::Integer, ::omi::avro::native::Kind::Integer };
 
 // How a record is read back: the message's name, then past every field after it.
 struct Reader {
@@ -37,10 +40,20 @@ struct Reader {
 template <typename Message>
 inline constexpr bool writes = true;
 
-inline void write(::omi::avro::native::Record& record, const iextp_deepplus::system_event_message& message) {
+// The times written null because no type of the format holds them, counted by column: an unsigned
+// count past the largest signed one, a time of day of a day or more, a date that names no day.
+struct Times {
+    std::array<std::uint64_t, 1> unrepresentable{};
+
+    void report(std::FILE* out) const {
+        if (unrepresentable[0] > 0) { std::fprintf(out, "timestamp: %llu values written null, not representable as an instant in nanoseconds\n", static_cast<unsigned long long>(unrepresentable[0])); }
+    }
+};
+
+inline void write(::omi::avro::native::Record& record, const iextp_deepplus::system_event_message& message, Times& times) {
     record.message("SystemEventMessage");
     record.text(1, iextp_deepplus::system_event::to_string(message.fields.system_event.get().value()));
-    record.integer(2, static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { record.integer(2, static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[0]; record.none(2); } } else { record.none(2); }
     record.none(3);
     record.none(4);
     record.none(5);
@@ -63,10 +76,10 @@ inline void write(::omi::avro::native::Record& record, const iextp_deepplus::sys
     record.none(22);
 }
 
-inline void write(::omi::avro::native::Record& record, const iextp_deepplus::security_directory_message& message) {
+inline void write(::omi::avro::native::Record& record, const iextp_deepplus::security_directory_message& message, Times& times) {
     record.message("SecurityDirectoryMessage");
     record.none(1);
-    record.integer(2, static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { record.integer(2, static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[0]; record.none(2); } } else { record.none(2); }
     record.integer(3, static_cast<std::int64_t>(message.fields.security_directory_flags.get().value()));
     record.text(4, message.fields.symbol.get_trimmed().value());
     record.integer(5, static_cast<std::int64_t>(message.fields.round_lot_size.get().value()));
@@ -89,10 +102,10 @@ inline void write(::omi::avro::native::Record& record, const iextp_deepplus::sec
     record.none(22);
 }
 
-inline void write(::omi::avro::native::Record& record, const iextp_deepplus::trading_status_message& message) {
+inline void write(::omi::avro::native::Record& record, const iextp_deepplus::trading_status_message& message, Times& times) {
     record.message("TradingStatusMessage");
     record.none(1);
-    record.integer(2, static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { record.integer(2, static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[0]; record.none(2); } } else { record.none(2); }
     record.none(3);
     record.text(4, message.fields.symbol.get_trimmed().value());
     record.none(5);
@@ -115,10 +128,10 @@ inline void write(::omi::avro::native::Record& record, const iextp_deepplus::tra
     record.none(22);
 }
 
-inline void write(::omi::avro::native::Record& record, const iextp_deepplus::retail_liquidity_indicator_message& message) {
+inline void write(::omi::avro::native::Record& record, const iextp_deepplus::retail_liquidity_indicator_message& message, Times& times) {
     record.message("RetailLiquidityIndicatorMessage");
     record.none(1);
-    record.integer(2, static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { record.integer(2, static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[0]; record.none(2); } } else { record.none(2); }
     record.none(3);
     record.text(4, message.fields.symbol.get_trimmed().value());
     record.none(5);
@@ -141,10 +154,10 @@ inline void write(::omi::avro::native::Record& record, const iextp_deepplus::ret
     record.none(22);
 }
 
-inline void write(::omi::avro::native::Record& record, const iextp_deepplus::operational_halt_status_message& message) {
+inline void write(::omi::avro::native::Record& record, const iextp_deepplus::operational_halt_status_message& message, Times& times) {
     record.message("OperationalHaltStatusMessage");
     record.none(1);
-    record.integer(2, static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { record.integer(2, static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[0]; record.none(2); } } else { record.none(2); }
     record.none(3);
     record.text(4, message.fields.symbol.get_trimmed().value());
     record.none(5);
@@ -167,10 +180,10 @@ inline void write(::omi::avro::native::Record& record, const iextp_deepplus::ope
     record.none(22);
 }
 
-inline void write(::omi::avro::native::Record& record, const iextp_deepplus::short_sale_price_test_status_message& message) {
+inline void write(::omi::avro::native::Record& record, const iextp_deepplus::short_sale_price_test_status_message& message, Times& times) {
     record.message("ShortSalePriceTestStatusMessage");
     record.none(1);
-    record.integer(2, static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { record.integer(2, static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[0]; record.none(2); } } else { record.none(2); }
     record.none(3);
     record.text(4, message.fields.symbol.get_trimmed().value());
     record.none(5);
@@ -193,10 +206,10 @@ inline void write(::omi::avro::native::Record& record, const iextp_deepplus::sho
     record.none(22);
 }
 
-inline void write(::omi::avro::native::Record& record, const iextp_deepplus::security_event_message& message) {
+inline void write(::omi::avro::native::Record& record, const iextp_deepplus::security_event_message& message, Times& times) {
     record.message("SecurityEventMessage");
     record.none(1);
-    record.integer(2, static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { record.integer(2, static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[0]; record.none(2); } } else { record.none(2); }
     record.none(3);
     record.text(4, message.fields.symbol.get_trimmed().value());
     record.none(5);
@@ -219,10 +232,10 @@ inline void write(::omi::avro::native::Record& record, const iextp_deepplus::sec
     record.none(22);
 }
 
-inline void write(::omi::avro::native::Record& record, const iextp_deepplus::add_order_message& message) {
+inline void write(::omi::avro::native::Record& record, const iextp_deepplus::add_order_message& message, Times& times) {
     record.message("AddOrderMessage");
     record.none(1);
-    record.integer(2, static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { record.integer(2, static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[0]; record.none(2); } } else { record.none(2); }
     record.none(3);
     record.text(4, message.fields.symbol.get_trimmed().value());
     record.none(5);
@@ -236,7 +249,7 @@ inline void write(::omi::avro::native::Record& record, const iextp_deepplus::add
     record.none(13);
     record.none(14);
     record.text(15, iextp_deepplus::side::to_string(message.fields.side.get().value()));
-    record.decimal(16, ::omi::avro::native::whole(message.fields.order_id.get().value()));
+    record.integer(16, static_cast<std::int64_t>(message.fields.order_id.get().value()));
     record.integer(17, static_cast<std::int64_t>(message.fields.size.get().value()));
     record.decimal(18, ::omi::avro::native::whole(message.fields.price.get().value()));
     record.none(19);
@@ -245,10 +258,10 @@ inline void write(::omi::avro::native::Record& record, const iextp_deepplus::add
     record.none(22);
 }
 
-inline void write(::omi::avro::native::Record& record, const iextp_deepplus::order_modify_message& message) {
+inline void write(::omi::avro::native::Record& record, const iextp_deepplus::order_modify_message& message, Times& times) {
     record.message("OrderModifyMessage");
     record.none(1);
-    record.integer(2, static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { record.integer(2, static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[0]; record.none(2); } } else { record.none(2); }
     record.none(3);
     record.text(4, message.fields.symbol.get_trimmed().value());
     record.none(5);
@@ -266,15 +279,15 @@ inline void write(::omi::avro::native::Record& record, const iextp_deepplus::ord
     record.integer(17, static_cast<std::int64_t>(message.fields.size.get().value()));
     record.decimal(18, ::omi::avro::native::whole(message.fields.price.get().value()));
     record.integer(19, static_cast<std::int64_t>(message.fields.modify_flags.get().value()));
-    record.decimal(20, ::omi::avro::native::whole(message.fields.order_id_reference.get().value()));
+    record.integer(20, static_cast<std::int64_t>(message.fields.order_id_reference.get().value()));
     record.none(21);
     record.none(22);
 }
 
-inline void write(::omi::avro::native::Record& record, const iextp_deepplus::order_delete_message& message) {
+inline void write(::omi::avro::native::Record& record, const iextp_deepplus::order_delete_message& message, Times& times) {
     record.message("OrderDeleteMessage");
     record.none(1);
-    record.integer(2, static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { record.integer(2, static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[0]; record.none(2); } } else { record.none(2); }
     record.none(3);
     record.text(4, message.fields.symbol.get_trimmed().value());
     record.none(5);
@@ -292,15 +305,15 @@ inline void write(::omi::avro::native::Record& record, const iextp_deepplus::ord
     record.none(17);
     record.none(18);
     record.none(19);
-    record.decimal(20, ::omi::avro::native::whole(message.fields.order_id_reference.get().value()));
+    record.integer(20, static_cast<std::int64_t>(message.fields.order_id_reference.get().value()));
     record.none(21);
     record.none(22);
 }
 
-inline void write(::omi::avro::native::Record& record, const iextp_deepplus::order_executed_message& message) {
+inline void write(::omi::avro::native::Record& record, const iextp_deepplus::order_executed_message& message, Times& times) {
     record.message("OrderExecutedMessage");
     record.none(1);
-    record.integer(2, static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { record.integer(2, static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[0]; record.none(2); } } else { record.none(2); }
     record.none(3);
     record.text(4, message.fields.symbol.get_trimmed().value());
     record.none(5);
@@ -318,15 +331,15 @@ inline void write(::omi::avro::native::Record& record, const iextp_deepplus::ord
     record.integer(17, static_cast<std::int64_t>(message.fields.size.get().value()));
     record.decimal(18, ::omi::avro::native::whole(message.fields.price.get().value()));
     record.none(19);
-    record.decimal(20, ::omi::avro::native::whole(message.fields.order_id_reference.get().value()));
+    record.integer(20, static_cast<std::int64_t>(message.fields.order_id_reference.get().value()));
     record.integer(21, static_cast<std::int64_t>(message.fields.sale_condition_flags.get().value()));
-    record.decimal(22, ::omi::avro::native::whole(message.fields.trade_id.get().value()));
+    record.integer(22, static_cast<std::int64_t>(message.fields.trade_id.get().value()));
 }
 
-inline void write(::omi::avro::native::Record& record, const iextp_deepplus::trade_message& message) {
+inline void write(::omi::avro::native::Record& record, const iextp_deepplus::trade_message& message, Times& times) {
     record.message("TradeMessage");
     record.none(1);
-    record.integer(2, static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { record.integer(2, static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[0]; record.none(2); } } else { record.none(2); }
     record.none(3);
     record.text(4, message.fields.symbol.get_trimmed().value());
     record.none(5);
@@ -346,13 +359,13 @@ inline void write(::omi::avro::native::Record& record, const iextp_deepplus::tra
     record.none(19);
     record.none(20);
     record.integer(21, static_cast<std::int64_t>(message.fields.sale_condition_flags.get().value()));
-    record.decimal(22, ::omi::avro::native::whole(message.fields.trade_id.get().value()));
+    record.integer(22, static_cast<std::int64_t>(message.fields.trade_id.get().value()));
 }
 
-inline void write(::omi::avro::native::Record& record, const iextp_deepplus::trade_break_message& message) {
+inline void write(::omi::avro::native::Record& record, const iextp_deepplus::trade_break_message& message, Times& times) {
     record.message("TradeBreakMessage");
     record.none(1);
-    record.integer(2, static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { record.integer(2, static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[0]; record.none(2); } } else { record.none(2); }
     record.none(3);
     record.text(4, message.fields.symbol.get_trimmed().value());
     record.none(5);
@@ -372,13 +385,13 @@ inline void write(::omi::avro::native::Record& record, const iextp_deepplus::tra
     record.none(19);
     record.none(20);
     record.integer(21, static_cast<std::int64_t>(message.fields.sale_condition_flags.get().value()));
-    record.decimal(22, ::omi::avro::native::whole(message.fields.trade_id.get().value()));
+    record.integer(22, static_cast<std::int64_t>(message.fields.trade_id.get().value()));
 }
 
-inline void write(::omi::avro::native::Record& record, const iextp_deepplus::clear_book_message& message) {
+inline void write(::omi::avro::native::Record& record, const iextp_deepplus::clear_book_message& message, Times& times) {
     record.message("ClearBookMessage");
     record.none(1);
-    record.integer(2, static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { record.integer(2, static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[0]; record.none(2); } } else { record.none(2); }
     record.none(3);
     record.text(4, message.fields.symbol.get_trimmed().value());
     record.none(5);

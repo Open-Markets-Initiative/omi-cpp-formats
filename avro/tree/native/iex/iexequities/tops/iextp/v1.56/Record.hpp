@@ -5,20 +5,23 @@
 
 #pragma once
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
+#include <cstdio>
 #include <string>
 #include <string_view>
 
 #include "cpp/advanced/iex/iexequities/tops/iextp/v1.56/messages/Definitions.hpp"
 #include "avro/tree/native/Writer.hpp"
+#include "avro/tree/native/Times.hpp"
 
 namespace iex::iexequities::tops::iextp::v1_56::avro::tree::native {
 
 namespace iextp_tops = ::iex::iexequities::tops::iextp::v1_56;
 
 // The union of every message's record, each the branch of its position.
-inline constexpr std::string_view schema = R"avro([{"type":"record","name":"QuoteUpdateMessage","namespace":"iex.iexequities.tops.iextp.v1_56","fields":[{"name":"quote_update_flags","type":"long"},{"name":"timestamp","type":"long"},{"name":"symbol","type":"string"},{"name":"bid_size","type":"long"},{"name":"bid_price","type":{"type":"bytes","logicalType":"decimal","precision":18,"scale":4}},{"name":"ask_price","type":{"type":"bytes","logicalType":"decimal","precision":18,"scale":4}},{"name":"ask_size","type":"long"}]},{"type":"record","name":"TradeReportMessage","namespace":"iex.iexequities.tops.iextp.v1_56","fields":[{"name":"sale_condition_flags","type":"long"},{"name":"timestamp","type":"long"},{"name":"symbol","type":"string"},{"name":"size","type":"long"},{"name":"price","type":{"type":"bytes","logicalType":"decimal","precision":18,"scale":4}},{"name":"trade_id","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}}]},{"type":"record","name":"TradeBreakMessage","namespace":"iex.iexequities.tops.iextp.v1_56","fields":[{"name":"sale_condition_flags","type":"long"},{"name":"timestamp","type":"long"},{"name":"symbol","type":"string"},{"name":"size","type":"long"},{"name":"price","type":{"type":"bytes","logicalType":"decimal","precision":18,"scale":4}},{"name":"trade_id","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}}]}])avro";
+inline constexpr std::string_view schema = R"avro([{"type":"record","name":"QuoteUpdateMessage","namespace":"iex.iexequities.tops.iextp.v1_56","fields":[{"name":"quote_update_flags","type":"long"},{"name":"timestamp","type":["null",{"type":"long","logicalType":"timestamp-nanos"}],"default":null},{"name":"symbol","type":"string"},{"name":"bid_size","type":"long"},{"name":"bid_price","type":{"type":"bytes","logicalType":"decimal","precision":19,"scale":4}},{"name":"ask_price","type":{"type":"bytes","logicalType":"decimal","precision":19,"scale":4}},{"name":"ask_size","type":"long"}]},{"type":"record","name":"TradeReportMessage","namespace":"iex.iexequities.tops.iextp.v1_56","fields":[{"name":"sale_condition_flags","type":"long"},{"name":"timestamp","type":["null",{"type":"long","logicalType":"timestamp-nanos"}],"default":null},{"name":"symbol","type":"string"},{"name":"size","type":"long"},{"name":"price","type":{"type":"bytes","logicalType":"decimal","precision":19,"scale":4}},{"name":"trade_id","type":"long"}]},{"type":"record","name":"TradeBreakMessage","namespace":"iex.iexequities.tops.iextp.v1_56","fields":[{"name":"sale_condition_flags","type":"long"},{"name":"timestamp","type":["null",{"type":"long","logicalType":"timestamp-nanos"}],"default":null},{"name":"symbol","type":"string"},{"name":"size","type":"long"},{"name":"price","type":{"type":"bytes","logicalType":"decimal","precision":19,"scale":4}},{"name":"trade_id","type":"long"}]}])avro";
 
 // How a record is read back: its branch names its message, and every value it holds is read past.
 struct Reader {
@@ -27,7 +30,7 @@ struct Reader {
         switch (decoder.take_long()) {
             case 0: {
                 decoder.pass(::omi::avro::native::Kind::Integer);
-                decoder.pass(::omi::avro::native::Kind::Integer);
+                if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Integer); }
                 decoder.pass(::omi::avro::native::Kind::Text);
                 decoder.pass(::omi::avro::native::Kind::Integer);
                 decoder.pass(::omi::avro::native::Kind::Decimal);
@@ -37,20 +40,20 @@ struct Reader {
             }
             case 1: {
                 decoder.pass(::omi::avro::native::Kind::Integer);
-                decoder.pass(::omi::avro::native::Kind::Integer);
+                if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Integer); }
                 decoder.pass(::omi::avro::native::Kind::Text);
                 decoder.pass(::omi::avro::native::Kind::Integer);
                 decoder.pass(::omi::avro::native::Kind::Decimal);
-                decoder.pass(::omi::avro::native::Kind::Decimal);
+                decoder.pass(::omi::avro::native::Kind::Integer);
                 return "TradeReportMessage";
             }
             case 2: {
                 decoder.pass(::omi::avro::native::Kind::Integer);
-                decoder.pass(::omi::avro::native::Kind::Integer);
+                if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Integer); }
                 decoder.pass(::omi::avro::native::Kind::Text);
                 decoder.pass(::omi::avro::native::Kind::Integer);
                 decoder.pass(::omi::avro::native::Kind::Decimal);
-                decoder.pass(::omi::avro::native::Kind::Decimal);
+                decoder.pass(::omi::avro::native::Kind::Integer);
                 return "TradeBreakMessage";
             }
             default:
@@ -65,10 +68,22 @@ struct Reader {
 template <typename Message>
 inline constexpr bool writes = true;
 
-inline void write(::omi::avro::native::Record& record, const iextp_tops::quote_update_message& message) {
+// The times written null because no type of the format holds them, counted by column: an unsigned
+// count past the largest signed one, a time of day of a day or more, a date that names no day.
+struct Times {
+    std::array<std::uint64_t, 3> unrepresentable{};
+
+    void report(std::FILE* out) const {
+        if (unrepresentable[0] > 0) { std::fprintf(out, "QuoteUpdateMessage.timestamp: %llu values written null, not representable as an instant in nanoseconds\n", static_cast<unsigned long long>(unrepresentable[0])); }
+        if (unrepresentable[1] > 0) { std::fprintf(out, "TradeReportMessage.timestamp: %llu values written null, not representable as an instant in nanoseconds\n", static_cast<unsigned long long>(unrepresentable[1])); }
+        if (unrepresentable[2] > 0) { std::fprintf(out, "TradeBreakMessage.timestamp: %llu values written null, not representable as an instant in nanoseconds\n", static_cast<unsigned long long>(unrepresentable[2])); }
+    }
+};
+
+inline void write(::omi::avro::native::Record& record, const iextp_tops::quote_update_message& message, Times& times) {
     auto root = record.value().branch(0);
     root.field(0).integer(static_cast<std::int64_t>(message.fields.quote_update_flags.get().value()));
-    root.field(1).integer(static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { root.field(1).some().integer(static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[0]; root.field(1).none(); } } else { root.field(1).none(); }
     root.field(2).text(message.fields.symbol.get_trimmed().value());
     root.field(3).integer(static_cast<std::int64_t>(message.fields.bid_size.get().value()));
     root.field(4).decimal(::omi::avro::native::whole(message.fields.bid_price.get().value()));
@@ -76,24 +91,24 @@ inline void write(::omi::avro::native::Record& record, const iextp_tops::quote_u
     root.field(6).integer(static_cast<std::int64_t>(message.fields.ask_size.get().value()));
 }
 
-inline void write(::omi::avro::native::Record& record, const iextp_tops::trade_report_message& message) {
+inline void write(::omi::avro::native::Record& record, const iextp_tops::trade_report_message& message, Times& times) {
     auto root = record.value().branch(1);
     root.field(0).integer(static_cast<std::int64_t>(message.fields.sale_condition_flags.get().value()));
-    root.field(1).integer(static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { root.field(1).some().integer(static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[1]; root.field(1).none(); } } else { root.field(1).none(); }
     root.field(2).text(message.fields.symbol.get_trimmed().value());
     root.field(3).integer(static_cast<std::int64_t>(message.fields.size.get().value()));
     root.field(4).decimal(::omi::avro::native::whole(message.fields.price.get().value()));
-    root.field(5).decimal(::omi::avro::native::whole(message.fields.trade_id.get().value()));
+    root.field(5).integer(static_cast<std::int64_t>(message.fields.trade_id.get().value()));
 }
 
-inline void write(::omi::avro::native::Record& record, const iextp_tops::trade_break_message& message) {
+inline void write(::omi::avro::native::Record& record, const iextp_tops::trade_break_message& message, Times& times) {
     auto root = record.value().branch(2);
     root.field(0).integer(static_cast<std::int64_t>(message.fields.sale_condition_flags.get().value()));
-    root.field(1).integer(static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::count(value.value(), 1LL, 1LL, 0LL); time.has_value()) { root.field(1).some().integer(static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[2]; root.field(1).none(); } } else { root.field(1).none(); }
     root.field(2).text(message.fields.symbol.get_trimmed().value());
     root.field(3).integer(static_cast<std::int64_t>(message.fields.size.get().value()));
     root.field(4).decimal(::omi::avro::native::whole(message.fields.price.get().value()));
-    root.field(5).decimal(::omi::avro::native::whole(message.fields.trade_id.get().value()));
+    root.field(5).integer(static_cast<std::int64_t>(message.fields.trade_id.get().value()));
 }
 
 }

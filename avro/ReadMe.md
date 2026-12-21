@@ -6,8 +6,8 @@ Each directory below holds one way of writing `avro`, with a ReadMe showing how 
 
 | Format | Description | Protocols | Generated Lines |
 | --- | --- | ---: | ---: |
-| [wide avro (native)](wide/native) | Every message as one wide record of the values any message holds, written without an Avro library. It needs nothing beyond the compiler. | 25 | 31,842 |
-| [wide avro (c)](wide/c) | Every message as one wide record of the values any message holds, written through Apache Avro's C library. It needs `libavro-dev` (on Ubuntu). | 25 | 31,760 |
-| [tree avro (native)](tree/native) | Every message as a record of its own, holding what it holds as the model declares it, written without an Avro library. It needs nothing beyond the compiler. | 25 | 11,181 |
-| [tree avro (c)](tree/c) | Every message as a record of its own, holding what it holds as the model declares it, written through Apache Avro's C library. It needs `libavro-dev` (on Ubuntu). | 25 | 11,099 |
+| [wide avro (native)](wide/native) | Every message as one wide record of the values any message holds, written without an Avro library. It needs nothing beyond the compiler. | 25 | 32,511 |
+| [wide avro (c)](wide/c) | Every message as one wide record of the values any message holds, written through Apache Avro's C library. It needs `libavro-dev` (on Ubuntu). | 25 | 32,430 |
+| [tree avro (native)](tree/native) | Every message as a record of its own, holding what it holds as the model declares it, written without an Avro library. It needs nothing beyond the compiler. | 25 | 12,153 |
+| [tree avro (c)](tree/c) | Every message as a record of its own, holding what it holds as the model declares it, written through Apache Avro's C library. It needs `libavro-dev` (on Ubuntu). | 25 | 12,072 |
 

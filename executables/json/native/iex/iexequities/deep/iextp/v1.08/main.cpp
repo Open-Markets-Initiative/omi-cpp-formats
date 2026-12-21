@@ -22,6 +22,7 @@ namespace {
 // The handler the session layer dispatches into: each message becomes one line of JSON.
 struct Lines {
     std::FILE* out;
+    protocol::json::native::Times times{};
     std::string line{};
     std::uint64_t messages = 0;
 
@@ -34,7 +35,7 @@ struct Lines {
         if constexpr (protocol::json::native::writes<Message>) {
             line.clear();
             omi::json::native::Writer writer{ line };
-            protocol::json::native::write(writer, message);
+            protocol::json::native::write(writer, message, times);
             line.push_back('\n');
             std::fwrite(line.data(), 1, line.size(), out);
             ++messages;
@@ -74,5 +75,6 @@ int main(int argc, char** argv) {
     if (out != stdout) { std::fclose(out); }
 
     std::fprintf(stderr, "wrote %llu messages\n", static_cast<unsigned long long>(lines.messages));
+    lines.times.report(stderr);
     return 0;
 }

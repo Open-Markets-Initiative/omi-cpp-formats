@@ -5,8 +5,13 @@
 
 #pragma once
 
+#include <array>
+#include <cstdint>
+#include <cstdio>
+
 #include "cpp/advanced/nasdaq/nsmequities/totalview/itch/v4.1/messages/Definitions.hpp"
 #include "parquet/wide/Table.hpp"
+#include "parquet/wide/Times.hpp"
 
 namespace nasdaq::nsmequities::totalview::itch::v4_1::parquet::wide {
 
@@ -30,13 +35,13 @@ inline std::shared_ptr<arrow::Schema> schema() {
         arrow::field("accepted_sequence_number", arrow::utf8()),
         arrow::field("reject_reason_code", arrow::utf8()),
         arrow::field("sequenced_message_type", arrow::utf8()),
-        arrow::field("second", arrow::uint64()),
-        arrow::field("nanoseconds", arrow::uint64()),
+        arrow::field("second", arrow::time32(arrow::TimeUnit::SECOND), true, arrow::key_value_metadata({ "timezone", "epoch" }, { "America/New_York", "Midnight" })),
+        arrow::field("nanoseconds", arrow::uint32()),
         arrow::field("event_code", arrow::utf8()),
         arrow::field("stock", arrow::utf8()),
         arrow::field("market_category", arrow::utf8()),
         arrow::field("financial_status_indicator", arrow::utf8()),
-        arrow::field("round_lot_size", arrow::uint64()),
+        arrow::field("round_lot_size", arrow::uint32()),
         arrow::field("round_lots_only", arrow::utf8()),
         arrow::field("trading_state", arrow::utf8()),
         arrow::field("reason", arrow::utf8()),
@@ -47,14 +52,14 @@ inline std::shared_ptr<arrow::Schema> schema() {
         arrow::field("market_participant_state", arrow::utf8()),
         arrow::field("order_reference_number", arrow::uint64()),
         arrow::field("side", arrow::utf8()),
-        arrow::field("shares", arrow::uint64()),
+        arrow::field("shares", arrow::uint32()),
         arrow::field("price", arrow::decimal128(10, 4)),
         arrow::field("attribution", arrow::utf8()),
-        arrow::field("executed_shares", arrow::uint64()),
+        arrow::field("executed_shares", arrow::uint32()),
         arrow::field("match_number", arrow::uint64()),
         arrow::field("printable", arrow::utf8()),
         arrow::field("execution_price", arrow::decimal128(10, 4)),
-        arrow::field("canceled_shares", arrow::uint64()),
+        arrow::field("canceled_shares", arrow::uint32()),
         arrow::field("original_order_reference_number", arrow::uint64()),
         arrow::field("new_order_reference_number", arrow::uint64()),
         arrow::field("cross_shares", arrow::uint64()),
@@ -70,6 +75,16 @@ inline std::shared_ptr<arrow::Schema> schema() {
         arrow::field("interest_flag", arrow::utf8()),
     });
 }
+
+// The times written null because no type of the format holds them, counted by column: an unsigned
+// count past the largest signed one, a time of day of a day or more, a date that names no day.
+struct Times {
+    std::array<std::uint64_t, 1> unrepresentable{};
+
+    void report(std::FILE* out) const {
+        if (unrepresentable[0] > 0) { std::fprintf(out, "second: %llu values written null, not representable as a time of day in seconds\n", static_cast<unsigned long long>(unrepresentable[0])); }
+    }
+};
 
 // One table of every message read, written out as Parquet when it is finished.
 class Table {
@@ -391,7 +406,7 @@ class Table {
 
     void append(const itch_totalview::timestamp_message& message) {
         message_.append("TimestampMessage");
-        column_9_.append(message.fields.second.get().value());
+        if (const auto value = message.fields.second.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400LL); time.has_value()) { column_9_.append(*time); } else { ++times_.unrepresentable[0]; column_9_.null(); } } else { column_9_.null(); }
         column_0_.null();
         column_1_.null();
         column_2_.null();
@@ -1381,9 +1396,13 @@ class Table {
 
     std::int64_t rows() const { return rows_; }
 
+    // The times written null so far because no Arrow type holds them
+    const Times& times() const { return times_; }
+
   private:
     std::shared_ptr<arrow::Schema> schema_;
     std::int64_t rows_ = 0;
+    Times times_{};
     omi::parquet::wide::Text message_{  };
     omi::parquet::wide::Text column_0_{  };   // username
     omi::parquet::wide::Text column_1_{  };   // password
@@ -1394,13 +1413,13 @@ class Table {
     omi::parquet::wide::Text column_6_{  };   // accepted_sequence_number
     omi::parquet::wide::Text column_7_{  };   // reject_reason_code
     omi::parquet::wide::Text column_8_{  };   // sequenced_message_type
-    omi::parquet::wide::Unsigned column_9_{  };   // second
-    omi::parquet::wide::Unsigned column_10_{  };   // nanoseconds
+    omi::parquet::wide::TimeOfDay32 column_9_{ arrow::time32(arrow::TimeUnit::SECOND) };   // second
+    omi::parquet::wide::Unsigned32 column_10_{  };   // nanoseconds
     omi::parquet::wide::Text column_11_{  };   // event_code
     omi::parquet::wide::Text column_12_{  };   // stock
     omi::parquet::wide::Text column_13_{  };   // market_category
     omi::parquet::wide::Text column_14_{  };   // financial_status_indicator
-    omi::parquet::wide::Unsigned column_15_{  };   // round_lot_size
+    omi::parquet::wide::Unsigned32 column_15_{  };   // round_lot_size
     omi::parquet::wide::Text column_16_{  };   // round_lots_only
     omi::parquet::wide::Text column_17_{  };   // trading_state
     omi::parquet::wide::Text column_18_{  };   // reason
@@ -1411,14 +1430,14 @@ class Table {
     omi::parquet::wide::Text column_23_{  };   // market_participant_state
     omi::parquet::wide::Unsigned column_24_{  };   // order_reference_number
     omi::parquet::wide::Text column_25_{  };   // side
-    omi::parquet::wide::Unsigned column_26_{  };   // shares
+    omi::parquet::wide::Unsigned32 column_26_{  };   // shares
     omi::parquet::wide::Decimal column_27_{ arrow::decimal128(10, 4) };   // price
     omi::parquet::wide::Text column_28_{  };   // attribution
-    omi::parquet::wide::Unsigned column_29_{  };   // executed_shares
+    omi::parquet::wide::Unsigned32 column_29_{  };   // executed_shares
     omi::parquet::wide::Unsigned column_30_{  };   // match_number
     omi::parquet::wide::Text column_31_{  };   // printable
     omi::parquet::wide::Decimal column_32_{ arrow::decimal128(10, 4) };   // execution_price
-    omi::parquet::wide::Unsigned column_33_{  };   // canceled_shares
+    omi::parquet::wide::Unsigned32 column_33_{  };   // canceled_shares
     omi::parquet::wide::Unsigned column_34_{  };   // original_order_reference_number
     omi::parquet::wide::Unsigned column_35_{  };   // new_order_reference_number
     omi::parquet::wide::Unsigned column_36_{  };   // cross_shares

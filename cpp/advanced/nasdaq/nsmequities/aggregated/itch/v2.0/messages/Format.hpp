@@ -18,6 +18,8 @@
 #include "NetOrderImbalanceIndicatorMessage.hpp"
 #include "RetailPriceImprovementIndicatorMessage.hpp"
 #include "DirectListingWithCapitalRaisePriceDiscoveryMessage.hpp"
+#include "../structs/PacketHeader.hpp"
+#include "../structs/MessageHeader.hpp"
 
 namespace nasdaq::nsmequities::aggregated::itch::v2_0 {
 

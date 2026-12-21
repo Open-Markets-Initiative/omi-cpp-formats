@@ -54,6 +54,7 @@ struct Checker {
     std::string expected;
     rapidjson::StringBuffer buffer{};
     rapidjson::Writer<rapidjson::StringBuffer> writer{ buffer };
+    protocol::json::rapid::Times times{};
     std::size_t messages = 0;
     std::size_t matched = 0;
     std::size_t invalid = 0;
@@ -67,7 +68,7 @@ struct Checker {
         if constexpr (protocol::json::rapid::writes<Message>) {
             buffer.Clear();
             writer.Reset(buffer);
-            protocol::json::rapid::write(writer, message);
+            protocol::json::rapid::write(writer, message, times);
             const std::string_view line{ buffer.GetString(), buffer.GetSize() };
             ++messages;
 

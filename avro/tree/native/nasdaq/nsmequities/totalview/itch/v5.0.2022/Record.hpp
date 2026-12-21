@@ -5,20 +5,23 @@
 
 #pragma once
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
+#include <cstdio>
 #include <string>
 #include <string_view>
 
 #include "cpp/advanced/nasdaq/nsmequities/totalview/itch/v5.0.2022/messages/Definitions.hpp"
 #include "avro/tree/native/Writer.hpp"
+#include "avro/tree/native/Times.hpp"
 
 namespace nasdaq::nsmequities::totalview::itch::v5_0_2022::avro::tree::native {
 
 namespace itch_totalview = ::nasdaq::nsmequities::totalview::itch::v5_0_2022;
 
 // The union of every message's record, each the branch of its position.
-inline constexpr std::string_view schema = R"avro([{"type":"record","name":"DebugPacket","namespace":"nasdaq.nsmequities.totalview.itch.v5_0_2022","fields":[{"name":"debug_text","type":"string"}]},{"type":"record","name":"LoginRequestPacket","namespace":"nasdaq.nsmequities.totalview.itch.v5_0_2022","fields":[{"name":"username","type":"string"},{"name":"password","type":"string"},{"name":"requested_session","type":"string"},{"name":"requested_sequence_number","type":"string"}]},{"type":"record","name":"UnsequencedDataPacket","namespace":"nasdaq.nsmequities.totalview.itch.v5_0_2022","fields":[{"name":"unsequenced_message_type","type":"string"},{"name":"unsequenced_message","type":"bytes"}]},{"type":"record","name":"LoginAcceptedPacket","namespace":"nasdaq.nsmequities.totalview.itch.v5_0_2022","fields":[{"name":"accepted_session","type":"string"},{"name":"accepted_sequence_number","type":"string"}]},{"type":"record","name":"LoginRejectedPacket","namespace":"nasdaq.nsmequities.totalview.itch.v5_0_2022","fields":[{"name":"reject_reason_code","type":"string"}]},{"type":"record","name":"SequencedDataPacket","namespace":"nasdaq.nsmequities.totalview.itch.v5_0_2022","fields":[{"name":"sequenced_message_type","type":"string"}]},{"type":"record","name":"SystemEventMessage","namespace":"nasdaq.nsmequities.totalview.itch.v5_0_2022","fields":[{"name":"stock_locate","type":"long"},{"name":"tracking_number","type":"long"},{"name":"timestamp","type":"long"},{"name":"event_code","type":"string"}]},{"type":"record","name":"StockDirectoryMessage","namespace":"nasdaq.nsmequities.totalview.itch.v5_0_2022","fields":[{"name":"stock_locate","type":"long"},{"name":"tracking_number","type":"long"},{"name":"timestamp","type":"long"},{"name":"stock","type":"string"},{"name":"market_category","type":"string"},{"name":"financial_status_indicator","type":"string"},{"name":"round_lot_size","type":"long"},{"name":"round_lots_only","type":"string"},{"name":"issue_classification","type":"string"},{"name":"issue_sub_type","type":"string"},{"name":"authenticity","type":"string"},{"name":"short_sale_threshold_indicator","type":"string"},{"name":"ipo_flag","type":"string"},{"name":"luld_reference_price_tier","type":"string"},{"name":"etp_flag","type":"string"},{"name":"etp_leverage_factor","type":"long"},{"name":"inverse_indicator","type":"string"}]},{"type":"record","name":"StockTradingActionMessage","namespace":"nasdaq.nsmequities.totalview.itch.v5_0_2022","fields":[{"name":"stock_locate","type":"long"},{"name":"tracking_number","type":"long"},{"name":"timestamp","type":"long"},{"name":"stock","type":"string"},{"name":"trading_state","type":"string"},{"name":"reason_code","type":"string"}]},{"type":"record","name":"RegShoShortSalePriceTestRestrictedIndicatorMessage","namespace":"nasdaq.nsmequities.totalview.itch.v5_0_2022","fields":[{"name":"locate_code","type":"long"},{"name":"tracking_number","type":"long"},{"name":"timestamp","type":"long"},{"name":"stock","type":"string"},{"name":"reg_sho_action","type":"string"}]},{"type":"record","name":"MarketParticipantPositionMessage","namespace":"nasdaq.nsmequities.totalview.itch.v5_0_2022","fields":[{"name":"stock_locate","type":"long"},{"name":"tracking_number","type":"long"},{"name":"timestamp","type":"long"},{"name":"mpid","type":"string"},{"name":"stock","type":"string"},{"name":"primary_market_maker","type":"string"},{"name":"market_maker_mode","type":"string"},{"name":"market_participant_state","type":"string"}]},{"type":"record","name":"MwcbDeclineLevelMessage","namespace":"nasdaq.nsmequities.totalview.itch.v5_0_2022","fields":[{"name":"stock_locate","type":"long"},{"name":"tracking_number","type":"long"},{"name":"timestamp","type":"long"},{"name":"level_1","type":{"type":"bytes","logicalType":"decimal","precision":18,"scale":8}},{"name":"level_2","type":{"type":"bytes","logicalType":"decimal","precision":18,"scale":8}},{"name":"level_3","type":{"type":"bytes","logicalType":"decimal","precision":18,"scale":8}}]},{"type":"record","name":"MwcbStatusLevelMessage","namespace":"nasdaq.nsmequities.totalview.itch.v5_0_2022","fields":[{"name":"stock_locate","type":"long"},{"name":"tracking_number","type":"long"},{"name":"timestamp","type":"long"},{"name":"breached_level","type":"string"}]},{"type":"record","name":"IpoQuotingPeriodUpdate","namespace":"nasdaq.nsmequities.totalview.itch.v5_0_2022","fields":[{"name":"stock_locate","type":"long"},{"name":"tracking_number","type":"long"},{"name":"timestamp","type":"long"},{"name":"stock","type":"string"},{"name":"ipo_quotation_release_time","type":"long"},{"name":"ipo_quotation_release_qualifier","type":"string"},{"name":"ipo_price","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}}]},{"type":"record","name":"LuldAuctionCollarMessage","namespace":"nasdaq.nsmequities.totalview.itch.v5_0_2022","fields":[{"name":"stock_locate","type":"long"},{"name":"tracking_number","type":"long"},{"name":"timestamp","type":"long"},{"name":"stock","type":"string"},{"name":"auction_collar_reference_price","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}},{"name":"upper_auction_collar_price","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}},{"name":"lower_auction_collar_price","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}},{"name":"auction_collar_extension","type":"long"}]},{"type":"record","name":"OperationalHaltMessage","namespace":"nasdaq.nsmequities.totalview.itch.v5_0_2022","fields":[{"name":"stock_locate","type":"long"},{"name":"tracking_number","type":"long"},{"name":"timestamp","type":"long"},{"name":"stock","type":"string"},{"name":"market_code","type":"string"},{"name":"operational_halt_action","type":"string"}]},{"type":"record","name":"AddOrderNoMpidAttributionMessage","namespace":"nasdaq.nsmequities.totalview.itch.v5_0_2022","fields":[{"name":"stock_locate","type":"long"},{"name":"tracking_number","type":"long"},{"name":"timestamp","type":"long"},{"name":"order_reference_number","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}},{"name":"buy_sell_indicator","type":"string"},{"name":"shares","type":"long"},{"name":"stock","type":"string"},{"name":"price","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}}]},{"type":"record","name":"AddOrderWithMpidAttributionMessage","namespace":"nasdaq.nsmequities.totalview.itch.v5_0_2022","fields":[{"name":"stock_locate","type":"long"},{"name":"tracking_number","type":"long"},{"name":"timestamp","type":"long"},{"name":"order_reference_number","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}},{"name":"buy_sell_indicator","type":"string"},{"name":"shares","type":"long"},{"name":"stock","type":"string"},{"name":"price","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}},{"name":"attribution","type":"string"}]},{"type":"record","name":"OrderExecutedMessage","namespace":"nasdaq.nsmequities.totalview.itch.v5_0_2022","fields":[{"name":"stock_locate","type":"long"},{"name":"tracking_number","type":"long"},{"name":"timestamp","type":"long"},{"name":"order_reference_number","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}},{"name":"executed_shares","type":"long"},{"name":"match_number","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}}]},{"type":"record","name":"OrderExecutedWithPriceMessage","namespace":"nasdaq.nsmequities.totalview.itch.v5_0_2022","fields":[{"name":"stock_locate","type":"long"},{"name":"tracking_number","type":"long"},{"name":"timestamp","type":"long"},{"name":"order_reference_number","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}},{"name":"executed_shares","type":"long"},{"name":"match_number","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}},{"name":"printable","type":"string"},{"name":"execution_price","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}}]},{"type":"record","name":"OrderCancelMessage","namespace":"nasdaq.nsmequities.totalview.itch.v5_0_2022","fields":[{"name":"stock_locate","type":"long"},{"name":"tracking_number","type":"long"},{"name":"timestamp","type":"long"},{"name":"order_reference_number","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}},{"name":"canceled_shares","type":"long"}]},{"type":"record","name":"OrderDeleteMessage","namespace":"nasdaq.nsmequities.totalview.itch.v5_0_2022","fields":[{"name":"stock_locate","type":"long"},{"name":"tracking_number","type":"long"},{"name":"timestamp","type":"long"},{"name":"order_reference_number","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}}]},{"type":"record","name":"OrderReplaceMessage","namespace":"nasdaq.nsmequities.totalview.itch.v5_0_2022","fields":[{"name":"stock_locate","type":"long"},{"name":"tracking_number","type":"long"},{"name":"timestamp","type":"long"},{"name":"original_order_reference_number","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}},{"name":"new_order_reference_number","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}},{"name":"shares","type":"long"},{"name":"price","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}}]},{"type":"record","name":"NonCrossTradeMessage","namespace":"nasdaq.nsmequities.totalview.itch.v5_0_2022","fields":[{"name":"stock_locate","type":"long"},{"name":"tracking_number","type":"long"},{"name":"timestamp","type":"long"},{"name":"order_reference_number","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}},{"name":"buy_sell_indicator","type":"string"},{"name":"shares","type":"long"},{"name":"stock","type":"string"},{"name":"price","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}},{"name":"match_number","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}}]},{"type":"record","name":"CrossTradeMessage","namespace":"nasdaq.nsmequities.totalview.itch.v5_0_2022","fields":[{"name":"stock_locate","type":"long"},{"name":"tracking_number","type":"long"},{"name":"timestamp","type":"long"},{"name":"cross_shares","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}},{"name":"stock","type":"string"},{"name":"cross_price","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}},{"name":"match_number","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}},{"name":"cross_type","type":"string"}]},{"type":"record","name":"BrokenTradeMessage","namespace":"nasdaq.nsmequities.totalview.itch.v5_0_2022","fields":[{"name":"stock_locate","type":"long"},{"name":"tracking_number","type":"long"},{"name":"timestamp","type":"long"},{"name":"match_number","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}}]},{"type":"record","name":"NetOrderImbalanceIndicatorMessage","namespace":"nasdaq.nsmequities.totalview.itch.v5_0_2022","fields":[{"name":"stock_locate","type":"long"},{"name":"tracking_number","type":"long"},{"name":"timestamp","type":"long"},{"name":"paired_shares","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}},{"name":"imbalance_shares","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}},{"name":"imbalance_direction","type":"string"},{"name":"stock","type":"string"},{"name":"far_price","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}},{"name":"near_price","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}},{"name":"current_reference_price","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}},{"name":"cross_type","type":"string"},{"name":"price_variation_indicator","type":"string"}]},{"type":"record","name":"RetailPriceImprovementIndicatorMessage","namespace":"nasdaq.nsmequities.totalview.itch.v5_0_2022","fields":[{"name":"stock_locate","type":"long"},{"name":"tracking_number","type":"long"},{"name":"timestamp","type":"long"},{"name":"stock","type":"string"},{"name":"interest_flag","type":"string"}]}])avro";
+inline constexpr std::string_view schema = R"avro([{"type":"record","name":"DebugPacket","namespace":"nasdaq.nsmequities.totalview.itch.v5_0_2022","fields":[{"name":"debug_text","type":"string"}]},{"type":"record","name":"LoginRequestPacket","namespace":"nasdaq.nsmequities.totalview.itch.v5_0_2022","fields":[{"name":"username","type":"string"},{"name":"password","type":"string"},{"name":"requested_session","type":"string"},{"name":"requested_sequence_number","type":"string"}]},{"type":"record","name":"UnsequencedDataPacket","namespace":"nasdaq.nsmequities.totalview.itch.v5_0_2022","fields":[{"name":"unsequenced_message_type","type":"string"},{"name":"unsequenced_message","type":"bytes"}]},{"type":"record","name":"LoginAcceptedPacket","namespace":"nasdaq.nsmequities.totalview.itch.v5_0_2022","fields":[{"name":"accepted_session","type":"string"},{"name":"accepted_sequence_number","type":"string"}]},{"type":"record","name":"LoginRejectedPacket","namespace":"nasdaq.nsmequities.totalview.itch.v5_0_2022","fields":[{"name":"reject_reason_code","type":"string"}]},{"type":"record","name":"SequencedDataPacket","namespace":"nasdaq.nsmequities.totalview.itch.v5_0_2022","fields":[{"name":"sequenced_message_type","type":"string"}]},{"type":"record","name":"SystemEventMessage","namespace":"nasdaq.nsmequities.totalview.itch.v5_0_2022","fields":[{"name":"stock_locate","type":"long"},{"name":"tracking_number","type":"long"},{"name":"timestamp","type":["null",{"type":"long","unit":"nanoseconds","epoch":"Midnight","timezone":"America/New_York"}],"default":null},{"name":"event_code","type":"string"}]},{"type":"record","name":"StockDirectoryMessage","namespace":"nasdaq.nsmequities.totalview.itch.v5_0_2022","fields":[{"name":"stock_locate","type":"long"},{"name":"tracking_number","type":"long"},{"name":"timestamp","type":["null",{"type":"long","unit":"nanoseconds","epoch":"Midnight","timezone":"America/New_York"}],"default":null},{"name":"stock","type":"string"},{"name":"market_category","type":"string"},{"name":"financial_status_indicator","type":"string"},{"name":"round_lot_size","type":"long"},{"name":"round_lots_only","type":"string"},{"name":"issue_classification","type":"string"},{"name":"issue_sub_type","type":"string"},{"name":"authenticity","type":"string"},{"name":"short_sale_threshold_indicator","type":"string"},{"name":"ipo_flag","type":"string"},{"name":"luld_reference_price_tier","type":"string"},{"name":"etp_flag","type":"string"},{"name":"etp_leverage_factor","type":"long"},{"name":"inverse_indicator","type":"string"}]},{"type":"record","name":"StockTradingActionMessage","namespace":"nasdaq.nsmequities.totalview.itch.v5_0_2022","fields":[{"name":"stock_locate","type":"long"},{"name":"tracking_number","type":"long"},{"name":"timestamp","type":["null",{"type":"long","unit":"nanoseconds","epoch":"Midnight","timezone":"America/New_York"}],"default":null},{"name":"stock","type":"string"},{"name":"trading_state","type":"string"},{"name":"reason_code","type":"string"}]},{"type":"record","name":"RegShoShortSalePriceTestRestrictedIndicatorMessage","namespace":"nasdaq.nsmequities.totalview.itch.v5_0_2022","fields":[{"name":"locate_code","type":"long"},{"name":"tracking_number","type":"long"},{"name":"timestamp","type":["null",{"type":"long","unit":"nanoseconds","epoch":"Midnight","timezone":"America/New_York"}],"default":null},{"name":"stock","type":"string"},{"name":"reg_sho_action","type":"string"}]},{"type":"record","name":"MarketParticipantPositionMessage","namespace":"nasdaq.nsmequities.totalview.itch.v5_0_2022","fields":[{"name":"stock_locate","type":"long"},{"name":"tracking_number","type":"long"},{"name":"timestamp","type":["null",{"type":"long","unit":"nanoseconds","epoch":"Midnight","timezone":"America/New_York"}],"default":null},{"name":"mpid","type":"string"},{"name":"stock","type":"string"},{"name":"primary_market_maker","type":"string"},{"name":"market_maker_mode","type":"string"},{"name":"market_participant_state","type":"string"}]},{"type":"record","name":"MwcbDeclineLevelMessage","namespace":"nasdaq.nsmequities.totalview.itch.v5_0_2022","fields":[{"name":"stock_locate","type":"long"},{"name":"tracking_number","type":"long"},{"name":"timestamp","type":["null",{"type":"long","unit":"nanoseconds","epoch":"Midnight","timezone":"America/New_York"}],"default":null},{"name":"level_1","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":8}},{"name":"level_2","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":8}},{"name":"level_3","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":8}}]},{"type":"record","name":"MwcbStatusLevelMessage","namespace":"nasdaq.nsmequities.totalview.itch.v5_0_2022","fields":[{"name":"stock_locate","type":"long"},{"name":"tracking_number","type":"long"},{"name":"timestamp","type":["null",{"type":"long","unit":"nanoseconds","epoch":"Midnight","timezone":"America/New_York"}],"default":null},{"name":"breached_level","type":"string"}]},{"type":"record","name":"IpoQuotingPeriodUpdate","namespace":"nasdaq.nsmequities.totalview.itch.v5_0_2022","fields":[{"name":"stock_locate","type":"long"},{"name":"tracking_number","type":"long"},{"name":"timestamp","type":["null",{"type":"long","unit":"nanoseconds","epoch":"Midnight","timezone":"America/New_York"}],"default":null},{"name":"stock","type":"string"},{"name":"ipo_quotation_release_time","type":["null",{"type":"int","logicalType":"time-millis","timezone":"America/New_York"}],"default":null},{"name":"ipo_quotation_release_qualifier","type":"string"},{"name":"ipo_price","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}}]},{"type":"record","name":"LuldAuctionCollarMessage","namespace":"nasdaq.nsmequities.totalview.itch.v5_0_2022","fields":[{"name":"stock_locate","type":"long"},{"name":"tracking_number","type":"long"},{"name":"timestamp","type":["null",{"type":"long","unit":"nanoseconds","epoch":"Midnight","timezone":"America/New_York"}],"default":null},{"name":"stock","type":"string"},{"name":"auction_collar_reference_price","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}},{"name":"upper_auction_collar_price","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}},{"name":"lower_auction_collar_price","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}},{"name":"auction_collar_extension","type":"long"}]},{"type":"record","name":"OperationalHaltMessage","namespace":"nasdaq.nsmequities.totalview.itch.v5_0_2022","fields":[{"name":"stock_locate","type":"long"},{"name":"tracking_number","type":"long"},{"name":"timestamp","type":["null",{"type":"long","unit":"nanoseconds","epoch":"Midnight","timezone":"America/New_York"}],"default":null},{"name":"stock","type":"string"},{"name":"market_code","type":"string"},{"name":"operational_halt_action","type":"string"}]},{"type":"record","name":"AddOrderNoMpidAttributionMessage","namespace":"nasdaq.nsmequities.totalview.itch.v5_0_2022","fields":[{"name":"stock_locate","type":"long"},{"name":"tracking_number","type":"long"},{"name":"timestamp","type":["null",{"type":"long","unit":"nanoseconds","epoch":"Midnight","timezone":"America/New_York"}],"default":null},{"name":"order_reference_number","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}},{"name":"buy_sell_indicator","type":"string"},{"name":"shares","type":"long"},{"name":"stock","type":"string"},{"name":"price","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}}]},{"type":"record","name":"AddOrderWithMpidAttributionMessage","namespace":"nasdaq.nsmequities.totalview.itch.v5_0_2022","fields":[{"name":"stock_locate","type":"long"},{"name":"tracking_number","type":"long"},{"name":"timestamp","type":["null",{"type":"long","unit":"nanoseconds","epoch":"Midnight","timezone":"America/New_York"}],"default":null},{"name":"order_reference_number","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}},{"name":"buy_sell_indicator","type":"string"},{"name":"shares","type":"long"},{"name":"stock","type":"string"},{"name":"price","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}},{"name":"attribution","type":"string"}]},{"type":"record","name":"OrderExecutedMessage","namespace":"nasdaq.nsmequities.totalview.itch.v5_0_2022","fields":[{"name":"stock_locate","type":"long"},{"name":"tracking_number","type":"long"},{"name":"timestamp","type":["null",{"type":"long","unit":"nanoseconds","epoch":"Midnight","timezone":"America/New_York"}],"default":null},{"name":"order_reference_number","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}},{"name":"executed_shares","type":"long"},{"name":"match_number","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}}]},{"type":"record","name":"OrderExecutedWithPriceMessage","namespace":"nasdaq.nsmequities.totalview.itch.v5_0_2022","fields":[{"name":"stock_locate","type":"long"},{"name":"tracking_number","type":"long"},{"name":"timestamp","type":["null",{"type":"long","unit":"nanoseconds","epoch":"Midnight","timezone":"America/New_York"}],"default":null},{"name":"order_reference_number","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}},{"name":"executed_shares","type":"long"},{"name":"match_number","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}},{"name":"printable","type":"string"},{"name":"execution_price","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}}]},{"type":"record","name":"OrderCancelMessage","namespace":"nasdaq.nsmequities.totalview.itch.v5_0_2022","fields":[{"name":"stock_locate","type":"long"},{"name":"tracking_number","type":"long"},{"name":"timestamp","type":["null",{"type":"long","unit":"nanoseconds","epoch":"Midnight","timezone":"America/New_York"}],"default":null},{"name":"order_reference_number","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}},{"name":"cancelled_shares","type":"long"}]},{"type":"record","name":"OrderDeleteMessage","namespace":"nasdaq.nsmequities.totalview.itch.v5_0_2022","fields":[{"name":"stock_locate","type":"long"},{"name":"tracking_number","type":"long"},{"name":"timestamp","type":["null",{"type":"long","unit":"nanoseconds","epoch":"Midnight","timezone":"America/New_York"}],"default":null},{"name":"order_reference_number","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}}]},{"type":"record","name":"OrderReplaceMessage","namespace":"nasdaq.nsmequities.totalview.itch.v5_0_2022","fields":[{"name":"stock_locate","type":"long"},{"name":"tracking_number","type":"long"},{"name":"timestamp","type":["null",{"type":"long","unit":"nanoseconds","epoch":"Midnight","timezone":"America/New_York"}],"default":null},{"name":"original_order_reference_number","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}},{"name":"new_order_reference_number","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}},{"name":"shares","type":"long"},{"name":"price","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}}]},{"type":"record","name":"NonCrossTradeMessage","namespace":"nasdaq.nsmequities.totalview.itch.v5_0_2022","fields":[{"name":"stock_locate","type":"long"},{"name":"tracking_number","type":"long"},{"name":"timestamp","type":["null",{"type":"long","unit":"nanoseconds","epoch":"Midnight","timezone":"America/New_York"}],"default":null},{"name":"order_reference_number","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}},{"name":"buy_sell_indicator","type":"string"},{"name":"shares","type":"long"},{"name":"stock","type":"string"},{"name":"price","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}},{"name":"match_number","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}}]},{"type":"record","name":"CrossTradeMessage","namespace":"nasdaq.nsmequities.totalview.itch.v5_0_2022","fields":[{"name":"stock_locate","type":"long"},{"name":"tracking_number","type":"long"},{"name":"timestamp","type":["null",{"type":"long","unit":"nanoseconds","epoch":"Midnight","timezone":"America/New_York"}],"default":null},{"name":"cross_shares","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}},{"name":"stock","type":"string"},{"name":"cross_price","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}},{"name":"match_number","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}},{"name":"cross_type","type":"string"}]},{"type":"record","name":"BrokenTradeMessage","namespace":"nasdaq.nsmequities.totalview.itch.v5_0_2022","fields":[{"name":"stock_locate","type":"long"},{"name":"tracking_number","type":"long"},{"name":"timestamp","type":["null",{"type":"long","unit":"nanoseconds","epoch":"Midnight","timezone":"America/New_York"}],"default":null},{"name":"match_number","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}}]},{"type":"record","name":"NetOrderImbalanceIndicatorMessage","namespace":"nasdaq.nsmequities.totalview.itch.v5_0_2022","fields":[{"name":"stock_locate","type":"long"},{"name":"tracking_number","type":"long"},{"name":"timestamp","type":["null",{"type":"long","unit":"nanoseconds","epoch":"Midnight","timezone":"America/New_York"}],"default":null},{"name":"paired_shares","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}},{"name":"imbalance_shares","type":{"type":"bytes","logicalType":"decimal","precision":20,"scale":0}},{"name":"imbalance_direction","type":"string"},{"name":"stock","type":"string"},{"name":"far_price","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}},{"name":"near_price","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}},{"name":"current_reference_price","type":{"type":"bytes","logicalType":"decimal","precision":10,"scale":4}},{"name":"cross_type","type":"string"},{"name":"price_variation_indicator","type":"string"}]},{"type":"record","name":"RetailPriceImprovementIndicatorMessage","namespace":"nasdaq.nsmequities.totalview.itch.v5_0_2022","fields":[{"name":"stock_locate","type":"long"},{"name":"tracking_number","type":"long"},{"name":"timestamp","type":["null",{"type":"long","unit":"nanoseconds","epoch":"Midnight","timezone":"America/New_York"}],"default":null},{"name":"stock","type":"string"},{"name":"interest_flag","type":"string"}]}])avro";
 
 // How a record is read back: its branch names its message, and every value it holds is read past.
 struct Reader {
@@ -57,14 +60,14 @@ struct Reader {
             case 6: {
                 decoder.pass(::omi::avro::native::Kind::Integer);
                 decoder.pass(::omi::avro::native::Kind::Integer);
-                decoder.pass(::omi::avro::native::Kind::Integer);
+                if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Integer); }
                 decoder.pass(::omi::avro::native::Kind::Text);
                 return "SystemEventMessage";
             }
             case 7: {
                 decoder.pass(::omi::avro::native::Kind::Integer);
                 decoder.pass(::omi::avro::native::Kind::Integer);
-                decoder.pass(::omi::avro::native::Kind::Integer);
+                if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Integer); }
                 decoder.pass(::omi::avro::native::Kind::Text);
                 decoder.pass(::omi::avro::native::Kind::Text);
                 decoder.pass(::omi::avro::native::Kind::Text);
@@ -84,7 +87,7 @@ struct Reader {
             case 8: {
                 decoder.pass(::omi::avro::native::Kind::Integer);
                 decoder.pass(::omi::avro::native::Kind::Integer);
-                decoder.pass(::omi::avro::native::Kind::Integer);
+                if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Integer); }
                 decoder.pass(::omi::avro::native::Kind::Text);
                 decoder.pass(::omi::avro::native::Kind::Text);
                 decoder.pass(::omi::avro::native::Kind::Text);
@@ -93,7 +96,7 @@ struct Reader {
             case 9: {
                 decoder.pass(::omi::avro::native::Kind::Integer);
                 decoder.pass(::omi::avro::native::Kind::Integer);
-                decoder.pass(::omi::avro::native::Kind::Integer);
+                if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Integer); }
                 decoder.pass(::omi::avro::native::Kind::Text);
                 decoder.pass(::omi::avro::native::Kind::Text);
                 return "RegShoShortSalePriceTestRestrictedIndicatorMessage";
@@ -101,7 +104,7 @@ struct Reader {
             case 10: {
                 decoder.pass(::omi::avro::native::Kind::Integer);
                 decoder.pass(::omi::avro::native::Kind::Integer);
-                decoder.pass(::omi::avro::native::Kind::Integer);
+                if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Integer); }
                 decoder.pass(::omi::avro::native::Kind::Text);
                 decoder.pass(::omi::avro::native::Kind::Text);
                 decoder.pass(::omi::avro::native::Kind::Text);
@@ -112,7 +115,7 @@ struct Reader {
             case 11: {
                 decoder.pass(::omi::avro::native::Kind::Integer);
                 decoder.pass(::omi::avro::native::Kind::Integer);
-                decoder.pass(::omi::avro::native::Kind::Integer);
+                if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Integer); }
                 decoder.pass(::omi::avro::native::Kind::Decimal);
                 decoder.pass(::omi::avro::native::Kind::Decimal);
                 decoder.pass(::omi::avro::native::Kind::Decimal);
@@ -121,16 +124,16 @@ struct Reader {
             case 12: {
                 decoder.pass(::omi::avro::native::Kind::Integer);
                 decoder.pass(::omi::avro::native::Kind::Integer);
-                decoder.pass(::omi::avro::native::Kind::Integer);
+                if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Integer); }
                 decoder.pass(::omi::avro::native::Kind::Text);
                 return "MwcbStatusLevelMessage";
             }
             case 13: {
                 decoder.pass(::omi::avro::native::Kind::Integer);
                 decoder.pass(::omi::avro::native::Kind::Integer);
-                decoder.pass(::omi::avro::native::Kind::Integer);
+                if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Integer); }
                 decoder.pass(::omi::avro::native::Kind::Text);
-                decoder.pass(::omi::avro::native::Kind::Integer);
+                if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Integer); }
                 decoder.pass(::omi::avro::native::Kind::Text);
                 decoder.pass(::omi::avro::native::Kind::Decimal);
                 return "IpoQuotingPeriodUpdate";
@@ -138,7 +141,7 @@ struct Reader {
             case 14: {
                 decoder.pass(::omi::avro::native::Kind::Integer);
                 decoder.pass(::omi::avro::native::Kind::Integer);
-                decoder.pass(::omi::avro::native::Kind::Integer);
+                if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Integer); }
                 decoder.pass(::omi::avro::native::Kind::Text);
                 decoder.pass(::omi::avro::native::Kind::Decimal);
                 decoder.pass(::omi::avro::native::Kind::Decimal);
@@ -149,7 +152,7 @@ struct Reader {
             case 15: {
                 decoder.pass(::omi::avro::native::Kind::Integer);
                 decoder.pass(::omi::avro::native::Kind::Integer);
-                decoder.pass(::omi::avro::native::Kind::Integer);
+                if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Integer); }
                 decoder.pass(::omi::avro::native::Kind::Text);
                 decoder.pass(::omi::avro::native::Kind::Text);
                 decoder.pass(::omi::avro::native::Kind::Text);
@@ -158,7 +161,7 @@ struct Reader {
             case 16: {
                 decoder.pass(::omi::avro::native::Kind::Integer);
                 decoder.pass(::omi::avro::native::Kind::Integer);
-                decoder.pass(::omi::avro::native::Kind::Integer);
+                if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Integer); }
                 decoder.pass(::omi::avro::native::Kind::Decimal);
                 decoder.pass(::omi::avro::native::Kind::Text);
                 decoder.pass(::omi::avro::native::Kind::Integer);
@@ -169,7 +172,7 @@ struct Reader {
             case 17: {
                 decoder.pass(::omi::avro::native::Kind::Integer);
                 decoder.pass(::omi::avro::native::Kind::Integer);
-                decoder.pass(::omi::avro::native::Kind::Integer);
+                if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Integer); }
                 decoder.pass(::omi::avro::native::Kind::Decimal);
                 decoder.pass(::omi::avro::native::Kind::Text);
                 decoder.pass(::omi::avro::native::Kind::Integer);
@@ -181,7 +184,7 @@ struct Reader {
             case 18: {
                 decoder.pass(::omi::avro::native::Kind::Integer);
                 decoder.pass(::omi::avro::native::Kind::Integer);
-                decoder.pass(::omi::avro::native::Kind::Integer);
+                if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Integer); }
                 decoder.pass(::omi::avro::native::Kind::Decimal);
                 decoder.pass(::omi::avro::native::Kind::Integer);
                 decoder.pass(::omi::avro::native::Kind::Decimal);
@@ -190,7 +193,7 @@ struct Reader {
             case 19: {
                 decoder.pass(::omi::avro::native::Kind::Integer);
                 decoder.pass(::omi::avro::native::Kind::Integer);
-                decoder.pass(::omi::avro::native::Kind::Integer);
+                if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Integer); }
                 decoder.pass(::omi::avro::native::Kind::Decimal);
                 decoder.pass(::omi::avro::native::Kind::Integer);
                 decoder.pass(::omi::avro::native::Kind::Decimal);
@@ -201,7 +204,7 @@ struct Reader {
             case 20: {
                 decoder.pass(::omi::avro::native::Kind::Integer);
                 decoder.pass(::omi::avro::native::Kind::Integer);
-                decoder.pass(::omi::avro::native::Kind::Integer);
+                if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Integer); }
                 decoder.pass(::omi::avro::native::Kind::Decimal);
                 decoder.pass(::omi::avro::native::Kind::Integer);
                 return "OrderCancelMessage";
@@ -209,14 +212,14 @@ struct Reader {
             case 21: {
                 decoder.pass(::omi::avro::native::Kind::Integer);
                 decoder.pass(::omi::avro::native::Kind::Integer);
-                decoder.pass(::omi::avro::native::Kind::Integer);
+                if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Integer); }
                 decoder.pass(::omi::avro::native::Kind::Decimal);
                 return "OrderDeleteMessage";
             }
             case 22: {
                 decoder.pass(::omi::avro::native::Kind::Integer);
                 decoder.pass(::omi::avro::native::Kind::Integer);
-                decoder.pass(::omi::avro::native::Kind::Integer);
+                if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Integer); }
                 decoder.pass(::omi::avro::native::Kind::Decimal);
                 decoder.pass(::omi::avro::native::Kind::Decimal);
                 decoder.pass(::omi::avro::native::Kind::Integer);
@@ -226,7 +229,7 @@ struct Reader {
             case 23: {
                 decoder.pass(::omi::avro::native::Kind::Integer);
                 decoder.pass(::omi::avro::native::Kind::Integer);
-                decoder.pass(::omi::avro::native::Kind::Integer);
+                if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Integer); }
                 decoder.pass(::omi::avro::native::Kind::Decimal);
                 decoder.pass(::omi::avro::native::Kind::Text);
                 decoder.pass(::omi::avro::native::Kind::Integer);
@@ -238,7 +241,7 @@ struct Reader {
             case 24: {
                 decoder.pass(::omi::avro::native::Kind::Integer);
                 decoder.pass(::omi::avro::native::Kind::Integer);
-                decoder.pass(::omi::avro::native::Kind::Integer);
+                if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Integer); }
                 decoder.pass(::omi::avro::native::Kind::Decimal);
                 decoder.pass(::omi::avro::native::Kind::Text);
                 decoder.pass(::omi::avro::native::Kind::Decimal);
@@ -249,14 +252,14 @@ struct Reader {
             case 25: {
                 decoder.pass(::omi::avro::native::Kind::Integer);
                 decoder.pass(::omi::avro::native::Kind::Integer);
-                decoder.pass(::omi::avro::native::Kind::Integer);
+                if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Integer); }
                 decoder.pass(::omi::avro::native::Kind::Decimal);
                 return "BrokenTradeMessage";
             }
             case 26: {
                 decoder.pass(::omi::avro::native::Kind::Integer);
                 decoder.pass(::omi::avro::native::Kind::Integer);
-                decoder.pass(::omi::avro::native::Kind::Integer);
+                if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Integer); }
                 decoder.pass(::omi::avro::native::Kind::Decimal);
                 decoder.pass(::omi::avro::native::Kind::Decimal);
                 decoder.pass(::omi::avro::native::Kind::Text);
@@ -271,7 +274,7 @@ struct Reader {
             case 27: {
                 decoder.pass(::omi::avro::native::Kind::Integer);
                 decoder.pass(::omi::avro::native::Kind::Integer);
-                decoder.pass(::omi::avro::native::Kind::Integer);
+                if (decoder.present()) { decoder.pass(::omi::avro::native::Kind::Integer); }
                 decoder.pass(::omi::avro::native::Kind::Text);
                 decoder.pass(::omi::avro::native::Kind::Text);
                 return "RetailPriceImprovementIndicatorMessage";
@@ -288,7 +291,39 @@ struct Reader {
 template <typename Message>
 inline constexpr bool writes = true;
 
-inline void write(::omi::avro::native::Record& record, const itch_totalview::debug_packet& message) {
+// The times written null because no type of the format holds them, counted by column: an unsigned
+// count past the largest signed one, a time of day of a day or more, a date that names no day.
+struct Times {
+    std::array<std::uint64_t, 23> unrepresentable{};
+
+    void report(std::FILE* out) const {
+        if (unrepresentable[0] > 0) { std::fprintf(out, "SystemEventMessage.timestamp: %llu values written null, not representable as a time of day in nanoseconds\n", static_cast<unsigned long long>(unrepresentable[0])); }
+        if (unrepresentable[1] > 0) { std::fprintf(out, "StockDirectoryMessage.timestamp: %llu values written null, not representable as a time of day in nanoseconds\n", static_cast<unsigned long long>(unrepresentable[1])); }
+        if (unrepresentable[2] > 0) { std::fprintf(out, "StockTradingActionMessage.timestamp: %llu values written null, not representable as a time of day in nanoseconds\n", static_cast<unsigned long long>(unrepresentable[2])); }
+        if (unrepresentable[3] > 0) { std::fprintf(out, "RegShoShortSalePriceTestRestrictedIndicatorMessage.timestamp: %llu values written null, not representable as a time of day in nanoseconds\n", static_cast<unsigned long long>(unrepresentable[3])); }
+        if (unrepresentable[4] > 0) { std::fprintf(out, "MarketParticipantPositionMessage.timestamp: %llu values written null, not representable as a time of day in nanoseconds\n", static_cast<unsigned long long>(unrepresentable[4])); }
+        if (unrepresentable[5] > 0) { std::fprintf(out, "MwcbDeclineLevelMessage.timestamp: %llu values written null, not representable as a time of day in nanoseconds\n", static_cast<unsigned long long>(unrepresentable[5])); }
+        if (unrepresentable[6] > 0) { std::fprintf(out, "MwcbStatusLevelMessage.timestamp: %llu values written null, not representable as a time of day in nanoseconds\n", static_cast<unsigned long long>(unrepresentable[6])); }
+        if (unrepresentable[7] > 0) { std::fprintf(out, "IpoQuotingPeriodUpdate.timestamp: %llu values written null, not representable as a time of day in nanoseconds\n", static_cast<unsigned long long>(unrepresentable[7])); }
+        if (unrepresentable[8] > 0) { std::fprintf(out, "IpoQuotingPeriodUpdate.ipo_quotation_release_time: %llu values written null, not representable as a time of day in milliseconds\n", static_cast<unsigned long long>(unrepresentable[8])); }
+        if (unrepresentable[9] > 0) { std::fprintf(out, "LuldAuctionCollarMessage.timestamp: %llu values written null, not representable as a time of day in nanoseconds\n", static_cast<unsigned long long>(unrepresentable[9])); }
+        if (unrepresentable[10] > 0) { std::fprintf(out, "OperationalHaltMessage.timestamp: %llu values written null, not representable as a time of day in nanoseconds\n", static_cast<unsigned long long>(unrepresentable[10])); }
+        if (unrepresentable[11] > 0) { std::fprintf(out, "AddOrderNoMpidAttributionMessage.timestamp: %llu values written null, not representable as a time of day in nanoseconds\n", static_cast<unsigned long long>(unrepresentable[11])); }
+        if (unrepresentable[12] > 0) { std::fprintf(out, "AddOrderWithMpidAttributionMessage.timestamp: %llu values written null, not representable as a time of day in nanoseconds\n", static_cast<unsigned long long>(unrepresentable[12])); }
+        if (unrepresentable[13] > 0) { std::fprintf(out, "OrderExecutedMessage.timestamp: %llu values written null, not representable as a time of day in nanoseconds\n", static_cast<unsigned long long>(unrepresentable[13])); }
+        if (unrepresentable[14] > 0) { std::fprintf(out, "OrderExecutedWithPriceMessage.timestamp: %llu values written null, not representable as a time of day in nanoseconds\n", static_cast<unsigned long long>(unrepresentable[14])); }
+        if (unrepresentable[15] > 0) { std::fprintf(out, "OrderCancelMessage.timestamp: %llu values written null, not representable as a time of day in nanoseconds\n", static_cast<unsigned long long>(unrepresentable[15])); }
+        if (unrepresentable[16] > 0) { std::fprintf(out, "OrderDeleteMessage.timestamp: %llu values written null, not representable as a time of day in nanoseconds\n", static_cast<unsigned long long>(unrepresentable[16])); }
+        if (unrepresentable[17] > 0) { std::fprintf(out, "OrderReplaceMessage.timestamp: %llu values written null, not representable as a time of day in nanoseconds\n", static_cast<unsigned long long>(unrepresentable[17])); }
+        if (unrepresentable[18] > 0) { std::fprintf(out, "NonCrossTradeMessage.timestamp: %llu values written null, not representable as a time of day in nanoseconds\n", static_cast<unsigned long long>(unrepresentable[18])); }
+        if (unrepresentable[19] > 0) { std::fprintf(out, "CrossTradeMessage.timestamp: %llu values written null, not representable as a time of day in nanoseconds\n", static_cast<unsigned long long>(unrepresentable[19])); }
+        if (unrepresentable[20] > 0) { std::fprintf(out, "BrokenTradeMessage.timestamp: %llu values written null, not representable as a time of day in nanoseconds\n", static_cast<unsigned long long>(unrepresentable[20])); }
+        if (unrepresentable[21] > 0) { std::fprintf(out, "NetOrderImbalanceIndicatorMessage.timestamp: %llu values written null, not representable as a time of day in nanoseconds\n", static_cast<unsigned long long>(unrepresentable[21])); }
+        if (unrepresentable[22] > 0) { std::fprintf(out, "RetailPriceImprovementIndicatorMessage.timestamp: %llu values written null, not representable as a time of day in nanoseconds\n", static_cast<unsigned long long>(unrepresentable[22])); }
+    }
+};
+
+inline void write(::omi::avro::native::Record& record, const itch_totalview::debug_packet& message, Times&) {
     auto root = record.value().branch(0);
     {
         const auto debug_text_data = itch_totalview::read_debug_text(message);
@@ -296,7 +331,7 @@ inline void write(::omi::avro::native::Record& record, const itch_totalview::deb
     }
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_totalview::login_request_packet& message) {
+inline void write(::omi::avro::native::Record& record, const itch_totalview::login_request_packet& message, Times&) {
     auto root = record.value().branch(1);
     root.field(0).text(message.fields.username.get_trimmed().value());
     root.field(1).text(message.fields.password.get_trimmed().value());
@@ -304,7 +339,7 @@ inline void write(::omi::avro::native::Record& record, const itch_totalview::log
     root.field(3).text(message.fields.requested_sequence_number.get_trimmed().value());
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_totalview::unsequenced_data_packet& message) {
+inline void write(::omi::avro::native::Record& record, const itch_totalview::unsequenced_data_packet& message, Times&) {
     auto root = record.value().branch(2);
     root.field(0).text(message.fields.unsequenced_message_type.get().value());
     {
@@ -313,35 +348,35 @@ inline void write(::omi::avro::native::Record& record, const itch_totalview::uns
     }
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_totalview::login_accepted_packet& message) {
+inline void write(::omi::avro::native::Record& record, const itch_totalview::login_accepted_packet& message, Times&) {
     auto root = record.value().branch(3);
     root.field(0).text(message.fields.accepted_session.get_trimmed().value());
     root.field(1).text(message.fields.accepted_sequence_number.get_trimmed().value());
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_totalview::login_rejected_packet& message) {
+inline void write(::omi::avro::native::Record& record, const itch_totalview::login_rejected_packet& message, Times&) {
     auto root = record.value().branch(4);
     root.field(0).text(itch_totalview::reject_reason_code::to_string(message.fields.reject_reason_code.get().value()));
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_totalview::sequenced_data_packet& message) {
+inline void write(::omi::avro::native::Record& record, const itch_totalview::sequenced_data_packet& message, Times&) {
     auto root = record.value().branch(5);
     root.field(0).text(message.fields.sequenced_message_type.get().value());
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_totalview::system_event_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_totalview::system_event_message& message, Times& times) {
     auto root = record.value().branch(6);
     root.field(0).integer(static_cast<std::int64_t>(message.fields.stock_locate.get().value()));
     root.field(1).integer(static_cast<std::int64_t>(message.fields.tracking_number.get().value()));
-    root.field(2).integer(static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { root.field(2).some().integer(static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[0]; root.field(2).none(); } } else { root.field(2).none(); }
     root.field(3).text(itch_totalview::event_code::to_string(message.fields.event_code.get().value()));
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_totalview::stock_directory_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_totalview::stock_directory_message& message, Times& times) {
     auto root = record.value().branch(7);
     root.field(0).integer(static_cast<std::int64_t>(message.fields.stock_locate.get().value()));
     root.field(1).integer(static_cast<std::int64_t>(message.fields.tracking_number.get().value()));
-    root.field(2).integer(static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { root.field(2).some().integer(static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[1]; root.field(2).none(); } } else { root.field(2).none(); }
     root.field(3).text(message.fields.stock.get_trimmed().value());
     root.field(4).text(itch_totalview::market_category::to_string(message.fields.market_category.get().value()));
     root.field(5).text(itch_totalview::financial_status_indicator::to_string(message.fields.financial_status_indicator.get().value()));
@@ -358,30 +393,30 @@ inline void write(::omi::avro::native::Record& record, const itch_totalview::sto
     root.field(16).text(itch_totalview::inverse_indicator::to_string(message.fields.inverse_indicator.get().value()));
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_totalview::stock_trading_action_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_totalview::stock_trading_action_message& message, Times& times) {
     auto root = record.value().branch(8);
     root.field(0).integer(static_cast<std::int64_t>(message.fields.stock_locate.get().value()));
     root.field(1).integer(static_cast<std::int64_t>(message.fields.tracking_number.get().value()));
-    root.field(2).integer(static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { root.field(2).some().integer(static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[2]; root.field(2).none(); } } else { root.field(2).none(); }
     root.field(3).text(message.fields.stock.get_trimmed().value());
     root.field(4).text(itch_totalview::trading_state::to_string(message.fields.trading_state.get().value()));
     root.field(5).text(message.fields.reason_code.get_trimmed().value());
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_totalview::reg_sho_short_sale_price_test_restricted_indicator_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_totalview::reg_sho_short_sale_price_test_restricted_indicator_message& message, Times& times) {
     auto root = record.value().branch(9);
     root.field(0).integer(static_cast<std::int64_t>(message.fields.locate_code.get().value()));
     root.field(1).integer(static_cast<std::int64_t>(message.fields.tracking_number.get().value()));
-    root.field(2).integer(static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { root.field(2).some().integer(static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[3]; root.field(2).none(); } } else { root.field(2).none(); }
     root.field(3).text(message.fields.stock.get_trimmed().value());
     root.field(4).text(itch_totalview::reg_sho_action::to_string(message.fields.reg_sho_action.get().value()));
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_totalview::market_participant_position_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_totalview::market_participant_position_message& message, Times& times) {
     auto root = record.value().branch(10);
     root.field(0).integer(static_cast<std::int64_t>(message.fields.stock_locate.get().value()));
     root.field(1).integer(static_cast<std::int64_t>(message.fields.tracking_number.get().value()));
-    root.field(2).integer(static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { root.field(2).some().integer(static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[4]; root.field(2).none(); } } else { root.field(2).none(); }
     root.field(3).text(message.fields.mpid.get_trimmed().value());
     root.field(4).text(message.fields.stock.get_trimmed().value());
     root.field(5).text(itch_totalview::primary_market_maker::to_string(message.fields.primary_market_maker.get().value()));
@@ -389,40 +424,40 @@ inline void write(::omi::avro::native::Record& record, const itch_totalview::mar
     root.field(7).text(itch_totalview::market_participant_state::to_string(message.fields.market_participant_state.get().value()));
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_totalview::mwcb_decline_level_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_totalview::mwcb_decline_level_message& message, Times& times) {
     auto root = record.value().branch(11);
     root.field(0).integer(static_cast<std::int64_t>(message.fields.stock_locate.get().value()));
     root.field(1).integer(static_cast<std::int64_t>(message.fields.tracking_number.get().value()));
-    root.field(2).integer(static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { root.field(2).some().integer(static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[5]; root.field(2).none(); } } else { root.field(2).none(); }
     root.field(3).decimal(::omi::avro::native::whole(message.fields.level_1.get().value()));
     root.field(4).decimal(::omi::avro::native::whole(message.fields.level_2.get().value()));
     root.field(5).decimal(::omi::avro::native::whole(message.fields.level_3.get().value()));
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_totalview::mwcb_status_level_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_totalview::mwcb_status_level_message& message, Times& times) {
     auto root = record.value().branch(12);
     root.field(0).integer(static_cast<std::int64_t>(message.fields.stock_locate.get().value()));
     root.field(1).integer(static_cast<std::int64_t>(message.fields.tracking_number.get().value()));
-    root.field(2).integer(static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { root.field(2).some().integer(static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[6]; root.field(2).none(); } } else { root.field(2).none(); }
     root.field(3).text(itch_totalview::breached_level::to_string(message.fields.breached_level.get().value()));
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_totalview::ipo_quoting_period_update& message) {
+inline void write(::omi::avro::native::Record& record, const itch_totalview::ipo_quoting_period_update& message, Times& times) {
     auto root = record.value().branch(13);
     root.field(0).integer(static_cast<std::int64_t>(message.fields.stock_locate.get().value()));
     root.field(1).integer(static_cast<std::int64_t>(message.fields.tracking_number.get().value()));
-    root.field(2).integer(static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { root.field(2).some().integer(static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[7]; root.field(2).none(); } } else { root.field(2).none(); }
     root.field(3).text(message.fields.stock.get_trimmed().value());
-    root.field(4).integer(static_cast<std::int64_t>(message.fields.ipo_quotation_release_time.get().value()));
+    if (const auto value = message.fields.ipo_quotation_release_time.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1000LL, 1LL, 86400000LL); time.has_value()) { root.field(4).some().int32(static_cast<std::int32_t>(*time)); } else { ++times.unrepresentable[8]; root.field(4).none(); } } else { root.field(4).none(); }
     root.field(5).text(itch_totalview::ipo_quotation_release_qualifier::to_string(message.fields.ipo_quotation_release_qualifier.get().value()));
     root.field(6).decimal(::omi::avro::native::whole(message.fields.ipo_price.get().value()));
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_totalview::luld_auction_collar_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_totalview::luld_auction_collar_message& message, Times& times) {
     auto root = record.value().branch(14);
     root.field(0).integer(static_cast<std::int64_t>(message.fields.stock_locate.get().value()));
     root.field(1).integer(static_cast<std::int64_t>(message.fields.tracking_number.get().value()));
-    root.field(2).integer(static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { root.field(2).some().integer(static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[9]; root.field(2).none(); } } else { root.field(2).none(); }
     root.field(3).text(message.fields.stock.get_trimmed().value());
     root.field(4).decimal(::omi::avro::native::whole(message.fields.auction_collar_reference_price.get().value()));
     root.field(5).decimal(::omi::avro::native::whole(message.fields.upper_auction_collar_price.get().value()));
@@ -430,21 +465,21 @@ inline void write(::omi::avro::native::Record& record, const itch_totalview::lul
     root.field(7).integer(static_cast<std::int64_t>(message.fields.auction_collar_extension.get().value()));
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_totalview::operational_halt_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_totalview::operational_halt_message& message, Times& times) {
     auto root = record.value().branch(15);
     root.field(0).integer(static_cast<std::int64_t>(message.fields.stock_locate.get().value()));
     root.field(1).integer(static_cast<std::int64_t>(message.fields.tracking_number.get().value()));
-    root.field(2).integer(static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { root.field(2).some().integer(static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[10]; root.field(2).none(); } } else { root.field(2).none(); }
     root.field(3).text(message.fields.stock.get_trimmed().value());
     root.field(4).text(itch_totalview::market_code::to_string(message.fields.market_code.get().value()));
     root.field(5).text(itch_totalview::operational_halt_action::to_string(message.fields.operational_halt_action.get().value()));
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_totalview::add_order_no_mpid_attribution_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_totalview::add_order_no_mpid_attribution_message& message, Times& times) {
     auto root = record.value().branch(16);
     root.field(0).integer(static_cast<std::int64_t>(message.fields.stock_locate.get().value()));
     root.field(1).integer(static_cast<std::int64_t>(message.fields.tracking_number.get().value()));
-    root.field(2).integer(static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { root.field(2).some().integer(static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[11]; root.field(2).none(); } } else { root.field(2).none(); }
     root.field(3).decimal(::omi::avro::native::whole(message.fields.order_reference_number.get().value()));
     root.field(4).text(itch_totalview::buy_sell_indicator::to_string(message.fields.buy_sell_indicator.get().value()));
     root.field(5).integer(static_cast<std::int64_t>(message.fields.shares.get().value()));
@@ -452,11 +487,11 @@ inline void write(::omi::avro::native::Record& record, const itch_totalview::add
     root.field(7).decimal(::omi::avro::native::whole(message.fields.price.get().value()));
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_totalview::add_order_with_mpid_attribution_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_totalview::add_order_with_mpid_attribution_message& message, Times& times) {
     auto root = record.value().branch(17);
     root.field(0).integer(static_cast<std::int64_t>(message.fields.stock_locate.get().value()));
     root.field(1).integer(static_cast<std::int64_t>(message.fields.tracking_number.get().value()));
-    root.field(2).integer(static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { root.field(2).some().integer(static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[12]; root.field(2).none(); } } else { root.field(2).none(); }
     root.field(3).decimal(::omi::avro::native::whole(message.fields.order_reference_number.get().value()));
     root.field(4).text(itch_totalview::buy_sell_indicator::to_string(message.fields.buy_sell_indicator.get().value()));
     root.field(5).integer(static_cast<std::int64_t>(message.fields.shares.get().value()));
@@ -465,21 +500,21 @@ inline void write(::omi::avro::native::Record& record, const itch_totalview::add
     root.field(8).text(message.fields.attribution.get_trimmed().value());
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_totalview::order_executed_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_totalview::order_executed_message& message, Times& times) {
     auto root = record.value().branch(18);
     root.field(0).integer(static_cast<std::int64_t>(message.fields.stock_locate.get().value()));
     root.field(1).integer(static_cast<std::int64_t>(message.fields.tracking_number.get().value()));
-    root.field(2).integer(static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { root.field(2).some().integer(static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[13]; root.field(2).none(); } } else { root.field(2).none(); }
     root.field(3).decimal(::omi::avro::native::whole(message.fields.order_reference_number.get().value()));
     root.field(4).integer(static_cast<std::int64_t>(message.fields.executed_shares.get().value()));
     root.field(5).decimal(::omi::avro::native::whole(message.fields.match_number.get().value()));
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_totalview::order_executed_with_price_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_totalview::order_executed_with_price_message& message, Times& times) {
     auto root = record.value().branch(19);
     root.field(0).integer(static_cast<std::int64_t>(message.fields.stock_locate.get().value()));
     root.field(1).integer(static_cast<std::int64_t>(message.fields.tracking_number.get().value()));
-    root.field(2).integer(static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { root.field(2).some().integer(static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[14]; root.field(2).none(); } } else { root.field(2).none(); }
     root.field(3).decimal(::omi::avro::native::whole(message.fields.order_reference_number.get().value()));
     root.field(4).integer(static_cast<std::int64_t>(message.fields.executed_shares.get().value()));
     root.field(5).decimal(::omi::avro::native::whole(message.fields.match_number.get().value()));
@@ -487,39 +522,39 @@ inline void write(::omi::avro::native::Record& record, const itch_totalview::ord
     root.field(7).decimal(::omi::avro::native::whole(message.fields.execution_price.get().value()));
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_totalview::order_cancel_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_totalview::order_cancel_message& message, Times& times) {
     auto root = record.value().branch(20);
     root.field(0).integer(static_cast<std::int64_t>(message.fields.stock_locate.get().value()));
     root.field(1).integer(static_cast<std::int64_t>(message.fields.tracking_number.get().value()));
-    root.field(2).integer(static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { root.field(2).some().integer(static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[15]; root.field(2).none(); } } else { root.field(2).none(); }
     root.field(3).decimal(::omi::avro::native::whole(message.fields.order_reference_number.get().value()));
-    root.field(4).integer(static_cast<std::int64_t>(message.fields.canceled_shares.get().value()));
+    root.field(4).integer(static_cast<std::int64_t>(message.fields.cancelled_shares.get().value()));
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_totalview::order_delete_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_totalview::order_delete_message& message, Times& times) {
     auto root = record.value().branch(21);
     root.field(0).integer(static_cast<std::int64_t>(message.fields.stock_locate.get().value()));
     root.field(1).integer(static_cast<std::int64_t>(message.fields.tracking_number.get().value()));
-    root.field(2).integer(static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { root.field(2).some().integer(static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[16]; root.field(2).none(); } } else { root.field(2).none(); }
     root.field(3).decimal(::omi::avro::native::whole(message.fields.order_reference_number.get().value()));
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_totalview::order_replace_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_totalview::order_replace_message& message, Times& times) {
     auto root = record.value().branch(22);
     root.field(0).integer(static_cast<std::int64_t>(message.fields.stock_locate.get().value()));
     root.field(1).integer(static_cast<std::int64_t>(message.fields.tracking_number.get().value()));
-    root.field(2).integer(static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { root.field(2).some().integer(static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[17]; root.field(2).none(); } } else { root.field(2).none(); }
     root.field(3).decimal(::omi::avro::native::whole(message.fields.original_order_reference_number.get().value()));
     root.field(4).decimal(::omi::avro::native::whole(message.fields.new_order_reference_number.get().value()));
     root.field(5).integer(static_cast<std::int64_t>(message.fields.shares.get().value()));
     root.field(6).decimal(::omi::avro::native::whole(message.fields.price.get().value()));
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_totalview::non_cross_trade_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_totalview::non_cross_trade_message& message, Times& times) {
     auto root = record.value().branch(23);
     root.field(0).integer(static_cast<std::int64_t>(message.fields.stock_locate.get().value()));
     root.field(1).integer(static_cast<std::int64_t>(message.fields.tracking_number.get().value()));
-    root.field(2).integer(static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { root.field(2).some().integer(static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[18]; root.field(2).none(); } } else { root.field(2).none(); }
     root.field(3).decimal(::omi::avro::native::whole(message.fields.order_reference_number.get().value()));
     root.field(4).text(itch_totalview::buy_sell_indicator::to_string(message.fields.buy_sell_indicator.get().value()));
     root.field(5).integer(static_cast<std::int64_t>(message.fields.shares.get().value()));
@@ -528,11 +563,11 @@ inline void write(::omi::avro::native::Record& record, const itch_totalview::non
     root.field(8).decimal(::omi::avro::native::whole(message.fields.match_number.get().value()));
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_totalview::cross_trade_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_totalview::cross_trade_message& message, Times& times) {
     auto root = record.value().branch(24);
     root.field(0).integer(static_cast<std::int64_t>(message.fields.stock_locate.get().value()));
     root.field(1).integer(static_cast<std::int64_t>(message.fields.tracking_number.get().value()));
-    root.field(2).integer(static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { root.field(2).some().integer(static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[19]; root.field(2).none(); } } else { root.field(2).none(); }
     root.field(3).decimal(::omi::avro::native::whole(message.fields.cross_shares.get().value()));
     root.field(4).text(message.fields.stock.get_trimmed().value());
     root.field(5).decimal(::omi::avro::native::whole(message.fields.cross_price.get().value()));
@@ -540,19 +575,19 @@ inline void write(::omi::avro::native::Record& record, const itch_totalview::cro
     root.field(7).text(itch_totalview::cross_type::to_string(message.fields.cross_type.get().value()));
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_totalview::broken_trade_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_totalview::broken_trade_message& message, Times& times) {
     auto root = record.value().branch(25);
     root.field(0).integer(static_cast<std::int64_t>(message.fields.stock_locate.get().value()));
     root.field(1).integer(static_cast<std::int64_t>(message.fields.tracking_number.get().value()));
-    root.field(2).integer(static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { root.field(2).some().integer(static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[20]; root.field(2).none(); } } else { root.field(2).none(); }
     root.field(3).decimal(::omi::avro::native::whole(message.fields.match_number.get().value()));
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_totalview::net_order_imbalance_indicator_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_totalview::net_order_imbalance_indicator_message& message, Times& times) {
     auto root = record.value().branch(26);
     root.field(0).integer(static_cast<std::int64_t>(message.fields.stock_locate.get().value()));
     root.field(1).integer(static_cast<std::int64_t>(message.fields.tracking_number.get().value()));
-    root.field(2).integer(static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { root.field(2).some().integer(static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[21]; root.field(2).none(); } } else { root.field(2).none(); }
     root.field(3).decimal(::omi::avro::native::whole(message.fields.paired_shares.get().value()));
     root.field(4).decimal(::omi::avro::native::whole(message.fields.imbalance_shares.get().value()));
     root.field(5).text(itch_totalview::imbalance_direction::to_string(message.fields.imbalance_direction.get().value()));
@@ -564,11 +599,11 @@ inline void write(::omi::avro::native::Record& record, const itch_totalview::net
     root.field(11).text(itch_totalview::price_variation_indicator::to_string(message.fields.price_variation_indicator.get().value()));
 }
 
-inline void write(::omi::avro::native::Record& record, const itch_totalview::retail_price_improvement_indicator_message& message) {
+inline void write(::omi::avro::native::Record& record, const itch_totalview::retail_price_improvement_indicator_message& message, Times& times) {
     auto root = record.value().branch(27);
     root.field(0).integer(static_cast<std::int64_t>(message.fields.stock_locate.get().value()));
     root.field(1).integer(static_cast<std::int64_t>(message.fields.tracking_number.get().value()));
-    root.field(2).integer(static_cast<std::int64_t>(message.fields.timestamp.get().value()));
+    if (const auto value = message.fields.timestamp.get(); value.has_value()) { if (const auto time = omi::times::time_of_day(value.value(), 1LL, 1LL, 86400000000000LL); time.has_value()) { root.field(2).some().integer(static_cast<std::int64_t>(*time)); } else { ++times.unrepresentable[22]; root.field(2).none(); } } else { root.field(2).none(); }
     root.field(3).text(message.fields.stock.get_trimmed().value());
     root.field(4).text(itch_totalview::interest_flag::to_string(message.fields.interest_flag.get().value()));
 }
